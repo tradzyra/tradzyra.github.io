@@ -1,83 +1,440 @@
-// TradZyra dashboard: login, tracking aur live chart.
-// Sirf ye 2 lines badlein (supabase-config.js se copy karein). SECRET key kabhi nahi!
-const SB_URL = "https://YOUR-PROJECT.supabase.co";
-const SB_KEY = "YOUR-PUBLISHABLE-KEY";
 
-(() => {
-  const $ = s => document.querySelector(s);
-  const name = $(".profile strong"), sub = $(".profile small"), avatar = $(".avatar");
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d16">
+<title>Dashboard — TradZyra</title>
+<meta name="description" content="TradZyra financial markets dashboard.">
 
-  // Live widgets (login ke bina bhi chalenge)
-  function widget(box, type, cfg) {
-    const s = document.createElement("script");
-    s.src = "https://s3.tradingview.com/external-embedding/embed-widget-" + type + ".js";
-    s.async = true;
-    s.textContent = JSON.stringify({ colorTheme: "dark", theme: "dark", locale: "en", width: "100%", ...cfg });
-    box.innerHTML = '<div class="tradingview-widget-container__widget"></div>';
-    box.classList.add("tradingview-widget-container");
-    box.append(s);
-  }
-  const cards = $("#markets .market-grid");
-  cards.style.display = "block";
-  widget(cards, "tickers", { symbols: [
-    { proName: "BSE:SENSEX", title: "SENSEX" },
-    { proName: "FOREXCOM:SPXUSD", title: "S&P 500" },
-    { proName: "FOREXCOM:NSXUSD", title: "Nasdaq 100" },
-    { proName: "BINANCE:BTCUSDT", title: "Bitcoin" }
-  ] });
-  $("#markets .section-heading span").textContent = "Source: TradingView";
-  $("#chart-section span").textContent = "Source: TradingView";
-  const chart = $(".chart-card");
-  chart.style.height = "460px";
-  widget(chart, "advanced-chart", { symbol: "BSE:SENSEX", interval: "D", height: 420,
-    allow_symbol_change: true, hide_side_toolbar: false, studies: ["STD;RSI"] });
-  $(".demo").textContent = "● Watchlist, movers aur portfolio: DEMO";
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  // Login
-  if (SB_URL.includes("YOUR-") || !window.supabase) {
-    sub.textContent = "Setup baaki: dashboard-app.js";
-    return;
-  }
-  const db = supabase.createClient(SB_URL, SB_KEY, {
-    auth: { flowType: location.search.includes("code=") ? "pkce" : "implicit" }
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+<style>
+:root {
+  --bg:#080d16;
+  --sidebar:#0b111c;
+  --panel:#101927;
+  --panel2:#131f30;
+  --border:#202d40;
+  --text:#edf3fb;
+  --muted:#8290a5;
+  --green:#28d69b;
+  --red:#ff647c;
+  --blue:#6d9dff;
+  --gold:#e9bb69;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;
+}
+button{font:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;background:var(--sidebar);
+  border-right:1px solid var(--border);
+  padding:25px 17px;position:fixed;
+  height:100vh;display:flex;flex-direction:column;
+  z-index:10;
+}
+.logo{
+  font-family:Manrope,sans-serif;font-size:23px;
+  font-weight:800;letter-spacing:-1px;
+  padding:0 12px 36px;
+}
+.logo span{color:var(--green)}
+.nav-label{
+  color:#66758b;font-size:10px;font-weight:700;
+  letter-spacing:1.5px;padding:0 12px;
+  margin:18px 0 9px;
+}
+.nav-link{
+  display:flex;align-items:center;gap:13px;
+  padding:11px 12px;border-radius:8px;
+  color:#91a0b5;font-size:13px;margin-bottom:3px;
+  transition:.2s;
+}
+.nav-link:hover,.nav-link.active{
+  background:#162536;color:white;
+}
+.nav-link.active{border-left:2px solid var(--green)}
+.nav-link i{width:17px;height:17px}
+.sidebar-bottom{margin-top:auto}
+.profile{
+  border-top:1px solid var(--border);
+  padding:17px 7px 3px;display:flex;
+  align-items:center;gap:10px;min-width:0;
+}
+.avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:#193a39;color:var(--green);
+  display:grid;place-items:center;font-weight:700;
+  font-size:12px;flex-shrink:0;
+}
+.profile strong{font-size:12px;display:block;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile small{font-size:10px;color:var(--muted)}
+.main{margin-left:245px;width:calc(100% - 245px);padding:27px 34px 50px;max-width:1700px}
+.topbar{
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:31px;
+}
+.breadcrumb{font-size:12px;color:var(--muted)}
+.breadcrumb span{color:var(--text)}
+.top-actions{display:flex;align-items:center;gap:12px}
+.market-status{
+  display:flex;align-items:center;gap:7px;
+  color:var(--green);font-size:11px;
+  background:#10271f;border:1px solid #204535;
+  padding:8px 11px;border-radius:20px;
+}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.icon-btn{
+  background:var(--panel);border:1px solid var(--border);
+  color:#aab8ca;border-radius:8px;width:36px;height:36px;
+  display:grid;place-items:center;
+}
+.icon-btn i{width:16px}
+.heading-row{
+  display:flex;justify-content:space-between;
+  align-items:flex-end;margin-bottom:23px;
+}
+h1{font-family:Manrope,sans-serif;font-size:27px;letter-spacing:-.8px}
+.subtitle{color:var(--muted);font-size:12px;margin-top:6px}
+.date-label{color:var(--muted);font-size:11px}
+.section-title{
+  font-family:Manrope,sans-serif;font-size:14px;
+  font-weight:700;margin-bottom:15px;
+}
+.grid{display:grid;gap:15px}
+.market-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:27px}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:11px;padding:18px;
+  min-width:0;
+}
+.metric-top{display:flex;justify-content:space-between;align-items:center}
+.metric-name{font-size:11px;color:var(--muted)}
+.metric-icon{
+  width:30px;height:30px;border-radius:8px;
+  background:#18283b;display:grid;place-items:center;color:#9db7dc;
+}
+.metric-icon i{width:15px}
+.metric-value{font-family:Manrope,sans-serif;font-size:23px;font-weight:700;margin:15px 0 8px;letter-spacing:-.6px}
+.change{font-size:11px;font-weight:600}
+.positive{color:var(--green)}
+.negative{color:var(--red)}
+.metric-note{font-size:10px;color:var(--muted);margin-left:5px}
+.content-grid{grid-template-columns:minmax(0,1.8fr) minmax(270px,1fr);margin-bottom:25px}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.card-title{font-family:Manrope,sans-serif;font-size:13px;font-weight:700}
+.card-subtitle{font-size:10px;color:var(--muted);margin-top:4px}
+.select{
+  background:#152235;color:#aebbd0;
+  border:1px solid var(--border);padding:7px 10px;
+  border-radius:6px;font-size:10px;
+}
+.chart-value{font-family:Manrope,sans-serif;font-size:25px;font-weight:700}
+.chart-change{font-size:11px;margin-top:5px}
+.chart-wrap{height:220px;margin-top:17px;position:relative}
+.chart-wrap svg{width:100%;height:100%;overflow:visible}
+.chart-gridline{stroke:#253348;stroke-width:1;stroke-dasharray:4 5}
+.chart-line{fill:none;stroke:var(--green);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.chart-fill{fill:url(#chartGradient)}
+.chart-labels{display:flex;justify-content:space-between;color:#64758c;font-size:9px;margin-top:10px}
+.timeframes{display:flex;gap:5px}
+.timeframes button{
+  border:0;background:transparent;color:var(--muted);
+  padding:6px 8px;border-radius:5px;font-size:10px;
+}
+.timeframes button.active{background:#1a3040;color:var(--green)}
+.watch-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:13px 0;border-bottom:1px solid #202c3c;
+}
+.watch-row:last-child{border:0}
+.asset{display:flex;align-items:center;gap:10px}
+.asset-icon{
+  width:32px;height:32px;border-radius:50%;
+  display:grid;place-items:center;background:#1d2b40;
+  font-size:10px;font-weight:700;
+}
+.asset-name{font-size:11px;font-weight:600}
+.asset-code{font-size:9px;color:var(--muted);margin-top:3px}
+.asset-price{text-align:right;font-size:11px;font-weight:600}
+.asset-change{text-align:right;font-size:10px;margin-top:4px}
+.lower-grid{grid-template-columns:1.15fr 1fr 1fr}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;color:#75869c;font-size:9px;font-weight:600;padding:11px 8px;border-bottom:1px solid var(--border)}
+td{font-size:10px;padding:14px 8px;border-bottom:1px solid #1e2a3a}
+td:first-child{font-weight:600}
+td:last-child{text-align:right}
+.tag{
+  padding:5px 8px;border-radius:5px;font-size:9px;
+  background:#122c26;color:var(--green)
+}
+.tag.down{background:#351d29;color:var(--red)}
+.portfolio-value{font-family:Manrope,sans-serif;font-size:25px;font-weight:700;margin:13px 0 7px}
+.portfolio-note{font-size:10px;color:var(--muted)}
+.portfolio-stats{display:flex;justify-content:space-between;margin-top:23px;padding-top:16px;border-top:1px solid var(--border)}
+.portfolio-stats small{display:block;color:var(--muted);font-size:9px;margin-bottom:6px}
+.portfolio-stats strong{font-size:12px}
+.learning-card{
+  background:linear-gradient(120deg,#152c38,#142039);
+  border:1px solid #294255;border-radius:11px;
+  padding:20px;margin-top:25px;
+  display:flex;justify-content:space-between;align-items:center;gap:20px;
+}
+.learning-card h3{font-family:Manrope,sans-serif;font-size:15px;margin-bottom:7px}
+.learning-card p{color:#a1b1c5;font-size:11px;line-height:1.6}
+.learning-btn{
+  background:var(--green);color:#06140f;
+  border:0;padding:10px 14px;border-radius:6px;
+  font-size:10px;font-weight:700;white-space:nowrap;
+}
+.disclaimer{
+  text-align:center;color:#5f6e82;font-size:9px;
+  margin-top:28px;line-height:1.7;
+}
+.mobile-menu{display:none}
+@media(max-width:1100px){
+  .sidebar{width:210px}.main{margin-left:210px;width:calc(100% - 210px);padding:25px 22px}
+  .market-grid{grid-template-columns:repeat(2,1fr)}
+  .lower-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+  .sidebar{display:none}
+  .main{margin:0;width:100%;padding:18px 15px 35px}
+  .mobile-menu{display:grid}
+  .topbar{margin-bottom:24px}
+  .heading-row{align-items:flex-start;gap:12px}
+  h1{font-size:23px}
+  .date-label{display:none}
+  .content-grid,.lower-grid{grid-template-columns:1fr}
+  .market-grid{gap:9px}
+  .card{padding:14px}
+  .metric-value{font-size:20px}
+  .chart-wrap{height:180px}
+  .learning-card{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+  <a class="logo" href="index.html">Trad<span>Zyra</span></a>
+
+  <div class="nav-label">WORKSPACE</div>
+  <a class="nav-link active" href="dashboard.html"><i data-lucide="layout-dashboard"></i> Overview</a>
+  <a class="nav-link" href="#markets"><i data-lucide="chart-no-axes-combined"></i> Markets</a>
+  <a class="nav-link" href="#watchlist"><i data-lucide="bookmark"></i> Watchlist</a>
+  <a class="nav-link" href="#portfolio"><i data-lucide="briefcase-business"></i> Portfolio</a>
+
+  <div class="nav-label">RESEARCH</div>
+  <a class="nav-link" href="#market-movers"><i data-lucide="trending-up"></i> Market Movers</a>
+  <a class="nav-link" href="#learning"><i data-lucide="graduation-cap"></i> Learning</a>
+  <a class="nav-link" href="#ai"><i data-lucide="sparkles"></i> AI Research</a>
+
+  <div class="nav-label">ACCOUNT</div>
+  <a class="nav-link" href="#account"><i data-lucide="settings"></i> Settings</a>
+
+  <div class="sidebar-bottom">
+    <div class="profile" id="account">
+      <div class="avatar">TZ</div>
+      <div><strong>Loading account...</strong><small>Checking session</small></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+
+  <header class="topbar">
+    <div class="breadcrumb">Workspace / <span>Overview</span></div>
+    <div class="top-actions">
+      <div class="market-status"><span class="dot"></span> Demo environment</div>
+      <button class="icon-btn mobile-menu" aria-label="Menu"><i data-lucide="menu"></i></button>
+      <button class="icon-btn" aria-label="Notifications"><i data-lucide="bell"></i></button>
+    </div>
+  </header>
+
+  <section class="heading-row">
+    <div>
+      <h1>Market Overview</h1>
+      <p class="subtitle">Your financial markets, all in one place.</p>
+    </div>
+    <div class="date-label">TradZyra · Markets Dashboard</div>
+  </section>
+
+  <div class="section-title" id="markets">Global Market Snapshot</div>
+
+  <section class="grid market-grid">
+    <div class="card">
+      <div class="metric-top"><span class="metric-name">NIFTY 50</span><span class="metric-icon"><i data-lucide="activity"></i></span></div>
+      <div class="metric-value">26,042.30</div>
+      <span class="change positive">+0.42%</span><span class="metric-note">Illustrative data</span>
+    </div>
+    <div class="card">
+      <div class="metric-top"><span class="metric-name">SENSEX</span><span class="metric-icon"><i data-lucide="bar-chart-3"></i></span></div>
+      <div class="metric-value">85,210.55</div>
+      <span class="change positive">+0.36%</span><span class="metric-note">Illustrative data</span>
+    </div>
+    <div class="card">
+      <div class="metric-top"><span class="metric-name">S&P 500</span><span class="metric-icon"><i data-lucide="globe"></i></span></div>
+      <div class="metric-value">6,932.10</div>
+      <span class="change negative">−0.18%</span><span class="metric-note">Illustrative data</span>
+    </div>
+    <div class="card">
+      <div class="metric-top"><span class="metric-name">GOLD</span><span class="metric-icon"><i data-lucide="coins"></i></span></div>
+      <div class="metric-value">₹1,38,420</div>
+      <span class="change positive">+0.61%</span><span class="metric-note">Illustrative data</span>
+    </div>
+  </section>
+
+  <section class="grid content-grid">
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Market Performance</div>
+          <div class="card-subtitle">Illustrative index movement · Not live data</div>
+        </div>
+        <select class="select" aria-label="Select market">
+          <option>NIFTY 50</option><option>SENSEX</option><option>S&P 500</option>
+        </select>
+      </div>
+
+      <div class="chart-value">26,042.30</div>
+      <div class="chart-change positive">+108.65 (+0.42%) today</div>
+
+      <div class="chart-wrap">
+        <svg viewBox="0 0 700 220" preserveAspectRatio="none" role="img" aria-label="Illustrative market chart">
+          <defs>
+            <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#28d69b" stop-opacity=".24"/>
+              <stop offset="100%" stop-color="#28d69b" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <line class="chart-gridline" x1="0" y1="35" x2="700" y2="35"/>
+          <line class="chart-gridline" x1="0" y1="90" x2="700" y2="90"/>
+          <line class="chart-gridline" x1="0" y1="145" x2="700" y2="145"/>
+          <line class="chart-gridline" x1="0" y1="200" x2="700" y2="200"/>
+          <path class="chart-fill" d="M0 160 L35 145 L70 153 L105 115 L140 130 L175 100 L210 117 L245 90 L280 110 L315 80 L350 95 L385 63 L420 75 L455 49 L490 65 L525 42 L560 60 L595 35 L630 48 L665 20 L700 30 L700 220 L0 220 Z"/>
+          <path class="chart-line" d="M0 160 L35 145 L70 153 L105 115 L140 130 L175 100 L210 117 L245 90 L280 110 L315 80 L350 95 L385 63 L420 75 L455 49 L490 65 L525 42 L560 60 L595 35 L630 48 L665 20 L700 30"/>
+        </svg>
+      </div>
+      <div class="chart-labels"><span>09:30</span><span>10:30</span><span>11:30</span><span>12:30</span><span>13:30</span><span>15:30</span></div>
+      <div class="timeframes" style="margin-top:15px">
+        <button>1D</button><button class="active">1W</button><button>1M</button><button>3M</button><button>1Y</button><button>ALL</button>
+      </div>
+    </div>
+
+    <div class="card" id="watchlist">
+      <div class="card-header">
+        <div><div class="card-title">My Watchlist</div><div class="card-subtitle">Selected market instruments</div></div>
+        <i data-lucide="more-horizontal" style="color:#8290a5;width:18px"></i>
+      </div>
+
+      <div class="watch-row">
+        <div class="asset"><div class="asset-icon">N</div><div><div class="asset-name">NIFTY 50</div><div class="asset-code">NSE · INDEX</div></div></div>
+        <div><div class="asset-price">26,042.30</div><div class="asset-change positive">+0.42%</div></div>
+      </div>
+      <div class="watch-row">
+        <div class="asset"><div class="asset-icon">R</div><div><div class="asset-name">Reliance</div><div class="asset-code">RELIANCE · NSE</div></div></div>
+        <div><div class="asset-price">1,585.40</div><div class="asset-change positive">+0.83%</div></div>
+      </div>
+      <div class="watch-row">
+        <div class="asset"><div class="asset-icon">T</div><div><div class="asset-name">TCS</div><div class="asset-code">TCS · NSE</div></div></div>
+        <div><div class="asset-price">3,245.20</div><div class="asset-change negative">−0.27%</div></div>
+      </div>
+      <div class="watch-row">
+        <div class="asset"><div class="asset-icon">B</div><div><div class="asset-name">Bitcoin</div><div class="asset-code">BTC · CRYPTO</div></div></div>
+        <div><div class="asset-price">$87,420</div><div class="asset-change positive">+1.24%</div></div>
+      </div>
+      <div class="watch-row">
+        <div class="asset"><div class="asset-icon">G</div><div><div class="asset-name">Gold</div><div class="asset-code">COMMODITY</div></div></div>
+        <div><div class="asset-price">₹1,38,420</div><div class="asset-change positive">+0.61%</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-title" id="market-movers">Market Movers</div>
+
+  <section class="grid lower-grid">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Top Gainers</div><span class="change positive">▲ Gainers</span></div>
+      <div class="watch-row"><div><div class="asset-name">Adani Ports</div><div class="asset-code">ADANIPORTS</div></div><div><div class="asset-price">1,420.50</div><div class="asset-change positive">+2.81%</div></div></div>
+      <div class="watch-row"><div><div class="asset-name">Tata Motors</div><div class="asset-code">TATAMOTORS</div></div><div><div class="asset-price">715.20</div><div class="asset-change positive">+2.14%</div></div></div>
+      <div class="watch-row"><div><div class="asset-name">HDFC Bank</div><div class="asset-code">HDFCBANK</div></div><div><div class="asset-price">982.60</div><div class="asset-change positive">+1.76%</div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Top Losers</div><span class="change negative">▼ Losers</span></div>
+      <div class="watch-row"><div><div class="asset-name">Infosys</div><div class="asset-code">INFY</div></div><div><div class="asset-price">1,610.30</div><div class="asset-change negative">−1.42%</div></div></div>
+      <div class="watch-row"><div><div class="asset-name">Wipro</div><div class="asset-code">WIPRO</div></div><div><div class="asset-price">265.80</div><div class="asset-change negative">−1.08%</div></div></div>
+      <div class="watch-row"><div><div class="asset-name">ITC</div><div class="asset-code">ITC</div></div><div><div class="asset-price">402.10</div><div class="asset-change negative">−0.74%</div></div></div>
+    </div>
+
+    <div class="card" id="portfolio">
+      <div class="card-header"><div class="card-title">Paper Portfolio</div><span class="tag">Simulation</span></div>
+      <div class="portfolio-note">Simulated portfolio value</div>
+      <div class="portfolio-value">₹10,00,000</div>
+      <div class="change positive">+₹0.00 (0.00%)</div>
+      <div class="portfolio-stats">
+        <div><small>Invested</small><strong>₹0.00</strong></div>
+        <div><small>Available</small><strong>₹10,00,000</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="learning-card" id="learning">
+    <div>
+      <h3>Build your market understanding.</h3>
+      <p>Explore financial concepts, technical analysis and investment fundamentals.<br>Learn at your own pace with TradZyra.</p>
+    </div>
+    <button class="learning-btn" onclick="alert('Learning section is coming soon.')">Explore Learning <span>→</span></button>
+  </section>
+
+  <section class="card" id="ai" style="margin-top:20px">
+    <div class="card-header">
+      <div><div class="card-title">TradZyra AI Research</div><div class="card-subtitle">Your future research companion</div></div>
+      <span class="tag">Coming soon</span>
+    </div>
+    <p style="font-size:11px;color:#9aa9bc;line-height:1.7">
+      An intelligent research workspace for understanding companies, interpreting financial data and exploring market concepts.
+    </p>
+  </section>
+
+  <div class="disclaimer">
+    TradZyra is an informational and educational platform. All figures displayed on this dashboard are illustrative demo values and are not live market prices.<br>
+    Nothing on this page constitutes investment advice or a recommendation to buy or sell any financial instrument.
+  </div>
+
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="auth.js"></script>
+<script src="track.js"></script>
+
+<script>
+if (window.lucide) lucide.createIcons();
+
+document.querySelectorAll(".timeframes button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".timeframes button").forEach(item => item.classList.remove("active"));
+    button.classList.add("active");
   });
-  const btn = document.createElement("button");
-  btn.className = "icon-btn";
-  btn.style.cssText = "width:100%;margin-top:10px";
-  $(".sidebar-bottom").append(btn);
-  const top = $(".top-actions .icon-btn:last-child");
-
-  let tracked = false;
-  async function track(session) {
-    try {
-      const r = await fetch("/api/track", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + (session?.access_token || "") },
-        body: JSON.stringify({ event: session ? "dashboard_login" : "visit", path: location.pathname, consent: !!session })
-      });
-      console.log("tracking status", r.status);
-    } catch (e) { console.log("tracking failed", e); }
-  }
-
-  function show(session) {
-    const u = session?.user;
-    const who = u?.user_metadata?.full_name || u?.email || u?.phone;
-    name.textContent = who || "Guest User";
-    sub.textContent = u ? (u.email || u.phone) : "Not signed in";
-    avatar.textContent = who ? who.slice(0, 2).toUpperCase() : "TZ";
-    btn.textContent = u ? "Sign out" : "Sign in with Google";
-    btn.onclick = top.onclick = async () => {
-      if (u) { await db.auth.signOut(); location.reload(); return; }
-      if (!confirm("Login karne par aapka naam, email, IP aur device record hoga. Aage badhein?")) return;
-      const { error } = await db.auth.signInWithOAuth({
-        provider: "google", options: { redirectTo: location.origin + "/dashboard" }
-      });
-      if (error) alert(error.message);
-    };
-  }
-
-  db.auth.onAuthStateChange((event, session) => setTimeout(() => {
-    show(session);
-    if (!tracked && (event === "INITIAL_SESSION" || event === "SIGNED_IN")) { tracked = true; track(session); }
-  }));
-})();
+});
+</script>
+</body>
+</html>
