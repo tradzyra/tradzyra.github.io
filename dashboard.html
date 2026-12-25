@@ -1,0 +1,417 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d16">
+<title>Dashboard | TradZyra</title>
+<style>
+:root {
+  --bg:#080d16;
+  --panel:#0e1623;
+  --panel2:#111c2b;
+  --border:#1c2939;
+  --text:#edf3fa;
+  --muted:#8290a3;
+  --green:#39d6a2;
+  --red:#f07883;
+  --blue:#6c9cff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:14px;
+}
+button{font:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:238px;flex-shrink:0;background:#0b121d;
+  border-right:1px solid var(--border);
+  padding:25px 16px;display:flex;flex-direction:column;
+}
+.brand{font-size:22px;font-weight:750;letter-spacing:-1px;padding:3px 12px 32px}
+.brand span{color:var(--green)}
+.section-label{
+  color:#627187;font-size:10px;font-weight:700;
+  letter-spacing:1.5px;padding:14px 12px 9px;
+}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;
+  border-radius:8px;color:#91a0b3;margin:2px 0;transition:.2s}
+.nav:hover,.nav.active{background:#152437;color:var(--green)}
+.nav .ico{width:19px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto}
+.profile{
+  display:flex;align-items:center;gap:10px;padding:15px 10px 3px;
+  border-top:1px solid var(--border);margin-top:20px
+}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;
+  place-items:center;background:#193d3b;color:var(--green);font-weight:700}
+.profile small{display:block;color:var(--muted);margin-top:3px}
+.main{min-width:0;flex:1;padding:0 30px 35px}
+.topbar{
+  height:76px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);gap:15px
+}
+.breadcrumb{color:var(--muted)}
+.breadcrumb strong{color:var(--text);font-weight:600}
+.top-actions{display:flex;align-items:center;gap:12px}
+.search{
+  background:var(--panel);border:1px solid var(--border);
+  color:var(--muted);padding:10px 14px;border-radius:8px;width:210px;
+  text-align:left
+}
+.icon-btn{background:var(--panel);border:1px solid var(--border);
+  color:var(--text);border-radius:8px;padding:9px 12px}
+.content{max-width:1500px;margin:auto}
+.heading{display:flex;justify-content:space-between;align-items:flex-end;
+  gap:15px;margin:30px 0 23px}
+h1{font-size:26px;letter-spacing:-.8px;margin:0 0 7px}
+.subtitle{color:var(--muted);font-size:13px}
+.demo{
+  color:#e8bc72;background:#332719;border:1px solid #574127;
+  border-radius:5px;padding:7px 10px;font-size:10px;
+  font-weight:700;letter-spacing:.7px;white-space:nowrap
+}
+.grid{display:grid;gap:15px}
+.market-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:11px;padding:19px;min-width:0
+}
+.card-label{color:var(--muted);font-size:12px}
+.card-value{font-size:23px;font-weight:650;letter-spacing:-.6px;margin:13px 0 8px}
+.positive{color:var(--green)}
+.negative{color:var(--red)}
+.change{font-size:12px}
+.market-name{display:flex;justify-content:space-between;align-items:center}
+.dot{width:7px;height:7px;background:var(--green);border-radius:50%;display:inline-block;margin-right:7px}
+.section-heading{display:flex;justify-content:space-between;align-items:center;margin:29px 0 14px}
+h2{font-size:16px;margin:0;font-weight:650}
+.muted{color:var(--muted)}
+.workspace{grid-template-columns:minmax(0,1.8fr) minmax(260px,1fr)}
+.chart-card{padding:20px}
+.chart-top{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}
+.asset-title{font-size:17px;font-weight:650}
+.asset-price{font-size:27px;font-weight:700;margin-top:12px;letter-spacing:-.7px}
+.timeframes{display:flex;gap:5px;flex-wrap:wrap}
+.timeframes button{
+  background:transparent;border:1px solid transparent;color:var(--muted);
+  border-radius:5px;padding:6px 9px;font-size:11px
+}
+.timeframes button.active,.timeframes button:hover{
+  background:#1a2b3d;color:var(--green);border-color:#263c4f
+}
+.chart{width:100%;height:230px;margin-top:22px;display:block;overflow:visible}
+.chart-grid{stroke:#1d2a39;stroke-width:1;stroke-dasharray:3 5}
+.chart-line{fill:none;stroke:var(--green);stroke-width:2.5;stroke-linecap:round}
+.chart-area{fill:url(#area)}
+.chart-labels{display:flex;justify-content:space-between;color:#68798d;font-size:10px;margin-top:4px}
+.chart-note{font-size:10px;color:#65768b;margin-top:15px}
+.watchlist-card{padding:19px}
+.watch-row{display:flex;align-items:center;justify-content:space-between;
+  padding:14px 0;border-bottom:1px solid var(--border);gap:10px}
+.watch-row:last-child{border:0}
+.symbol{font-weight:650;font-size:13px}
+.company{font-size:11px;color:var(--muted);margin-top:4px}
+.watch-price{text-align:right;font-size:13px;font-weight:600}
+.watch-change{text-align:right;font-size:11px;margin-top:4px}
+.bottom-grid{grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr)}
+table{width:100%;border-collapse:collapse;text-align:left}
+th{color:#728197;font-size:10px;font-weight:600;letter-spacing:.6px;padding:13px 8px}
+td{padding:14px 8px;border-top:1px solid var(--border);font-size:12px}
+td:first-child{font-weight:600}
+.table-wrap{overflow-x:auto}
+.portfolio-number{font-size:27px;font-weight:700;margin:13px 0 7px}
+.portfolio-line{display:flex;justify-content:space-between;margin-top:19px;
+  padding-top:15px;border-top:1px solid var(--border);font-size:12px}
+.progress{height:5px;border-radius:5px;background:#263446;margin-top:12px;overflow:hidden}
+.progress span{display:block;width:68%;height:100%;background:var(--green)}
+.quick-actions{display:flex;gap:9px;margin-top:20px;flex-wrap:wrap}
+.quick-actions button{
+  flex:1;min-width:90px;background:#142536;color:var(--green);
+  border:1px solid #26394b;padding:11px 8px;border-radius:7px;font-size:12px
+}
+.quick-actions button:hover{background:#1a3447}
+.footer-note{color:#65758a;font-size:11px;text-align:center;margin-top:30px}
+.mobile-menu{display:none}
+@media(max-width:1050px){
+  .sidebar{width:205px}
+  .main{padding:0 20px 30px}
+  .market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .sidebar{display:none;position:fixed;z-index:5;top:0;bottom:0;left:0;width:250px}
+  .sidebar.open{display:flex}
+  .mobile-menu{display:inline-block}
+  .main{padding:0 15px 25px}
+  .topbar{height:65px}
+  .search{display:none}
+  .heading{margin-top:23px}
+  h1{font-size:22px}
+  .workspace,.bottom-grid{grid-template-columns:1fr}
+  .market-grid{gap:10px}
+  .card{padding:15px}
+  .card-value{font-size:20px}
+  .chart{height:190px}
+}
+@media(max-width:390px){
+  .market-grid{grid-template-columns:1fr 1fr}
+  .card-value{font-size:18px}
+  .demo{font-size:9px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">Trad<span>Zyra</span></div>
+
+  <div class="section-label">WORKSPACE</div>
+  <a class="nav active" href="dashboard.html"><span class="ico">▦</span> Overview</a>
+  <a class="nav" href="#markets"><span class="ico">◈</span> Markets</a>
+  <a class="nav" href="#chart-section"><span class="ico">⌁</span> Charts</a>
+  <a class="nav" href="#watchlist"><span class="ico">☆</span> Watchlist</a>
+  <a class="nav" href="#movers"><span class="ico">↗</span> Market Movers</a>
+
+  <div class="section-label">TRADING TOOLS</div>
+  <a class="nav" href="#portfolio"><span class="ico">▤</span> Portfolio</a>
+  <a class="nav" href="#portfolio"><span class="ico">◫</span> Paper Trading</a>
+  <a class="nav" href="#movers"><span class="ico">⌗</span> Strategy Lab</a>
+
+  <div class="section-label">DISCOVER</div>
+  <a class="nav" href="#learning"><span class="ico">▧</span> Learning</a>
+  <a class="nav" href="#learning"><span class="ico">◉</span> AI Assistant</a>
+  <a class="nav" href="#learning"><span class="ico">▤</span> Market News</a>
+
+  <div class="sidebar-bottom">
+    <a class="nav" href="index.html"><span class="ico">⌂</span> Main Website</a>
+    <a class="nav" href="#settings"><span class="ico">⚙</span> Settings</a>
+    <div class="profile">
+      <div class="avatar">TZ</div>
+      <div><strong>Guest User</strong><small>Preview account</small></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:13px">
+      <button class="icon-btn mobile-menu" onclick="toggleMenu()">☰</button>
+      <div class="breadcrumb">Workspace / <strong>Overview</strong></div>
+    </div>
+    <div class="top-actions">
+      <button class="search" onclick="alert('Global search will be connected in a future build.')">⌕ &nbsp; Search markets...</button>
+      <button class="icon-btn" onclick="alert('Notifications will be available in a future build.')">♧</button>
+      <button class="icon-btn" onclick="alert('Account settings will be available after authentication.')">◉</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="heading">
+      <div>
+        <h1>Market Overview</h1>
+        <div class="subtitle">Your financial world, all in one place.</div>
+      </div>
+      <div class="demo">● DEMO DATA</div>
+    </div>
+
+    <section id="markets">
+      <div class="section-heading">
+        <h2>Global Markets</h2>
+        <span class="muted" style="font-size:11px">Illustrative figures</span>
+      </div>
+      <div class="grid market-grid">
+        <div class="card">
+          <div class="market-name"><span class="card-label">NIFTY 50</span><span class="muted">🇮🇳</span></div>
+          <div class="card-value">24,850.50</div>
+          <div class="change positive">▲ 0.82% &nbsp; +201.40</div>
+        </div>
+        <div class="card">
+          <div class="market-name"><span class="card-label">SENSEX</span><span class="muted">🇮🇳</span></div>
+          <div class="card-value">81,320.75</div>
+          <div class="change positive">▲ 0.64% &nbsp; +518.20</div>
+        </div>
+        <div class="card">
+          <div class="market-name"><span class="card-label">S&P 500</span><span class="muted">🇺🇸</span></div>
+          <div class="card-value">5,985.20</div>
+          <div class="change negative">▼ 0.21% &nbsp; -12.60</div>
+        </div>
+        <div class="card">
+          <div class="market-name"><span class="card-label">NASDAQ</span><span class="muted">🇺🇸</span></div>
+          <div class="card-value">19,620.80</div>
+          <div class="change positive">▲ 1.15% &nbsp; +223.10</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-heading" id="chart-section">
+      <h2>Market Analysis</h2>
+      <span class="muted" style="font-size:11px">NIFTY 50 · Illustrative chart</span>
+    </div>
+
+    <div class="grid workspace">
+      <section class="card chart-card">
+        <div class="chart-top">
+          <div>
+            <div class="asset-title">NIFTY 50 <span class="muted" style="font-size:11px">· NSE</span></div>
+            <div class="asset-price" id="chart-price">24,850.50</div>
+            <div class="change positive" id="chart-change">▲ 201.40 (0.82%)</div>
+          </div>
+          <div class="timeframes" id="timeframes">
+            <button data-period="1D" class="active">1D</button>
+            <button data-period="1W">1W</button>
+            <button data-period="1M">1M</button>
+            <button data-period="3M">3M</button>
+            <button data-period="1Y">1Y</button>
+            <button data-period="ALL">ALL</button>
+          </div>
+        </div>
+
+        <svg class="chart" viewBox="0 0 700 230" preserveAspectRatio="none" role="img" aria-label="Illustrative market line chart">
+          <defs>
+            <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#39d6a2" stop-opacity=".23"/>
+              <stop offset="100%" stop-color="#39d6a2" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <line class="chart-grid" x1="0" y1="30" x2="700" y2="30"/>
+          <line class="chart-grid" x1="0" y1="80" x2="700" y2="80"/>
+          <line class="chart-grid" x1="0" y1="130" x2="700" y2="130"/>
+          <line class="chart-grid" x1="0" y1="180" x2="700" y2="180"/>
+          <path class="chart-area" id="chart-area" d="M0 160 L45 145 L90 154 L135 110 L180 125 L225 92 L270 112 L315 75 L360 95 L405 66 L450 85 L495 55 L540 72 L585 42 L630 58 L700 22 L700 210 L0 210 Z"/>
+          <path class="chart-line" id="chart-line" d="M0 160 L45 145 L90 154 L135 110 L180 125 L225 92 L270 112 L315 75 L360 95 L405 66 L450 85 L495 55 L540 72 L585 42 L630 58 L700 22"/>
+        </svg>
+        <div class="chart-labels"><span>09:15</span><span>10:30</span><span>11:45</span><span>13:00</span><span>14:15</span><span>15:30</span></div>
+        <div class="chart-note">Illustrative visualization only. Not connected to an exchange or live market feed.</div>
+      </section>
+
+      <section class="card watchlist-card" id="watchlist">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2>My Watchlist</h2><span class="muted">☆</span>
+        </div>
+        <div class="watch-row">
+          <div><div class="symbol">RELIANCE</div><div class="company">Reliance Industries</div></div>
+          <div><div class="watch-price">1,245.60</div><div class="watch-change positive">+1.24%</div></div>
+        </div>
+        <div class="watch-row">
+          <div><div class="symbol">TCS</div><div class="company">Tata Consultancy</div></div>
+          <div><div class="watch-price">3,820.40</div><div class="watch-change negative">-0.42%</div></div>
+        </div>
+        <div class="watch-row">
+          <div><div class="symbol">HDFCBANK</div><div class="company">HDFC Bank</div></div>
+          <div><div class="watch-price">1,675.20</div><div class="watch-change positive">+0.86%</div></div>
+        </div>
+        <div class="watch-row">
+          <div><div class="symbol">INFY</div><div class="company">Infosys</div></div>
+          <div><div class="watch-price">1,520.80</div><div class="watch-change positive">+0.53%</div></div>
+        </div>
+        <div class="watch-row">
+          <div><div class="symbol">ICICIBANK</div><div class="company">ICICI Bank</div></div>
+          <div><div class="watch-price">1,185.30</div><div class="watch-change negative">-0.18%</div></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="section-heading" id="movers">
+      <h2>Market Movers</h2>
+      <span class="muted" style="font-size:11px">Illustrative data</span>
+    </div>
+
+    <div class="grid bottom-grid">
+      <section class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ASSET</th><th>PRICE</th><th>CHANGE</th><th>VOLUME</th></tr></thead>
+            <tbody>
+              <tr><td>Adani Ports</td><td>1,245.80</td><td class="positive">+3.42%</td><td>2.8M</td></tr>
+              <tr><td>Bharti Airtel</td><td>1,680.25</td><td class="positive">+2.18%</td><td>1.9M</td></tr>
+              <tr><td>Wipro</td><td>285.60</td><td class="negative">-1.36%</td><td>3.1M</td></tr>
+              <tr><td>Asian Paints</td><td>2,340.10</td><td class="negative">-0.94%</td><td>0.8M</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" id="portfolio">
+        <div class="card-label">PAPER PORTFOLIO · PREVIEW</div>
+        <div class="portfolio-number">₹10,00,000</div>
+        <div class="change positive">Starting virtual balance</div>
+        <div class="portfolio-line"><span class="muted">Invested</span><strong>₹0.00</strong></div>
+        <div class="portfolio-line"><span class="muted">Available balance</span><strong>₹10,00,000</strong></div>
+        <div class="portfolio-line"><span class="muted">Total P&L</span><strong>₹0.00</strong></div>
+        <div class="progress"><span></span></div>
+        <div class="quick-actions">
+          <button onclick="alert('Paper trading will be implemented in a later development stage.')">Paper Trade</button>
+          <button onclick="alert('Portfolio analytics will be implemented in a later development stage.')">Analytics</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="section-heading" id="learning">
+      <h2>Explore TradZyra</h2>
+    </div>
+    <div class="grid market-grid">
+      <div class="card"><div class="card-label">01 · RESEARCH</div><div style="font-weight:650;margin:12px 0 6px">Market Intelligence</div><div class="muted">Research and understand financial markets.</div></div>
+      <div class="card"><div class="card-label">02 · LEARN</div><div style="font-weight:650;margin:12px 0 6px">Financial Learning</div><div class="muted">Build financial knowledge step by step.</div></div>
+      <div class="card"><div class="card-label">03 · ANALYSE</div><div style="font-weight:650;margin:12px 0 6px">Strategy Lab</div><div class="muted">Explore and test trading strategies.</div></div>
+      <div class="card"><div class="card-label">04 · ASSIST</div><div style="font-weight:650;margin:12px 0 6px">AI Assistant</div><div class="muted">An intelligent financial research companion.</div></div>
+    </div>
+
+    <div class="footer-note">
+      TradZyra · Think Markets. Trade Smarter.<br>
+      Preview interface · Illustrative figures · Not investment advice.
+    </div>
+  </div>
+</main>
+</div>
+
+<script>
+function toggleMenu(){
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+const chartData = {
+  "1D": {
+    price:"24,850.50", change:"▲ 201.40 (0.82%)",
+    line:"M0 160 L45 145 L90 154 L135 110 L180 125 L225 92 L270 112 L315 75 L360 95 L405 66 L450 85 L495 55 L540 72 L585 42 L630 58 L700 22"
+  },
+  "1W": {
+    price:"24,850.50", change:"▲ 385.20 (1.57%)",
+    line:"M0 175 L45 155 L90 165 L135 135 L180 145 L225 110 L270 125 L315 88 L360 100 L405 80 L450 92 L495 60 L540 75 L585 48 L630 55 L700 20"
+  },
+  "1M": {
+    price:"24,850.50", change:"▲ 620.80 (2.56%)",
+    line:"M0 180 L45 170 L90 145 L135 155 L180 120 L225 140 L270 100 L315 115 L360 80 L405 95 L450 65 L495 82 L540 48 L585 62 L630 35 L700 18"
+  },
+  "3M": {
+    price:"24,850.50", change:"▲ 940.60 (3.93%)",
+    line:"M0 190 L45 170 L90 180 L135 140 L180 155 L225 120 L270 135 L315 95 L360 110 L405 75 L450 90 L495 55 L540 70 L585 42 L630 50 L700 15"
+  },
+  "1Y": {
+    price:"24,850.50", change:"▲ 2,140.50 (9.42%)",
+    line:"M0 195 L45 180 L90 165 L135 175 L180 130 L225 145 L270 110 L315 120 L360 85 L405 100 L450 65 L495 80 L540 45 L585 55 L630 30 L700 12"
+  },
+  "ALL": {
+    price:"24,850.50", change:"▲ 4,120.70 (19.88%)",
+    line:"M0 200 L45 190 L90 175 L135 180 L180 145 L225 160 L270 120 L315 135 L360 95 L405 110 L450 72 L495 90 L540 55 L585 65 L630 32 L700 10"
+  }
+};
+
+document.querySelectorAll('#timeframes button').forEach(button=>{
+  button.addEventListener('click',()=>{
+    document.querySelectorAll('#timeframes button').forEach(b=>b.classList.remove('active'));
+    button.classList.add('active');
+    const data=chartData[button.dataset.period];
+    document.getElementById('chart-price').textContent=data.price;
+    document.getElementById('chart-change').textContent=data.change;
+    document.getElementById('chart-line').setAttribute('d',data.line);
+    document.getElementById('chart-area').setAttribute('d',data.line+' L700 210 L0 210 Z');
+  });
+});
+</script>
+</body>
+</html>
