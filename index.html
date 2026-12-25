@@ -61,6 +61,7 @@
     }
     .btn-primary { background: var(--accent); color: #06140f; border-color: var(--accent); }
     .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { opacity: .6; cursor: wait; }
 
     .hero { padding: 100px 0 80px; }
     .hero-content { max-width: 780px; }
@@ -144,8 +145,8 @@
     </nav>
 
     <div class="nav-actions">
-      <button class="btn" onclick="alert('Login will be connected in the next development phase.')">Log in</button>
-      <button class="btn btn-primary" onclick="alert('Account registration will be enabled soon.')">Get started</button>
+      <button class="btn" onclick="startGoogleLogin()">Log in</button>
+      <button class="btn btn-primary" onclick="startGoogleLogin()">Get started</button>
     </div>
   </div>
 </header>
@@ -272,8 +273,21 @@
     <div>For educational purposes only. Not investment advice.</div>
   </div>
 </footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="auth.js"></script>
+
+<script>
+  function startGoogleLogin() {
+    if (typeof window.tradzyraSignInWithGoogle === "function") {
+      window.tradzyraSignInWithGoogle();
+    } else {
+      alert("Authentication is not ready. Please refresh the page and try again.");
+      console.error("TradZyra Google authentication function is unavailable.");
+    }
+  }
+</script>
+
 </body>
 </html>
