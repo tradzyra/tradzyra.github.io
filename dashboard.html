@@ -241,8 +241,8 @@ td:last-child{text-align:right}
 
   <div class="nav-label">RESEARCH</div>
   <a class="nav-link" href="markets.html#stocks" data-feature="markets"><i data-lucide="trending-up"></i> Market Movers</a>
-  <a class="nav-link" href="learn.html"><i data-lucide="graduation-cap"></i> Learning</a>
-  <a class="nav-link" href="research.html"><i data-lucide="sparkles"></i> Research</a>
+  <a class="nav-link" href="learn.html" data-feature="learning"><i data-lucide="graduation-cap"></i> Learning</a>
+  <a class="nav-link" href="research.html" data-feature="research"><i data-lucide="sparkles"></i> Research</a>
 
   <div class="nav-label">ACCOUNT</div>
   <a class="nav-link" href="account.html"><i data-lucide="settings"></i> Settings</a>
@@ -276,7 +276,7 @@ td:last-child{text-align:right}
 
   <div class="section-title" id="markets">Global Market Snapshot</div>
   <section class="card" data-feature="markets">
-    <div class="card-header"><div><div class="card-title">Global markets</div><div class="card-subtitle">Exchange coverage and data availability depend on the provider.</div></div><a class="tag" href="markets.html">Open Markets ↗</a></div>
+    <div class="card-header"><div><div class="card-title">Global markets</div><div class="card-subtitle">Exchange coverage and data availability depend on the provider.</div></div><a class="tag" href="markets.html" data-feature="markets">Open Markets ↗</a></div>
     <div id="dashboard-overview" style="min-height:390px"></div>
   </section>
 
@@ -290,14 +290,14 @@ td:last-child{text-align:right}
       <div id="dashboard-chart" style="min-height:520px"></div>
     </div>
     <div class="card" id="watchlist" data-feature="watchlist">
-      <div class="card-header"><div><div class="card-title">My Watchlist</div><div class="card-subtitle">Your saved market instruments</div></div><a class="tag" href="watchlist.html">Manage ↗</a></div>
+      <div class="card-header"><div><div class="card-title">My Watchlist</div><div class="card-subtitle">Your saved market instruments</div></div><a class="tag" href="watchlist.html" data-feature="watchlist">Manage ↗</a></div>
       <div id="dashboard-watchlist" class="muted">Loading your watchlist…</div>
     </div>
   </section>
 
   <div class="section-title" id="market-movers">Market Movers</div>
   <section class="card" data-feature="markets">
-    <div class="card-header"><div><div class="card-title">Stock screener</div><div class="card-subtitle">Filter listed companies using the embedded provider screener.</div></div><a class="tag" href="markets.html#stocks">Full screener ↗</a></div>
+    <div class="card-header"><div><div class="card-title">Stock screener</div><div class="card-subtitle">Filter listed companies using the embedded provider screener.</div></div><a class="tag" href="markets.html#stocks" data-feature="markets">Full screener ↗</a></div>
     <div id="dashboard-screener" style="min-height:520px"></div>
   </section>
 
@@ -306,14 +306,14 @@ td:last-child{text-align:right}
       <div class="card-header"><div class="card-title">Paper Portfolio</div><span class="tag">Simulation</span></div>
       <div class="portfolio-note">Your browser-local crypto practice account</div>
       <div id="dashboard-portfolio" class="muted" style="margin-top:14px">Loading saved practice account…</div>
-      <a class="tag" href="portfolio.html">Open portfolio ↗</a>
+      <a class="tag" href="portfolio.html" data-feature="paper_trading">Open portfolio ↗</a>
     </div>
     <div class="card">
       <div class="card-header"><div class="card-title">Strategy & derivatives tools</div></div>
       <p class="portfolio-note">Test historical strategy rules, inspect order-block candidates and calculate simplified futures/options payoffs.</p>
-      <p style="margin-top:16px"><a class="tag" href="markets.html#lab">Open Strategy Lab ↗</a></p>
-      <p style="margin-top:12px"><a class="tag" href="markets.html#derivatives">Open F&amp;O calculators ↗</a></p>
-      <p style="margin-top:12px"><a class="tag" href="research.html">Open Research Workspace ↗</a></p>
+      <p style="margin-top:16px"><a class="tag" href="markets.html#lab" data-feature="markets">Open Strategy Lab ↗</a></p>
+      <p style="margin-top:12px"><a class="tag" href="markets.html#derivatives" data-feature="derivatives">Open F&amp;O calculators ↗</a></p>
+      <p style="margin-top:12px"><a class="tag" href="research.html" data-feature="research">Open Research Workspace ↗</a></p>
     </div>
   </section>
 
