@@ -6,7 +6,7 @@ TradZyra is an educational financial-markets platform. The development branch in
 
 - `index.html` — public landing page.
 - `dashboard.html` — signed-in overview.
-- `account.html` — account session and analytics consent controls.
+- `account.html` — account session, analytics consent controls and a self-service JSON export of available account/browser data.
 - `login.html` — Google sign-in entry and phone OTP verification flow.
 - `markets.html` — TradingView widgets, Binance public crypto quotes, local paper trading and historical strategy testing.
 - `research.html` — company fundamentals, technical summaries, economic calendar and market timeline widgets.
