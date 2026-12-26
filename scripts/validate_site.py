@@ -82,7 +82,7 @@ for page in HTML_FILES:
         ],
         "admin.html": ["feature-controls", "save-features", "slug", "title", "body", "published"],
         "watchlist.html": ["symbol", "label", "add", "items"],
-        "research.html": ["research-input", "research-send"],
+        "research.html": ["symbol", "load", "fundamental", "technical", "calendar", "timeline", "ai-question", "ask-ai", "ai-status", "ai-answer", "ai-sources"],
     }
     missing_ids = sorted(set(required_ids.get(page.name, [])) - set(parser.ids))
     if missing_ids:
