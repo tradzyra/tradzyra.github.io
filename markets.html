@@ -132,12 +132,12 @@ async async function backtest(){
   const curve=[],basePrice=open[32];
   for(let i=31;i<close.length-1;i++){
    const next=i+1;
+   const signalNow=signal(rule,close,i);if(signalNow!==null)want=signalNow;
    if(want&&!units){entry=cash;units=cash*(1-fee)/open[next];cash=0}
    else if(want===false&&units){cash=units*open[next]*(1-fee);units=0;trades++;if(cash>entry)wins++}
    const equity=cash+units*close[next];
    peak=Math.max(peak,equity);maxDD=Math.max(maxDD,1-equity/peak);
    curve.push({strategy:equity,benchmark:close[next]/basePrice});
-   const signalNow=signal(rule,close,i);if(signalNow!==null)want=signalNow;
   }
   const final=cash+units*close.at(-1),hold=close.at(-1)/basePrice,pct=x=>((x-1)*100).toFixed(2)+'%';
   out.replaceChildren();
