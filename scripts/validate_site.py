@@ -95,13 +95,10 @@ if sql_file.exists():
     for object_name in required_sql_objects:
         if object_name not in sql:
             errors.append(f"supabase-platform.sql: missing required object {object_name}")
-    if sql.count("$") % 2:
+    if sql.count("$$") % 2:
         errors.append("supabase-platform.sql: unbalanced PL/pgSQL dollar-quote delimiters")
-    if "key text primary key check (key ~ '^[a-z0-9_-]{1,80}
-    sys.exit(1)
-
-print(f"Validated {len(HTML_FILES)} HTML pages, {len(JS_FILES)} JavaScript files, inline scripts, local links, feature controls and Supabase migration structure.")
-)" not in sql:
+    expected_constraint = "key text primary key check (key ~ '^[a-z0-9_-]{1,80}" + "$" + "')"
+    if expected_constraint not in sql:
         errors.append("supabase-platform.sql: site-settings key constraint is missing or malformed")
     if "YOUR_AUTH_USER_UUID" not in sql:
         errors.append("supabase-platform.sql: owner-role grant instructions are missing")
@@ -112,4 +109,4 @@ if errors:
     print("\n\n".join(errors))
     sys.exit(1)
 
-print(f"Validated {len(HTML_FILES)} HTML pages, {len(JS_FILES)} JavaScript files, inline scripts, local links and feature controls.")
+print(f"Validated {len(HTML_FILES)} HTML pages, {len(JS_FILES)} JavaScript files, inline scripts, local links, feature controls and Supabase migration structure.")
