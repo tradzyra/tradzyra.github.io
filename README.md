@@ -47,9 +47,9 @@ The frontend validates international E.164 phone format and verifies the returne
 1. Open the Supabase project SQL Editor.
 2. Review and run `supabase-platform.sql`.
 3. Sign in to TradZyra with the intended owner account.
-4. In the Supabase SQL Editor, identify the exact owner account:
-   `select id, email from auth.users where email = 'YOUR_ADMIN_EMAIL';`
-5. Replace the placeholder email in the role-grant statement at the bottom of `supabase-platform.sql` and run that statement to set the server-managed `app_metadata.role = admin` claim for the owner.
+4. In the Supabase SQL Editor, identify the exact owner account by its email or verified phone:
+   `select id, email, phone from auth.users where email = 'YOUR_ADMIN_EMAIL' or phone = '+919876543210';`
+5. Use the exact UUID returned by that query in the role-grant statement at the bottom of `supabase-platform.sql` to set the server-managed `app_metadata.role = admin` claim. Do not grant the role based on a broad or partial match.
 6. Sign out and sign in again so the new JWT includes the role claim.
 7. Add `OPENAI_API_KEY` as an encrypted Cloudflare Pages secret for both Production and Preview environments so the AI Research endpoint works on the live site and branch previews. Optionally set `OPENAI_MODEL`; the default is `gpt-6.2-sol`. Never add these secrets to frontend files.
 
