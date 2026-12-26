@@ -63,7 +63,7 @@ Do not set the admin role through browser code or user-editable metadata. The Ad
 - The strategy tester is a simplified historical simulation. It is not a predictive model and does not fully model slippage, taxes, liquidity, funding or corporate actions.
 - Watchlists are stored in Supabase per authenticated user after the SQL migration is applied.
 - The content editor manages rows in `tz_content`; published entries are rendered in the Learning Centre.
-- AI Research requires the OpenAI API key and quota migration. The endpoint requires a signed-in Supabase user and limits each account to 10 requests per hour. No real-money order execution is connected.
+- AI Research requires the OpenAI API key and quota migration. The endpoint requires a signed-in Supabase user, limits each account to 10 requests per hour, and caps web-search tool calls at two per request. OpenAI model tokens and web-search usage are billed to the configured API account. No real-money order execution is connected.
 
 ## Deployment
 
