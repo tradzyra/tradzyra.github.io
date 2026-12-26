@@ -5,7 +5,8 @@ TradZyra is an educational financial-markets platform. The current development b
 ## Project structure
 
 - `index.html` — public landing page.
-- `dashboard.html` — signed-in overview.\n- `account.html` — account session and analytics consent controls.
+- `dashboard.html` — signed-in overview.
+- `account.html` — account session and analytics consent controls.
 - `markets.html` — TradingView widgets, Binance public crypto quotes, local paper trading and historical strategy testing.
 - `research.html` — company fundamentals, technical summaries, economic calendar and market timeline widgets.
 - `learn.html` — financial-market learning content and a position-sizing arithmetic calculator.
