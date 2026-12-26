@@ -275,123 +275,45 @@ td:last-child{text-align:right}
   </section>
 
   <div class="section-title" id="markets">Global Market Snapshot</div>
-
-  <section class="grid market-grid">
-    <div class="card">
-      <div class="metric-top"><span class="metric-name">NIFTY 50</span><span class="metric-icon"><i data-lucide="activity"></i></span></div>
-      <div class="metric-value">26,042.30</div>
-      <span class="change positive">+0.42%</span><span class="metric-note">Illustrative data</span>
-    </div>
-    <div class="card">
-      <div class="metric-top"><span class="metric-name">SENSEX</span><span class="metric-icon"><i data-lucide="bar-chart-3"></i></span></div>
-      <div class="metric-value">85,210.55</div>
-      <span class="change positive">+0.36%</span><span class="metric-note">Illustrative data</span>
-    </div>
-    <div class="card">
-      <div class="metric-top"><span class="metric-name">S&P 500</span><span class="metric-icon"><i data-lucide="globe"></i></span></div>
-      <div class="metric-value">6,932.10</div>
-      <span class="change negative">−0.18%</span><span class="metric-note">Illustrative data</span>
-    </div>
-    <div class="card">
-      <div class="metric-top"><span class="metric-name">GOLD</span><span class="metric-icon"><i data-lucide="coins"></i></span></div>
-      <div class="metric-value">₹1,38,420</div>
-      <span class="change positive">+0.61%</span><span class="metric-note">Illustrative data</span>
-    </div>
+  <section class="card">
+    <div class="card-header"><div><div class="card-title">Global markets</div><div class="card-subtitle">Exchange coverage and data availability depend on the provider.</div></div><a class="tag" href="markets.html">Open Markets ↗</a></div>
+    <div id="dashboard-overview" style="min-height:390px"></div>
   </section>
 
   <section class="grid content-grid">
-
     <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">Market Performance</div>
-          <div class="card-subtitle">Illustrative index movement · Not live data</div>
-        </div>
-        <select class="select" aria-label="Select market">
-          <option>NIFTY 50</option><option>SENSEX</option><option>S&P 500</option>
+      <div class="card-header"><div><div class="card-title">Market chart</div><div class="card-subtitle">Select an instrument to explore its chart.</div></div>
+        <select id="dashboard-symbol" class="select" aria-label="Select chart instrument">
+          <option value="NSE:NIFTY">NIFTY 50</option><option value="BSE:SENSEX">SENSEX</option><option value="NASDAQ:NDX">NASDAQ 100</option><option value="SP:SPX">S&amp;P 500</option><option value="TVC:GOLD">Gold</option><option value="TVC:USOIL">Crude oil</option><option value="BINANCE:BTCUSDT">Bitcoin</option><option value="BINANCE:ETHUSDT">Ethereum</option>
         </select>
       </div>
-
-      <div class="chart-value">26,042.30</div>
-      <div class="chart-change positive">+108.65 (+0.42%) today</div>
-
-      <div class="chart-wrap">
-        <svg viewBox="0 0 700 220" preserveAspectRatio="none" role="img" aria-label="Illustrative market chart">
-          <defs>
-            <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#28d69b" stop-opacity=".24"/>
-              <stop offset="100%" stop-color="#28d69b" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <line class="chart-gridline" x1="0" y1="35" x2="700" y2="35"/>
-          <line class="chart-gridline" x1="0" y1="90" x2="700" y2="90"/>
-          <line class="chart-gridline" x1="0" y1="145" x2="700" y2="145"/>
-          <line class="chart-gridline" x1="0" y1="200" x2="700" y2="200"/>
-          <path class="chart-fill" d="M0 160 L35 145 L70 153 L105 115 L140 130 L175 100 L210 117 L245 90 L280 110 L315 80 L350 95 L385 63 L420 75 L455 49 L490 65 L525 42 L560 60 L595 35 L630 48 L665 20 L700 30 L700 220 L0 220 Z"/>
-          <path class="chart-line" d="M0 160 L35 145 L70 153 L105 115 L140 130 L175 100 L210 117 L245 90 L280 110 L315 80 L350 95 L385 63 L420 75 L455 49 L490 65 L525 42 L560 60 L595 35 L630 48 L665 20 L700 30"/>
-        </svg>
-      </div>
-      <div class="chart-labels"><span>09:30</span><span>10:30</span><span>11:30</span><span>12:30</span><span>13:30</span><span>15:30</span></div>
-      <div class="timeframes" style="margin-top:15px">
-        <button>1D</button><button class="active">1W</button><button>1M</button><button>3M</button><button>1Y</button><button>ALL</button>
-      </div>
+      <div id="dashboard-chart" style="min-height:520px"></div>
     </div>
-
     <div class="card" id="watchlist">
-      <div class="card-header">
-        <div><div class="card-title">My Watchlist</div><div class="card-subtitle">Selected market instruments</div></div>
-        <i data-lucide="more-horizontal" style="color:#8290a5;width:18px"></i>
-      </div>
-
-      <div class="watch-row">
-        <div class="asset"><div class="asset-icon">N</div><div><div class="asset-name">NIFTY 50</div><div class="asset-code">NSE · INDEX</div></div></div>
-        <div><div class="asset-price">26,042.30</div><div class="asset-change positive">+0.42%</div></div>
-      </div>
-      <div class="watch-row">
-        <div class="asset"><div class="asset-icon">R</div><div><div class="asset-name">Reliance</div><div class="asset-code">RELIANCE · NSE</div></div></div>
-        <div><div class="asset-price">1,585.40</div><div class="asset-change positive">+0.83%</div></div>
-      </div>
-      <div class="watch-row">
-        <div class="asset"><div class="asset-icon">T</div><div><div class="asset-name">TCS</div><div class="asset-code">TCS · NSE</div></div></div>
-        <div><div class="asset-price">3,245.20</div><div class="asset-change negative">−0.27%</div></div>
-      </div>
-      <div class="watch-row">
-        <div class="asset"><div class="asset-icon">B</div><div><div class="asset-name">Bitcoin</div><div class="asset-code">BTC · CRYPTO</div></div></div>
-        <div><div class="asset-price">$87,420</div><div class="asset-change positive">+1.24%</div></div>
-      </div>
-      <div class="watch-row">
-        <div class="asset"><div class="asset-icon">G</div><div><div class="asset-name">Gold</div><div class="asset-code">COMMODITY</div></div></div>
-        <div><div class="asset-price">₹1,38,420</div><div class="asset-change positive">+0.61%</div></div>
-      </div>
+      <div class="card-header"><div><div class="card-title">My Watchlist</div><div class="card-subtitle">Your saved market instruments</div></div><a class="tag" href="watchlist.html">Manage ↗</a></div>
+      <div id="dashboard-watchlist" class="muted">Loading your watchlist…</div>
     </div>
   </section>
 
   <div class="section-title" id="market-movers">Market Movers</div>
+  <section class="card">
+    <div class="card-header"><div><div class="card-title">Stock screener</div><div class="card-subtitle">Filter listed companies using the embedded provider screener.</div></div><a class="tag" href="markets.html#stocks">Full screener ↗</a></div>
+    <div id="dashboard-screener" style="min-height:520px"></div>
+  </section>
 
   <section class="grid lower-grid">
-    <div class="card">
-      <div class="card-header"><div class="card-title">Top Gainers</div><span class="change positive">▲ Gainers</span></div>
-      <div class="watch-row"><div><div class="asset-name">Adani Ports</div><div class="asset-code">ADANIPORTS</div></div><div><div class="asset-price">1,420.50</div><div class="asset-change positive">+2.81%</div></div></div>
-      <div class="watch-row"><div><div class="asset-name">Tata Motors</div><div class="asset-code">TATAMOTORS</div></div><div><div class="asset-price">715.20</div><div class="asset-change positive">+2.14%</div></div></div>
-      <div class="watch-row"><div><div class="asset-name">HDFC Bank</div><div class="asset-code">HDFCBANK</div></div><div><div class="asset-price">982.60</div><div class="asset-change positive">+1.76%</div></div></div>
-    </div>
-
-    <div class="card">
-      <div class="card-header"><div class="card-title">Top Losers</div><span class="change negative">▼ Losers</span></div>
-      <div class="watch-row"><div><div class="asset-name">Infosys</div><div class="asset-code">INFY</div></div><div><div class="asset-price">1,610.30</div><div class="asset-change negative">−1.42%</div></div></div>
-      <div class="watch-row"><div><div class="asset-name">Wipro</div><div class="asset-code">WIPRO</div></div><div><div class="asset-price">265.80</div><div class="asset-change negative">−1.08%</div></div></div>
-      <div class="watch-row"><div><div class="asset-name">ITC</div><div class="asset-code">ITC</div></div><div><div class="asset-price">402.10</div><div class="asset-change negative">−0.74%</div></div></div>
-    </div>
-
     <div class="card" id="portfolio">
       <div class="card-header"><div class="card-title">Paper Portfolio</div><span class="tag">Simulation</span></div>
-      <div class="portfolio-note">Simulated portfolio value</div>
-      <div class="portfolio-value">₹10,00,000</div>
-      <div class="change positive">+₹0.00 (0.00%)</div>
-      <div class="portfolio-stats">
-        <div><small>Invested</small><strong>₹0.00</strong></div>
-        <div><small>Available</small><strong>₹10,00,000</strong></div>
-      </div>
+      <div class="portfolio-note">Your browser-local crypto practice account</div>
+      <div id="dashboard-portfolio" class="muted" style="margin-top:14px">Loading saved practice account…</div>
+      <a class="tag" href="portfolio.html">Open portfolio ↗</a>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Strategy & derivatives tools</div></div>
+      <p class="portfolio-note">Test historical strategy rules, inspect order-block candidates and calculate simplified futures/options payoffs.</p>
+      <p style="margin-top:16px"><a class="tag" href="markets.html#lab">Open Strategy Lab ↗</a></p>
+      <p style="margin-top:12px"><a class="tag" href="markets.html#derivatives">Open F&amp;O calculators ↗</a></p>
+      <p style="margin-top:12px"><a class="tag" href="research.html">Open Research Workspace ↗</a></p>
     </div>
   </section>
 
@@ -414,7 +336,7 @@ td:last-child{text-align:right}
   </section>
 
   <div class="disclaimer">
-    TradZyra is an informational and educational platform. All figures displayed on this dashboard are illustrative demo values and are not live market prices.<br>
+    TradZyra is an informational and educational platform. Market widgets and quotes are provided by third parties and may be delayed or unavailable. Paper portfolio values are browser-local simulations.<br>
     Nothing on this page constitutes investment advice or a recommendation to buy or sell any financial instrument.
   </div>
 
@@ -438,12 +360,15 @@ window.tradzyraSupabase?.auth.getSession().then(({ data }) => {
   }
 });
 
-document.querySelectorAll(".timeframes button").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".timeframes button").forEach(item => item.classList.remove("active"));
-    button.classList.add("active");
-  });
-});
+const DASH_TV="https://s3.tradingview.com/external-embedding/embed-widget-";
+function dashboardWidget(id,name,config){const host=document.getElementById(id),script=document.createElement("script");script.src=DASH_TV+name+".js";script.async=true;script.textContent=JSON.stringify({colorTheme:"dark",isTransparent:true,locale:"en",width:"100%",...config});host.replaceChildren();host.classList.add("tradingview-widget-container");const mount=document.createElement("div");mount.className="tradingview-widget-container__widget";host.append(mount,script)}
+dashboardWidget("dashboard-overview","market-overview",{showChart:true,displayMode:"adaptive",height:390,tabs:[{title:"Global",symbols:[{s:"NSE:NIFTY",d:"NIFTY 50"},{s:"BSE:SENSEX",d:"SENSEX"},{s:"NASDAQ:NDX",d:"NASDAQ 100"},{s:"SP:SPX",d:"S&P 500"},{s:"TVC:GOLD",d:"Gold"},{s:"TVC:USOIL",d:"Crude Oil"},{s:"BINANCE:BTCUSDT",d:"Bitcoin"}]}]});
+function drawDashboardChart(){dashboardWidget("dashboard-chart","advanced-chart",{symbol:document.getElementById("dashboard-symbol").value,interval:"D",allow_symbol_change:true,hide_side_toolbar:false,withdateranges:true,details:true,studies:["STD;RSI"],height:520})}
+document.getElementById("dashboard-symbol").addEventListener("change",drawDashboardChart);drawDashboardChart();
+dashboardWidget("dashboard-screener","stock-screener",{market:"india",showToolbar:true,defaultColumn:"overview",width:"100%",height:520});
+async function loadDashboardWatchlist(){const host=document.getElementById("dashboard-watchlist"),db=window.tradzyraSupabase;if(!db){host.textContent="Watchlist service unavailable. Open Watchlist to retry.";return}try{const {data:{session}}=await db.auth.getSession();if(!session){host.textContent="Sign in to view your saved watchlist.";return}const {data,error}=await db.from("tz_watchlists").select("symbol,label").order("created_at",{ascending:false}).limit(12);if(error){host.textContent="Cloud watchlists need the Supabase platform migration. You can still manage browser fallback in Watchlist.";return}host.replaceChildren();if(!data.length){host.textContent="No saved symbols yet. Add instruments in Watchlist.";return}for(const row of data){const item=document.createElement("div");item.className="watch-row";const name=document.createElement("strong");name.textContent=row.label||row.symbol;const link=document.createElement("a");link.className="tag";link.href="research.html?symbol="+encodeURIComponent(row.symbol);link.textContent=row.symbol+" · Research ↗";item.append(name,link);host.append(item)}}catch{host.textContent="Could not load your watchlist. Open Watchlist to retry."}}
+async function loadDashboardPortfolio(){const host=document.getElementById("dashboard-portfolio");let state;try{state=JSON.parse(localStorage.getItem("tz_paper_v1")||"null")}catch{}if(!state||!Number.isFinite(state.cash)||!state.holdings){host.textContent="No practice account found in this browser. Start in Markets → Paper Trading.";return}const pairs=Object.keys(state.holdings).filter(pair=>Number(state.holdings[pair])>0);let value=0,unavailable=[];await Promise.all(pairs.map(async pair=>{try{const response=await fetch("https://data-api.binance.vision/api/v3/ticker/bookTicker?symbol="+encodeURIComponent(pair));if(!response.ok)throw Error();const quote=await response.json();value+=Number(state.holdings[pair])*Number(quote.bidPrice)}catch{unavailable.push(pair)}}));const fmt=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:2})+" USDT";host.replaceChildren();for(const [label,val] of [["Virtual cash",fmt(state.cash)],["Holdings value",fmt(value)],["Estimated equity",fmt(Number(state.cash)+value)]]){const row=document.createElement("p");row.textContent=label+": "+val;host.append(row)}const note=document.createElement("small");note.className="portfolio-note";note.textContent=unavailable.length?"Quotes unavailable for: "+unavailable.join(", "):"Values use public bid quotes where available; they are indicative and exclude fees.";host.append(note)}
+loadDashboardWatchlist();loadDashboardPortfolio();
 </script>
 </body>
 </html>
