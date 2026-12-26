@@ -14,7 +14,7 @@ TradZyra is an educational financial-markets platform. The current development b
 - `admin.html` — owner-only content editor, enforced by Supabase RLS.
 - `supabase-platform.sql` — database policies and tables for watchlists and managed content.
 - `privacy.html` — current analytics and third-party service notice.
-- `functions/api/track.js` and `track.js` — existing consent-gated analytics implementation.
+- `functions/api/track.js` and `track.js` — existing consent-gated analytics implementation.\n- `functions/api/research.js` — authenticated AI research endpoint with a server-side hourly quota.
 
 ## Existing services
 
@@ -33,7 +33,7 @@ The public Supabase publishable key belongs in the browser configuration. Never 
 4. In the Supabase SQL Editor, identify the exact owner account:
    `select id, email from auth.users where email = 'YOUR_ADMIN_EMAIL';`
 5. Replace the placeholder email in the role-grant statement at the bottom of `supabase-platform.sql` and run that statement to set the server-managed `app_metadata.role = admin` claim for the owner.
-6. Sign out and sign in again so the new JWT includes the role claim.
+6. Sign out and sign in again so the new JWT includes the role claim.\n7. Add `OPENAI_API_KEY` as a Cloudflare Pages secret for the AI Research endpoint. `SUPABASE_SECRET_KEY` must already be configured as a server-side secret for the quota RPC. Optionally set `OPENAI_MODEL`; the default is `gpt-6.3-astra`. Never add these secrets to frontend files.
 
 Do not set the admin role through browser code or user-editable metadata. The Admin Studio checks the claim for its interface, while database Row Level Security independently enforces read/write access.
 
@@ -45,7 +45,7 @@ Do not set the admin role through browser code or user-editable metadata. The Ad
 - The strategy tester is a simplified historical simulation. It is not a predictive model and does not fully model slippage, taxes, liquidity, funding or corporate actions.
 - Watchlists are stored in Supabase per authenticated user after the SQL migration is applied.
 - The content editor manages rows in `tz_content`; published entries are rendered in the Learning Centre.
-- No genuine AI research model or real-money order execution is connected.
+- AI Research uses the OpenAI Responses API only after its server-side API key and quota migration are configured. The endpoint requires a signed-in Supabase user and limits each account to 10 requests per hour. No real-money order execution is connected.
 
 ## Deployment
 
