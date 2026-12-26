@@ -1,6 +1,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import subprocess
+import xml.etree.ElementTree as ET
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,6 +105,28 @@ if sql_file.exists():
         errors.append("supabase-platform.sql: owner-role grant instructions are missing")
     if "create policy" not in sql.lower():
         errors.append("supabase-platform.sql: row-level security policies are missing")
+
+sitemap_file = ROOT / "sitemap.xml"
+if sitemap_file.exists():
+    try:
+        sitemap = ET.parse(sitemap_file).getroot()
+        namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+        for entry in sitemap.findall(namespace + "url"):
+            location = entry.findtext(namespace + "loc", "")
+            if not location.startswith("https://tradzyra.pages.dev/"):
+                errors.append(f"sitemap.xml: unexpected or non-HTTPS canonical URL {location}")
+            else:
+                local_path = location.removeprefix("https://tradzyra.pages.dev/").split("#", 1)[0].split("?", 1)[0]
+                if local_path and not (ROOT / local_path).exists():
+                    errors.append(f"sitemap.xml: URL does not resolve to a local page {location}")
+    except ET.ParseError as error:
+        errors.append(f"sitemap.xml: invalid XML: {error}")
+
+robots_file = ROOT / "robots.txt"
+if robots_file.exists():
+    robots = robots_file.read_text(encoding="utf-8")
+    if "Sitemap: https://tradzyra.pages.dev/sitemap.xml" not in robots:
+        errors.append("robots.txt: sitemap declaration is missing")
 
 if errors:
     print("\n\n".join(errors))
