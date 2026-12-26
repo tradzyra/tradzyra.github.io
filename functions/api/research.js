@@ -63,7 +63,7 @@ export async function onRequestPost({ request, env }) {
         Authorization: "Bearer " + env.OPENAI_API_KEY
       },
       body: JSON.stringify({
-        model: env.OPENAI_MODEL || "gpt-6.3-astra",
+        model: env.OPENAI_MODEL || "gpt-6.2-sol",
         instructions: "You are TradZyra Research, an educational financial-markets explainer. Explain concepts clearly and distinguish facts from assumptions. Do not provide personalised investment advice, buy/sell/hold recommendations, price targets, guaranteed returns, or instructions to trade. Do not claim to have live prices, current filings, or news unless the user supplies the data in the prompt. Encourage verification against primary sources. Explain uncertainty and material risks. Keep the answer concise and structured. If asked for a specific security recommendation, explain the analytical framework instead of recommending an action.",
         input: question,
         max_output_tokens: 800,
