@@ -80,6 +80,34 @@ for page in HTML_FILES:
         if not path.exists():
             errors.append(f"{page.name}: missing local target {value}")
 
+# Catch common migration-edit regressions before a database migration is handed to the owner.
+sql_file = ROOT / "supabase-platform.sql"
+if sql_file.exists():
+    sql = sql_file.read_text(encoding="utf-8")
+    required_sql_objects = [
+        "public.tz_watchlists",
+        "public.tz_paper_accounts",
+        "public.tz_content",
+        "public.tz_site_settings",
+        "public.tz_ai_usage",
+        "public.consume_tz_ai_quota()",
+    ]
+    for object_name in required_sql_objects:
+        if object_name not in sql:
+            errors.append(f"supabase-platform.sql: missing required object {object_name}")
+    if sql.count("$") % 2:
+        errors.append("supabase-platform.sql: unbalanced PL/pgSQL dollar-quote delimiters")
+    if "key text primary key check (key ~ '^[a-z0-9_-]{1,80}
+    sys.exit(1)
+
+print(f"Validated {len(HTML_FILES)} HTML pages, {len(JS_FILES)} JavaScript files, inline scripts, local links, feature controls and Supabase migration structure.")
+)" not in sql:
+        errors.append("supabase-platform.sql: site-settings key constraint is missing or malformed")
+    if "YOUR_AUTH_USER_UUID" not in sql:
+        errors.append("supabase-platform.sql: owner-role grant instructions are missing")
+    if "create policy" not in sql.lower():
+        errors.append("supabase-platform.sql: row-level security policies are missing")
+
 if errors:
     print("\n\n".join(errors))
     sys.exit(1)
