@@ -68,6 +68,7 @@ export async function onRequestPost({ request, env }) {
         input: question,
         tools: [{ type: "web_search" }],
         tool_choice: "auto",
+        max_tool_calls: 2,
         max_output_tokens: 1000,
         store: false
       })
