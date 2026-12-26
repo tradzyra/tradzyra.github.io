@@ -115,7 +115,7 @@ $('export-paper').onclick=()=>{const payload={exportedAt:new Date().toISOString(
 $('buy').onclick=()=>trade('buy');$('sell').onclick=()=>trade('sell');$('reset').onclick=()=>{if(confirm('Reset virtual cash and all paper holdings?')){account={cash:10000,holdings:{},trades:[],journal:[]};save();renderPaper();$('trade-message').textContent='Practice account reset.'}};
 const avg=(a,i,n)=>a.slice(i-n+1,i+1).reduce((x,y)=>x+y,0)/n;
 function signal(rule,c,i){if(rule.startsWith('Moving'))return avg(c,i,10)>avg(c,i,30);if(rule.startsWith('RSI')){let up=0,down=0;for(let k=i-13;k<=i;k++){const d=c[k]-c[k-1];if(d>0)up+=d;else down-=d}const r=100*up/(up+down||1);return r<30?true:r>70?false:null}const lookback=c.slice(i-20,i),high=Math.max(...lookback),low=Math.min(...lookback);return c[i]>high?true:c[i]<low?false:null}
-async async function backtest(){
+async function backtest(){
  const out=$('test-result');out.textContent='Downloading historical candles…';
  try{
   const symbol=$('test-symbol').value.trim().toUpperCase();
