@@ -1,2 +1,56 @@
-# tradzyra.github.io
-Official website of TradZyra – Financial Technology &amp; Education Platform
+# TradZyra
+
+TradZyra is an educational financial-markets platform. The current development branch adds market exploration, research widgets, a learning centre, paper-trading practice, personal watchlists and an owner-only content studio.
+
+## Project structure
+
+- `index.html` — public landing page.
+- `dashboard.html` — signed-in overview.
+- `markets.html` — TradingView widgets, Binance public crypto quotes, local paper trading and historical strategy testing.
+- `research.html` — company fundamentals, technical summaries, economic calendar and market timeline widgets.
+- `learn.html` — financial-market learning content and a position-sizing arithmetic calculator.
+- `watchlist.html` — authenticated personal watchlists.
+- `portfolio.html` — browser-local paper portfolio valuation.
+- `admin.html` — owner-only content editor, enforced by Supabase RLS.
+- `supabase-platform.sql` — database policies and tables for watchlists and managed content.
+- `privacy.html` — current analytics and third-party service notice.
+- `functions/api/track.js` and `track.js` — existing consent-gated analytics implementation.
+
+## Existing services
+
+- Hosting: Cloudflare Pages.
+- Authentication and database: Supabase.
+- Charts and market widgets: TradingView embeds.
+- Selected crypto market quotes and historical candles: Binance public market-data API.
+
+The public Supabase publishable key belongs in the browser configuration. Never place a Supabase service-role key or other privileged secret in frontend files.
+
+## Supabase setup for new platform features
+
+1. Open the Supabase project SQL Editor.
+2. Review and run `supabase-platform.sql`.
+3. Sign in to TradZyra with the intended owner account.
+4. In the Supabase SQL Editor, identify the exact owner account:
+   `select id, email from auth.users where email = 'YOUR_ADMIN_EMAIL';`
+5. Replace the placeholder email in the role-grant statement at the bottom of `supabase-platform.sql` and run that statement to set the server-managed `app_metadata.role = admin` claim for the owner.
+6. Sign out and sign in again so the new JWT includes the role claim.
+
+Do not set the admin role through browser code or user-editable metadata. The Admin Studio checks the claim for its interface, while database Row Level Security independently enforces read/write access.
+
+## Data and simulation limitations
+
+- TradingView widgets are third-party embeds. Available symbols, exchange coverage, delays and usage rights depend on TradingView and the relevant exchange agreements.
+- Binance endpoints provide public crypto market data; availability and rate limits are controlled by Binance.
+- The paper-trading balance and holdings in `markets.html` are stored in that browser's local storage. They are simulated, not brokerage positions, and do not sync across devices.
+- The strategy tester is a simplified historical simulation. It is not a predictive model and does not fully model slippage, taxes, liquidity, funding or corporate actions.
+- Watchlists are stored in Supabase per authenticated user after the SQL migration is applied.
+- The content editor manages rows in `tz_content`; public visitors can read published rows. The current static learning page is not yet dynamically rendered from that table.
+- No genuine AI research model or real-money order execution is connected.
+
+## Deployment
+
+The repository is structured to serve static pages from its root, with Cloudflare Pages Functions under `functions/`. Preserve the existing project build settings and secrets. Test changes in a Cloudflare preview deployment before merging them into `main`.
+
+## Safety and compliance
+
+TradZyra is intended for informational and educational use. It does not place real orders or provide personalised investment recommendations. Market data redistribution may require commercial licensing. Review provider terms, privacy obligations and applicable financial-services requirements before public launch.
