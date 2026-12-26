@@ -64,9 +64,11 @@ export async function onRequestPost({ request, env }) {
       },
       body: JSON.stringify({
         model: env.OPENAI_MODEL || "gpt-6.2-sol",
-        instructions: "You are TradZyra Research, an educational financial-markets explainer. Explain concepts clearly and distinguish facts from assumptions. Do not provide personalised investment advice, buy/sell/hold recommendations, price targets, guaranteed returns, or instructions to trade. Do not claim to have live prices, current filings, or news unless the user supplies the data in the prompt. Encourage verification against primary sources. Explain uncertainty and material risks. Keep the answer concise and structured. If asked for a specific security recommendation, explain the analytical framework instead of recommending an action.",
+        instructions: "You are TradZyra Research, an educational financial-markets research assistant. Use current web sources when the question concerns recent market, company, regulatory or economic information. Explain concepts clearly, distinguish sourced facts from assumptions, identify publication dates and data limitations, and cite sources used. Prefer company filings, exchange notices, regulators, central banks and other primary sources. Do not provide personalised investment advice, buy/sell/hold recommendations, price targets, guaranteed returns, or instructions to trade. Explain uncertainty and material risks. Keep the answer concise and structured. If asked for a specific security recommendation, explain the analytical framework instead of recommending an action.",
         input: question,
-        max_output_tokens: 800,
+        tools: [{ type: "web_search" }],
+        tool_choice: "auto",
+        max_output_tokens: 1000,
         store: false
       })
     });
@@ -76,14 +78,24 @@ export async function onRequestPost({ request, env }) {
       console.error("OpenAI Responses API error:", aiResponse.status, result?.error?.type || "unknown");
       return json({ error: "The research service could not complete this request. Try again later." }, 502);
     }
-    const answer = result.output_text || (result.output || [])
-      .filter(item => item.type === "message")
+    const messages = (result.output || []).filter(item => item.type === "message");
+    const answer = result.output_text || messages
       .flatMap(item => item.content || [])
       .filter(part => part.type === "output_text")
       .map(part => part.text)
       .join("\n");
     if (!answer) return json({ error: "The research service returned no text. Try again." }, 502);
-    return json({ answer });
+    const citations = [];
+    for (const item of messages) {
+      for (const part of item.content || []) {
+        for (const annotation of part.annotations || []) {
+          if (annotation.type === "url_citation" && annotation.url && !citations.some(source => source.url === annotation.url)) {
+            citations.push({ title: annotation.title || annotation.url, url: annotation.url });
+          }
+        }
+      }
+    }
+    return json({ answer, citations: citations.slice(0, 8) });
   } catch (error) {
     console.error("AI research request failed:", error?.message || "unknown error");
     return json({ error: "Research request failed. Please try again." }, 500);
