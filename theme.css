@@ -1,0 +1,37 @@
+/* TradZyra visual layer adapted from the supplied Pro build. */
+body.tz-visual{
+  background-image:
+    radial-gradient(900px 520px at 8% -8%,rgba(139,124,255,.12),transparent 68%),
+    radial-gradient(820px 480px at 100% 0,rgba(57,214,162,.10),transparent 65%);
+  background-attachment:fixed;
+}
+body.tz-visual header{
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+}
+body.tz-visual .panel,
+body.tz-visual .card{
+  box-shadow:0 12px 34px rgba(0,0,0,.20);
+  transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+body.tz-visual .panel:hover,
+body.tz-visual .card:hover{
+  border-color:rgba(57,214,162,.42);
+}
+body.tz-visual :focus-visible{
+  outline:2px solid #39d6a2;
+  outline-offset:3px;
+}
+body.tz-visual button:disabled{
+  cursor:not-allowed;
+  opacity:.58;
+}
+@media(prefers-reduced-motion:reduce){
+  body.tz-visual *,
+  body.tz-visual *::before,
+  body.tz-visual *::after{
+    animation:none!important;
+    scroll-behavior:auto!important;
+    transition:none!important;
+  }
+}

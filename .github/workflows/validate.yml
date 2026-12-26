@@ -1,0 +1,24 @@
+name: Validate TradZyra site
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feature/platform-build]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate HTML links and inline JavaScript
+        run: python scripts/validate_site.py

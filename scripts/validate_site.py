@@ -1,0 +1,163 @@
+from html.parser import HTMLParser
+from pathlib import Path
+import subprocess
+import xml.etree.ElementTree as ET
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML_FILES = sorted(ROOT.glob("*.html"))
+JS_FILES = sorted(ROOT.rglob("*.js"))
+FEATURE_KEYS = {
+    "markets", "research", "ai_research", "learning",
+    "watchlist", "paper_trading", "derivatives",
+}
+
+class SiteParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.scripts = []
+        self.current_script = None
+        self.links = []
+        self.features = []
+        self.ids = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "script":
+            self.current_script = [] if not attrs.get("src") else None
+        element_id = attrs.get("id")
+        if element_id:
+            self.ids.append(element_id)
+        feature = attrs.get("data-feature")
+        if feature:
+            self.features.append(feature)
+        for attr in ("href", "src"):
+            value = attrs.get(attr)
+            if value:
+                self.links.append(value)
+
+    def handle_data(self, data):
+        if self.current_script is not None:
+            self.current_script.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self.current_script is not None:
+            self.scripts.append("".join(self.current_script))
+            self.current_script = None
+
+errors = []
+
+def check_javascript(source, label):
+    result = subprocess.run(
+        ["node", "--check", "--input-type=module"],
+        input=source,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode:
+        errors.append(f"{label}:\n{result.stderr}")
+
+for script_file in JS_FILES:
+    check_javascript(script_file.read_text(encoding="utf-8"), str(script_file.relative_to(ROOT)))
+
+for page in HTML_FILES:
+    parser = SiteParser()
+    parser.feed(page.read_text(encoding="utf-8"))
+
+    duplicate_ids = sorted({value for value in parser.ids if parser.ids.count(value) > 1})
+    if duplicate_ids:
+        errors.append(f"{page.name}: duplicate HTML id values: {', '.join(duplicate_ids)}")
+
+    required_ids = {
+        "markets.html": [
+            "strategy-spot", "strategy-preset", "strategy-legs", "strategy-summary",
+            "strategy-chart", "strategy-scenarios", "save-strategy", "load-strategy",
+            "delete-strategy", "export-strategy", "calculate-strategy",
+        ],
+        "learn.html": [
+            "quiz-questions", "submit-quiz", "account", "risk", "entry", "stop",
+            "rr-entry", "rr-stop", "rr-target", "rr-direction", "rr-calculate",
+            "compound-start", "compound-rate", "compound-years", "compound-add",
+            "compound-calculate",
+        ],
+        "admin.html": ["feature-controls", "save-features", "slug", "title", "body", "published"],
+        "watchlist.html": ["symbol", "label", "add", "items"],
+        "research.html": ["symbol", "load", "fundamental", "technical", "equity-heatmap", "crypto-heatmap", "calendar", "timeline", "ai-question", "ask-ai", "ai-status", "ai-answer", "ai-sources"],
+    }
+    missing_ids = sorted(set(required_ids.get(page.name, [])) - set(parser.ids))
+    if missing_ids:
+        errors.append(f"{page.name}: missing required UI elements: {', '.join(missing_ids)}")
+
+    for feature in parser.features:
+        if feature not in FEATURE_KEYS:
+            errors.append(f"{page.name}: unknown data-feature value {feature}")
+    if parser.features and "platform-settings.js" not in parser.links:
+        errors.append(f"{page.name}: data-feature controls require platform-settings.js")
+
+    for index, script in enumerate(parser.scripts):
+        if script.strip():
+            check_javascript(script, f"{page.name}: inline script {index + 1}")
+
+    for raw in parser.links:
+        value = raw.strip()
+        if not value or value.startswith(("#", "//", "http://", "https://", "mailto:", "tel:", "data:", "javascript:")):
+            continue
+        target = value.split("#", 1)[0].split("?", 1)[0]
+        if not target:
+            continue
+        path = (ROOT / target.lstrip("/")).resolve()
+        if not path.exists():
+            errors.append(f"{page.name}: missing local target {value}")
+
+# Catch common migration-edit regressions before a database migration is handed to the owner.
+sql_file = ROOT / "supabase-platform.sql"
+if sql_file.exists():
+    sql = sql_file.read_text(encoding="utf-8")
+    required_sql_objects = [
+        "public.tz_watchlists",
+        "public.tz_paper_accounts",
+        "public.tz_content",
+        "public.tz_site_settings",
+        "public.tz_ai_usage",
+        "public.consume_tz_ai_quota()",
+    ]
+    for object_name in required_sql_objects:
+        if object_name not in sql:
+            errors.append(f"supabase-platform.sql: missing required object {object_name}")
+    if sql.count("$$") % 2:
+        errors.append("supabase-platform.sql: unbalanced PL/pgSQL dollar-quote delimiters")
+    expected_constraint = "key text primary key check (key ~ '^[a-z0-9_-]{1,80}" + "$" + "')"
+    if expected_constraint not in sql:
+        errors.append("supabase-platform.sql: site-settings key constraint is missing or malformed")
+    if "YOUR_AUTH_USER_UUID" not in sql:
+        errors.append("supabase-platform.sql: owner-role grant instructions are missing")
+    if "create policy" not in sql.lower():
+        errors.append("supabase-platform.sql: row-level security policies are missing")
+
+sitemap_file = ROOT / "sitemap.xml"
+if sitemap_file.exists():
+    try:
+        sitemap = ET.parse(sitemap_file).getroot()
+        namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+        for entry in sitemap.findall(namespace + "url"):
+            location = entry.findtext(namespace + "loc", "")
+            if not location.startswith("https://tradzyra.pages.dev/"):
+                errors.append(f"sitemap.xml: unexpected or non-HTTPS canonical URL {location}")
+            else:
+                local_path = location.removeprefix("https://tradzyra.pages.dev/").split("#", 1)[0].split("?", 1)[0]
+                if local_path and not (ROOT / local_path).exists():
+                    errors.append(f"sitemap.xml: URL does not resolve to a local page {location}")
+    except ET.ParseError as error:
+        errors.append(f"sitemap.xml: invalid XML: {error}")
+
+robots_file = ROOT / "robots.txt"
+if robots_file.exists():
+    robots = robots_file.read_text(encoding="utf-8")
+    if "Sitemap: https://tradzyra.pages.dev/sitemap.xml" not in robots:
+        errors.append("robots.txt: sitemap declaration is missing")
+
+if errors:
+    print("\n\n".join(errors))
+    sys.exit(1)
+
+print(f"Validated {len(HTML_FILES)} HTML pages, {len(JS_FILES)} JavaScript files, inline scripts, local links, feature controls and Supabase migration structure.")

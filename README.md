@@ -1,2 +1,75 @@
-# tradzyra.github.io
-Official website of TradZyra – Financial Technology &amp; Education Platform
+# TradZyra
+
+TradZyra is an educational financial-markets platform. The development branch includes market exploration, research widgets, a learning centre, paper-trading practice, personal watchlists and an owner-only content studio.
+
+## Project structure
+
+- `index.html` — public landing page.
+- `dashboard.html` — signed-in overview.
+- `account.html` — account session, analytics consent controls and a self-service JSON export of available account/browser data.
+- `login.html` — Google sign-in entry and phone OTP verification flow.
+- `markets.html` — TradingView widgets, Binance public crypto quotes, cloud-synced paper trading, browser price alerts, exportable practice backups, historical strategy testing with an equity-curve comparison against buy-and-hold, single-leg and multi-leg options payoff analysis, and futures P&L calculators.
+- `research.html` — company fundamentals, technical summaries, India-equity and crypto heatmaps, economic calendar, market timeline and authenticated AI research with web search and source links.
+- `learn.html` — financial-market learning content, an interactive knowledge check and position-sizing, risk/reward and compound-growth calculators.
+- `watchlist.html` — authenticated personal watchlists.
+- `portfolio.html` — paper portfolio valuation from the signed-in cloud account or browser-local fallback.
+- `admin.html` — owner-only content editor and platform feature controls, enforced by Supabase Row Level Security.
+- `platform-settings.js` — applies owner-managed module visibility settings stored in Supabase.
+- `theme.css` — shared responsive visual polish, keyboard focus states and reduced-motion support.
+- `supabase-platform.sql` — database policies and tables for watchlists, paper accounts, managed content, feature settings and AI usage limits.
+- `privacy.html` — analytics and third-party service notice.
+- `terms.html` — preliminary terms-of-use draft requiring legal review.
+- `functions/api/track.js` and `track.js` — existing consent-gated analytics implementation.
+- `functions/api/research.js` — authenticated AI research endpoint with a server-side hourly quota.
+
+## Existing services
+
+- Hosting: Cloudflare Pages.
+- Authentication and database: Supabase.
+- Charts, screeners, heatmaps, technical summaries, economic calendar and news widgets: TradingView embeds.
+- Selected crypto market quotes and historical candles: Binance public market-data API.
+- AI explanations: OpenAI Responses API, once the server-side key and database migration are configured.
+
+The public Supabase publishable key belongs in the browser configuration. Never place a Supabase service-role key or other privileged secret in frontend files.
+
+## Authentication setup
+
+Google sign-in uses the existing Supabase OAuth configuration. Phone OTP is implemented in `login.html` using Supabase Auth's SMS OTP flow. To activate it:
+
+1. In Supabase Authentication, enable the Phone provider.
+2. Configure a supported SMS provider and its credentials in Supabase; do not put SMS provider secrets in frontend files.
+3. Configure phone number verification, SMS rate limits and provider-side abuse controls. Do not enable a CAPTCHA requirement until the corresponding CAPTCHA token flow is added to `login.html`.
+4. Test with an approved test number before enabling public signup. SMS delivery and cost depend on the provider and destination country.
+
+The frontend validates international E.164 phone format and verifies the returned six-digit code. Provider configuration is required; code alone cannot send SMS.
+
+## Supabase setup for new platform features
+
+1. Open the Supabase project SQL Editor.
+2. Review and run `supabase-platform.sql`.
+3. Sign in to TradZyra with the intended owner account.
+4. In the Supabase SQL Editor, identify the exact owner account by its email or verified phone:
+   `select id, email, phone from auth.users\n   where email = 'YOUR_ADMIN_EMAIL' or phone = '+919876543210';`
+5. Use the exact UUID returned by that query in the role-grant statement at the bottom of `supabase-platform.sql` to set the server-managed `app_metadata.role = admin` claim. Do not grant the role based on a broad or partial match.
+6. Sign out and sign in again so the new JWT includes the role claim.
+7. Add `OPENAI_API_KEY` as an encrypted Cloudflare Pages secret for both Production and Preview environments so the AI Research endpoint works on the live site and branch previews. Optionally set `OPENAI_MODEL`; the default is `gpt-6.2-sol`. Never add these secrets to frontend files.
+
+Do not set the admin role through browser code or user-editable metadata. The Admin Studio checks the claim for its interface, while database Row Level Security independently enforces read/write access. After the migration and owner-role grant, use Admin Studio → Platform feature controls to enable or hide supported modules across the public site; modules default to enabled until explicitly disabled.
+
+## Data and simulation limitations
+
+- TradingView widgets are third-party embeds. Available symbols, exchange coverage, delays and usage rights depend on TradingView and the relevant exchange agreements.
+- Binance endpoints provide public crypto market data; availability and rate limits are controlled by Binance.
+- The paper-trading balance, holdings, trade history and journal in `markets.html` are browser-local by default and sync to the signed-in account after the `tz_paper_accounts` migration is applied. They are simulated, not brokerage positions. Price alerts remain browser-local.
+- The strategy tester is a simplified historical simulation. It is not a predictive model and does not fully model slippage, taxes, liquidity, funding or corporate actions.
+- Watchlists are stored in Supabase per authenticated user after the SQL migration is applied.
+- The content editor manages rows in `tz_content`; published entries are rendered in the Learning Centre.
+- AI Research requires the OpenAI API key and quota migration. The endpoint requires a signed-in Supabase user, limits each account to 10 requests per hour, and caps web-search tool calls at two per request. OpenAI model tokens and web-search usage are billed to the configured API account. No real-money order execution is connected.
+
+## Deployment
+
+The repository is structured to serve static pages from its root, with Cloudflare Pages Functions under `functions/`. Preserve the existing project build settings and secrets. Test changes in a Cloudflare preview deployment before merging them into `main`.
+
+## Safety and compliance
+
+TradZyra is intended for informational and educational use. It does not place real orders or provide personalised investment recommendations. Market-data redistribution may require commercial licensing. Review provider terms, privacy obligations and applicable financial-services requirements before public launch.
