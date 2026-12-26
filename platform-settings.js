@@ -12,7 +12,7 @@
       const settings = new Map(data.map(row => [row.key, row.value]));
       for (const element of elements) {
         const value = settings.get("feature_" + element.dataset.feature);
-        if (value && value.enabled === false) element.hidden = true;
+        if (value && value.enabled === false) { element.hidden = true; element.style.display = "none"; }
       }
     })
     .catch(() => {
