@@ -53,7 +53,7 @@ try{const saved=JSON.parse(localStorage.getItem('tz_paper_v1'));if(saved&&Number
 const money=v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:4});
 function widget(el,name,config){const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-'+name+'.js';s.async=true;s.textContent=JSON.stringify({colorTheme:'dark',theme:'dark',locale:'en',width:'100%',height:560,...config});el.replaceChildren();el.className='tradingview-widget-container';el.append(s)}
 function drawChart(){widget($('chart-widget'),'advanced-chart',{symbol:$('symbol').value.trim()||'NASDAQ:AAPL',interval:'D',allow_symbol_change:true,hide_side_toolbar:false,withdateranges:true,details:true,studies:['STD;RSI']})}
-widget($('overview-widget'),'market-overview',{showChart:true,displayMode:'adaptive',tabs:[{title:'Global',symbols:['BSE:SENSEX','FOREXCOM:SPXUSD','FOREXCOM:UKXGBP','TVC:GOLD','BINANCE:BTCUSDT'].map(s=>({s}))}]});
+widget($('overview-widget'),'market-overview',{showChart:true,displayMode:'adaptive',tabs:[{title:'Global',symbols:['NSE:NIFTY','BSE:SENSEX','NASDAQ:NDX','FOREXCOM:SPXUSD','TVC:UKX','TVC:NI225','TVC:STI','TVC:GOLD','TVC:USOIL','BINANCE:BTCUSDT'].map(s=>({s}))}]});
 widget($('screener'),'screener',{market:'india',defaultColumn:'overview',defaultScreen:'most_capitalized',showToolbar:true});
 $('market').onchange=()=>widget($('screener'),'screener',{market:$('market').value,defaultColumn:'overview',defaultScreen:'most_capitalized',showToolbar:true});
 $('load-chart').onclick=drawChart;$('quick').onchange=()=>{if($('quick').value){$('symbol').value=$('quick').value;drawChart()}};drawChart();
