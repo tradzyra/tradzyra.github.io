@@ -9,12 +9,13 @@ TradZyra is an educational financial-markets platform. The development branch in
 - `account.html` — account session, analytics consent controls and a self-service JSON export of available account/browser data.
 - `login.html` — Google sign-in entry and phone OTP verification flow.
 - `markets.html` — TradingView widgets, Binance public crypto quotes, cloud-synced paper trading, browser price alerts, exportable practice backups, historical strategy testing, single-leg and multi-leg options payoff analysis, and futures P&L calculators.
-- `research.html` — company fundamentals, technical summaries, economic calendar, market timeline and authenticated AI research with web search and source links.
+- `research.html` — company fundamentals, technical summaries, India-equity and crypto heatmaps, economic calendar, market timeline and authenticated AI research with web search and source links.
 - `learn.html` — financial-market learning content, an interactive knowledge check and position-sizing, risk/reward and compound-growth calculators.
 - `watchlist.html` — authenticated personal watchlists.
 - `portfolio.html` — paper portfolio valuation from the signed-in cloud account or browser-local fallback.
 - `admin.html` — owner-only content editor and platform feature controls, enforced by Supabase Row Level Security.
 - `platform-settings.js` — applies owner-managed module visibility settings stored in Supabase.
+- `theme.css` — shared responsive visual polish, keyboard focus states and reduced-motion support.
 - `supabase-platform.sql` — database policies and tables for watchlists, paper accounts, managed content, feature settings and AI usage limits.
 - `privacy.html` — analytics and third-party service notice.
 - `terms.html` — preliminary terms-of-use draft requiring legal review.
@@ -25,7 +26,7 @@ TradZyra is an educational financial-markets platform. The development branch in
 
 - Hosting: Cloudflare Pages.
 - Authentication and database: Supabase.
-- Charts and market widgets: TradingView embeds.
+- Charts, screeners, heatmaps, technical summaries, economic calendar and news widgets: TradingView embeds.
 - Selected crypto market quotes and historical candles: Binance public market-data API.
 - AI explanations: OpenAI Responses API, once the server-side key and database migration are configured.
 
