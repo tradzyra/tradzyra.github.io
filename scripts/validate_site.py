@@ -19,11 +19,15 @@ class SiteParser(HTMLParser):
         self.current_script = None
         self.links = []
         self.features = []
+        self.ids = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == "script":
             self.current_script = [] if not attrs.get("src") else None
+        element_id = attrs.get("id")
+        if element_id:
+            self.ids.append(element_id)
         feature = attrs.get("data-feature")
         if feature:
             self.features.append(feature)
@@ -59,6 +63,30 @@ for script_file in JS_FILES:
 for page in HTML_FILES:
     parser = SiteParser()
     parser.feed(page.read_text(encoding="utf-8"))
+
+    duplicate_ids = sorted({value for value in parser.ids if parser.ids.count(value) > 1})
+    if duplicate_ids:
+        errors.append(f"{page.name}: duplicate HTML id values: {', '.join(duplicate_ids)}")
+
+    required_ids = {
+        "markets.html": [
+            "strategy-spot", "strategy-preset", "strategy-legs", "strategy-summary",
+            "strategy-chart", "strategy-scenarios", "save-strategy", "load-strategy",
+            "delete-strategy", "export-strategy", "calculate-strategy",
+        ],
+        "learn.html": [
+            "quiz-questions", "submit-quiz", "account", "risk", "entry", "stop",
+            "rr-entry", "rr-stop", "rr-target", "rr-direction", "rr-calculate",
+            "compound-start", "compound-rate", "compound-years", "compound-add",
+            "compound-calculate",
+        ],
+        "admin.html": ["feature-controls", "save-features", "slug", "title", "body", "published"],
+        "watchlist.html": ["symbol", "label", "add", "items"],
+        "research.html": ["research-input", "research-send"],
+    }
+    missing_ids = sorted(set(required_ids.get(page.name, [])) - set(parser.ids))
+    if missing_ids:
+        errors.append(f"{page.name}: missing required UI elements: {', '.join(missing_ids)}")
 
     for feature in parser.features:
         if feature not in FEATURE_KEYS:
