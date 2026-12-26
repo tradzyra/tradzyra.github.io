@@ -34,6 +34,28 @@ drop policy if exists "Users delete from their watchlist" on public.tz_watchlist
 create policy "Users delete from their watchlist" on public.tz_watchlists
   for delete to authenticated using (auth.uid() = user_id);
 
+create table if not exists public.tz_paper_accounts (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  state jsonb not null default '{"cash":10000,"holdings":{},"trades":[],"journal":[]}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.tz_paper_accounts enable row level security;
+grant select, insert, update on public.tz_paper_accounts to authenticated;
+
+drop policy if exists "Users read their paper account" on public.tz_paper_accounts;
+create policy "Users read their paper account" on public.tz_paper_accounts
+  for select to authenticated using (auth.uid() = user_id);
+
+drop policy if exists "Users create their paper account" on public.tz_paper_accounts;
+create policy "Users create their paper account" on public.tz_paper_accounts
+  for insert to authenticated with check (auth.uid() = user_id);
+
+drop policy if exists "Users update their paper account" on public.tz_paper_accounts;
+create policy "Users update their paper account" on public.tz_paper_accounts
+  for update to authenticated using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
 create table if not exists public.tz_content (
   slug text primary key check (slug ~ '^[a-z0-9-]{1,80}$'),
   title text not null,
