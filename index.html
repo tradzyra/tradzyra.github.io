@@ -92,6 +92,8 @@
       padding: 22px;
     }
     .market-card small { color: var(--muted); }
+    a.market-card, a.feature-card { display:block; transition:transform .18s ease,border-color .18s ease; }
+    a.market-card:hover, a.feature-card:hover { transform:translateY(-3px); border-color:rgba(57,214,162,.45); }
     .market-card h3 { font-size: 21px; margin: 12px 0 4px; }
     .market-card .price { color: var(--muted); font-size: 13px; }
     .market-status { font-size: 11px; color: var(--muted); margin-top: 14px; }
@@ -182,30 +184,30 @@
       </div>
 
       <div class="market-grid">
-        <div class="market-card">
+        <a class="market-card" href="markets.html?symbol=NSE%3ANIFTY#chart">
           <small>Indian Equities</small>
           <h3>NIFTY 50</h3>
-          <div class="price">Market data coming soon</div>
-          <div class="market-status">Explore live-data providers in Markets</div>
-        </div>
-        <div class="market-card">
+          <div class="price">Open chart workspace ↗</div>
+          <div class="market-status">TradingView chart symbol: NSE:NIFTY</div>
+        </a>
+        <a class="market-card" href="markets.html?symbol=BSE%3ASENSEX#chart">
           <small>Indian Equities</small>
           <h3>SENSEX</h3>
-          <div class="price">Market data coming soon</div>
-          <div class="market-status">● Data not connected</div>
-        </div>
-        <div class="market-card">
+          <div class="price">Open chart workspace ↗</div>
+          <div class="market-status">TradingView chart symbol: BSE:SENSEX</div>
+        </a>
+        <a class="market-card" href="markets.html?symbol=TVC%3AGOLD#chart">
           <small>Commodities</small>
           <h3>GOLD</h3>
-          <div class="price">Market data coming soon</div>
-          <div class="market-status">● Data not connected</div>
-        </div>
-        <div class="market-card">
+          <div class="price">Open chart workspace ↗</div>
+          <div class="market-status">TradingView chart symbol: TVC:GOLD</div>
+        </a>
+        <a class="market-card" href="markets.html?symbol=BINANCE%3ABTCUSDT#chart">
           <small>Digital Assets</small>
           <h3>BITCOIN</h3>
-          <div class="price">Market data coming soon</div>
-          <div class="market-status">● Data not connected</div>
-        </div>
+          <div class="price">Open chart workspace ↗</div>
+          <div class="market-status">TradingView chart symbol: BINANCE:BTCUSDT</div>
+        </a>
       </div>
     </div>
   </section>
@@ -220,36 +222,36 @@
       </div>
 
       <div class="feature-grid">
-        <div class="feature-card">
+        <a class="feature-card" href="research.html">
           <div class="feature-icon">📊</div>
           <h3>Market Intelligence</h3>
           <p>Explore market information, company insights and financial trends in one place.</p>
-        </div>
-        <div class="feature-card">
+        </a>
+        <a class="feature-card" href="markets.html#chart">
           <div class="feature-icon">📈</div>
           <h3>Charts & Strategies</h3>
           <p>Study price movements, technical indicators and trading strategies.</p>
-        </div>
-        <div class="feature-card">
+        </a>
+        <a class="feature-card" href="markets.html#practice">
           <div class="feature-icon">🧪</div>
           <h3>Paper Trading</h3>
           <p>Practice market decisions in a simulated environment without real money.</p>
-        </div>
+        </a>
         <a class="feature-card" id="learning" href="learn.html">
           <div class="feature-icon">🎓</div>
           <h3>Financial Learning</h3>
           <p>Build your understanding of investing, trading and financial markets.</p>
         </div>
-        <div class="feature-card">
+        <a class="feature-card" href="research.html">
           <div class="feature-icon">🔎</div>
           <h3>Research Workspace</h3>
           <p>Explore company fundamentals, financial data and market context.</p>
-        </div>
-        <div class="feature-card">
+        </a>
+        <a class="feature-card" href="markets.html#overview">
           <div class="feature-icon">🌍</div>
           <h3>Global Coverage</h3>
           <p>A platform designed to bring multiple financial markets together.</p>
-        </div>
+        </a>
       </div>
     </div>
   </section>
