@@ -6,6 +6,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 HTML_FILES = sorted(ROOT.glob("*.html"))
 JS_FILES = sorted(ROOT.rglob("*.js"))
+FEATURE_KEYS = {
+    "markets", "research", "ai_research", "learning",
+    "watchlist", "paper_trading", "derivatives",
+}
 
 class SiteParser(HTMLParser):
     def __init__(self):
@@ -13,11 +17,15 @@ class SiteParser(HTMLParser):
         self.scripts = []
         self.current_script = None
         self.links = []
+        self.features = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == "script":
             self.current_script = [] if not attrs.get("src") else None
+        feature = attrs.get("data-feature")
+        if feature:
+            self.features.append(feature)
         for attr in ("href", "src"):
             value = attrs.get(attr)
             if value:
@@ -51,6 +59,12 @@ for page in HTML_FILES:
     parser = SiteParser()
     parser.feed(page.read_text(encoding="utf-8"))
 
+    for feature in parser.features:
+        if feature not in FEATURE_KEYS:
+            errors.append(f"{page.name}: unknown data-feature value {feature}")
+    if parser.features and "platform-settings.js" not in parser.links:
+        errors.append(f"{page.name}: data-feature controls require platform-settings.js")
+
     for index, script in enumerate(parser.scripts):
         if script.strip():
             check_javascript(script, f"{page.name}: inline script {index + 1}")
@@ -70,4 +84,4 @@ if errors:
     print("\n\n".join(errors))
     sys.exit(1)
 
-print(f"Validated {len(HTML_FILES)} HTML pages, {len(JS_FILES)} JavaScript files, inline scripts and local links.")
+print(f"Validated {len(HTML_FILES)} HTML pages, {len(JS_FILES)} JavaScript files, inline scripts, local links and feature controls.")
