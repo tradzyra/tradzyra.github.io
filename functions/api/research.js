@@ -1,9 +1,6 @@
 const SUPABASE_URL = "https://egvhlkeeryzqjgpkmfpv.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_6w3pwH63pEu9BdctZ4WXfQ_prhggAFBY";
-const ALLOWED_ORIGINS = new Set([
-  "https://tradzyra.pages.dev",
-  "https://feature-platform-build.tradzyra.pages.dev"
-]);
+const ALLOWED_ORIGIN = /^https:\/\/([a-z0-9-]+\\.)?tradzyra\\.pages\\.dev$/;
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -16,7 +13,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 
 export async function onRequestPost({ request, env }) {
   const origin = request.headers.get("Origin");
-  if (!origin || !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed." }, 403);
+  if (!origin || !ALLOWED_ORIGIN.test(origin)) return json({ error: "Origin not allowed." }, 403);
   if (!env.OPENAI_API_KEY) return json({ error: "AI research is not configured yet." }, 503);
   if (!env.SUPABASE_SECRET_KEY) return json({ error: "Server authentication is not configured." }, 503);
 
