@@ -113,7 +113,7 @@ begin
           then now() else public.tz_ai_usage.window_started_at end,
         request_count = case
           when public.tz_ai_usage.window_started_at < now() - interval '1 hour'
-          then 1 else public.tz_ai_usage.request_count + 1 end;
+          then 1 else least(public.tz_ai_usage.request_count + 1, 11) end;
 
   select request_count <= 10
     into allowed
