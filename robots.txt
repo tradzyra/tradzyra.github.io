@@ -3,4 +3,7 @@ Allow: /
 Disallow: /admin.html
 Disallow: /dashboard.html
 Disallow: /account.html
+Disallow: /watchlist.html
+Disallow: /portfolio.html
+Disallow: /login.html
 Sitemap: https://tradzyra.pages.dev/sitemap.xml
