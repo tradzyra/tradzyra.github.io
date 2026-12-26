@@ -33,7 +33,7 @@ The public Supabase publishable key belongs in the browser configuration. Never 
 4. In the Supabase SQL Editor, identify the exact owner account:
    `select id, email from auth.users where email = 'YOUR_ADMIN_EMAIL';`
 5. Replace the placeholder email in the role-grant statement at the bottom of `supabase-platform.sql` and run that statement to set the server-managed `app_metadata.role = admin` claim for the owner.
-6. Sign out and sign in again so the new JWT includes the role claim.\n7. Add `OPENAI_API_KEY` as a Cloudflare Pages secret for the AI Research endpoint. `SUPABASE_SECRET_KEY` must already be configured as a server-side secret for the quota RPC. Optionally set `OPENAI_MODEL`; the default is `gpt-6.3-astra`. Never add these secrets to frontend files.
+6. Sign out and sign in again so the new JWT includes the role claim.\n7. Add `OPENAI_API_KEY` as a Cloudflare Pages secret for the AI Research endpoint. Optionally set `OPENAI_MODEL`; the default is `gpt-6.3-astra`. Never add these secrets to frontend files.
 
 Do not set the admin role through browser code or user-editable metadata. The Admin Studio checks the claim for its interface, while database Row Level Security independently enforces read/write access.
 
