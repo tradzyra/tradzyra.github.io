@@ -10,7 +10,7 @@ TradZyra is an educational financial-markets platform. The development branch in
 - `login.html` — Google sign-in entry and phone OTP verification flow.
 - `markets.html` — TradingView widgets, Binance public crypto quotes, cloud-synced paper trading, browser price alerts, exportable practice backups, historical strategy testing, single-leg and multi-leg options payoff analysis, and futures P&L calculators.
 - `research.html` — company fundamentals, technical summaries, economic calendar, market timeline and authenticated AI research with web search and source links.
-- `learn.html` — financial-market learning content, an interactive knowledge check and a position-sizing calculator.
+- `learn.html` — financial-market learning content, an interactive knowledge check and position-sizing, risk/reward and compound-growth calculators.
 - `watchlist.html` — authenticated personal watchlists.
 - `portfolio.html` — paper portfolio valuation from the signed-in cloud account or browser-local fallback.
 - `admin.html` — owner-only content editor and platform feature controls, enforced by Supabase Row Level Security.
