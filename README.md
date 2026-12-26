@@ -8,13 +8,13 @@ TradZyra is an educational financial-markets platform. The development branch in
 - `dashboard.html` — signed-in overview.
 - `account.html` — account session, analytics consent controls and a self-service JSON export of available account/browser data.
 - `login.html` — Google sign-in entry and phone OTP verification flow.
-- `markets.html` — TradingView widgets, Binance public crypto quotes, local paper trading, browser price alerts, exportable practice backups, historical strategy testing and F&O payoff calculators.
+- `markets.html` — TradingView widgets, Binance public crypto quotes, cloud-synced paper trading, browser price alerts, exportable practice backups, historical strategy testing and F&O payoff calculators.
 - `research.html` — company fundamentals, technical summaries, economic calendar, market timeline and authenticated AI research with web search and source links.
 - `learn.html` — financial-market learning content, an interactive knowledge check and a position-sizing calculator.
 - `watchlist.html` — authenticated personal watchlists.
-- `portfolio.html` — browser-local paper portfolio valuation.
+- `portfolio.html` — paper portfolio valuation from the signed-in cloud account or browser-local fallback.
 - `admin.html` — owner-only content editor, enforced by Supabase Row Level Security.
-- `supabase-platform.sql` — database policies and tables for watchlists, managed content and AI usage limits.
+- `supabase-platform.sql` — database policies and tables for watchlists, paper accounts, managed content and AI usage limits.
 - `privacy.html` — analytics and third-party service notice.
 - `terms.html` — preliminary terms-of-use draft requiring legal review.
 - `functions/api/track.js` and `track.js` — existing consent-gated analytics implementation.
@@ -58,7 +58,7 @@ Do not set the admin role through browser code or user-editable metadata. The Ad
 
 - TradingView widgets are third-party embeds. Available symbols, exchange coverage, delays and usage rights depend on TradingView and the relevant exchange agreements.
 - Binance endpoints provide public crypto market data; availability and rate limits are controlled by Binance.
-- The paper-trading balance and holdings in `markets.html` are stored in that browser's local storage. They are simulated, not brokerage positions, and do not sync across devices.
+- The paper-trading balance, holdings, trade history and journal in `markets.html` are browser-local by default and sync to the signed-in account after the `tz_paper_accounts` migration is applied. They are simulated, not brokerage positions. Price alerts remain browser-local.
 - The strategy tester is a simplified historical simulation. It is not a predictive model and does not fully model slippage, taxes, liquidity, funding or corporate actions.
 - Watchlists are stored in Supabase per authenticated user after the SQL migration is applied.
 - The content editor manages rows in `tz_content`; published entries are rendered in the Learning Centre.
