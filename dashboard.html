@@ -428,6 +428,15 @@ td:last-child{text-align:right}
 
 <script>
 if (window.lucide) lucide.createIcons();
+window.tradzyraSupabase?.auth.getSession().then(({ data }) => {
+  if (data.session?.user?.app_metadata?.role === "admin") {
+    const link = document.createElement("a");
+    link.className = "nav-link";
+    link.href = "admin.html";
+    link.textContent = "Admin Studio";
+    document.querySelector(".sidebar .sidebar-bottom").insertBefore(link, document.querySelector(".profile"));
+  }
+});
 
 document.querySelectorAll(".timeframes button").forEach(button => {
   button.addEventListener("click", () => {
