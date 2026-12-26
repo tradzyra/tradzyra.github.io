@@ -81,7 +81,7 @@ create policy "Admins delete content" on public.tz_content
 -- Sign out and sign in again so the new JWT contains app_metadata.role = admin.
 
 -- Server-side hourly quota for the AI Research endpoint.
--- Only the service role can execute the quota function or read this table.
+-- Authenticated users can execute the quota function; direct table access is blocked.
 create table if not exists public.tz_ai_usage (
   user_id uuid primary key references auth.users(id) on delete cascade,
   window_started_at timestamptz not null default now(),
