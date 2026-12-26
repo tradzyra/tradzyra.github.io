@@ -1,6 +1,6 @@
 const SUPABASE_URL = "https://egvhlkeeryzqjgpkmfpv.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_6w3pwH63pEu9BdctZ4WXfQ_prhggAFBY";
-const ALLOWED_ORIGIN = /^https:\/\/([a-z0-9-]+\\.)?tradzyra\\.pages\\.dev$/;
+const ALLOWED_ORIGIN = /^https:\/\/([a-z0-9-]+\.)?tradzyra\.pages\.dev$/;
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
