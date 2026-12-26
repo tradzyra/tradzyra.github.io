@@ -115,7 +115,45 @@ $('export-paper').onclick=()=>{const payload={exportedAt:new Date().toISOString(
 $('buy').onclick=()=>trade('buy');$('sell').onclick=()=>trade('sell');$('reset').onclick=()=>{if(confirm('Reset virtual cash and all paper holdings?')){account={cash:10000,holdings:{},trades:[],journal:[]};save();renderPaper();$('trade-message').textContent='Practice account reset.'}};
 const avg=(a,i,n)=>a.slice(i-n+1,i+1).reduce((x,y)=>x+y,0)/n;
 function signal(rule,c,i){if(rule.startsWith('Moving'))return avg(c,i,10)>avg(c,i,30);if(rule.startsWith('RSI')){let up=0,down=0;for(let k=i-13;k<=i;k++){const d=c[k]-c[k-1];if(d>0)up+=d;else down-=d}const r=100*up/(up+down||1);return r<30?true:r>70?false:null}const lookback=c.slice(i-20,i),high=Math.max(...lookback),low=Math.min(...lookback);return c[i]>high?true:c[i]<low?false:null}
-async function backtest(){const out=$('test-result');out.textContent='Downloading historical candles…';try{const symbol=$('test-symbol').value.trim().toUpperCase();if(!/^[A-Z0-9]{5,20}$/.test(symbol))throw Error('Enter a valid Binance pair such as BTCUSDT.');const r=await fetch(API+'klines?interval=1d&limit=1000&symbol='+encodeURIComponent(symbol));if(!r.ok)throw Error('Historical data unavailable for this pair.');const rows=await r.json(),bars=rows.slice(0,-1),open=bars.map(x=>Number(x[1])),close=bars.map(x=>Number(x[4]));if(close.length<60)throw Error('Not enough history for this test.');const fee=Math.max(0,Number($('fee').value)||0)/100,rule=$('rule').value;let cash=1,units=0,want=false,trades=0,wins=0,entry=0,peak=1,maxDD=0;for(let i=31;i<close.length-1;i++){const next=i+1;if(want&&!units){entry=cash;units=cash*(1-fee)/open[next];cash=0}else if(want===false&&units){cash=units*open[next]*(1-fee);units=0;trades++;if(cash>entry)wins++}const equity=cash+units*close[next];peak=Math.max(peak,equity);maxDD=Math.max(maxDD,1-equity/peak);const s=signal(rule,close,i);if(s!==null)want=s}const final=cash+units*close.at(-1),hold=close.at(-1)/open[31],pct=x=>((x-1)*100).toFixed(2)+'%';out.innerHTML='<b>Strategy return: '+pct(final)+'</b><br>Buy-and-hold reference: '+pct(hold)+'<br>Closed trades: '+trades+' · Winning closed trades: '+wins+'<br>Maximum observed drawdown: '+(maxDD*100).toFixed(2)+'%<br><small>Assumptions: next-day open execution, fee per side, no slippage, taxes or liquidity modelling. Open position is marked to the last close.</small>'}catch(e){out.textContent=e.message||'Backtest failed.'}}
+async async function backtest(){
+ const out=$('test-result');out.textContent='Downloading historical candles…';
+ try{
+  const symbol=$('test-symbol').value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{5,20}$/.test(symbol))throw Error('Enter a valid Binance pair such as BTCUSDT.');
+  const response=await fetch(API+'klines?interval=1d&limit=1000&symbol='+encodeURIComponent(symbol));
+  if(!response.ok)throw Error('Historical data unavailable for this pair.');
+  const rows=await response.json(),bars=rows.slice(0,-1),open=bars.map(x=>Number(x[1])),close=bars.map(x=>Number(x[4]));
+  if(close.length<60)throw Error('Not enough history for this test.');
+  if(!open.every(x=>Number.isFinite(x)&&x>0)||!close.every(x=>Number.isFinite(x)&&x>0))throw Error('The market-data response contains invalid prices.');
+  const feePct=Number($('fee').value);
+  if(!Number.isFinite(feePct)||feePct<0)throw Error('Fee must be a non-negative percentage.');
+  const fee=feePct/100,rule=$('rule').value;
+  let cash=1,units=0,want=false,trades=0,wins=0,entry=0,peak=1,maxDD=0;
+  const curve=[],basePrice=open[32];
+  for(let i=31;i<close.length-1;i++){
+   const next=i+1;
+   if(want&&!units){entry=cash;units=cash*(1-fee)/open[next];cash=0}
+   else if(want===false&&units){cash=units*open[next]*(1-fee);units=0;trades++;if(cash>entry)wins++}
+   const equity=cash+units*close[next];
+   peak=Math.max(peak,equity);maxDD=Math.max(maxDD,1-equity/peak);
+   curve.push({strategy:equity,benchmark:close[next]/basePrice});
+   const signalNow=signal(rule,close,i);if(signalNow!==null)want=signalNow;
+  }
+  const final=cash+units*close.at(-1),hold=close.at(-1)/basePrice,pct=x=>((x-1)*100).toFixed(2)+'%';
+  out.replaceChildren();
+  const summary=document.createElement('p');summary.textContent='Strategy return: '+pct(final)+' · Buy-and-hold reference: '+pct(hold);out.append(summary);
+  const metrics=document.createElement('p');metrics.textContent='Closed trades: '+trades+' · Winning closed trades: '+wins+' · Maximum observed drawdown: '+(maxDD*100).toFixed(2)+'%';out.append(metrics);
+  const legend=document.createElement('p');legend.className='muted';legend.textContent='Strategy equity (green) · Buy-and-hold reference (gold)';out.append(legend);
+  const svgNS='http://www.w3.org/2000/svg',svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('viewBox','0 0 720 240');svg.setAttribute('role','img');svg.setAttribute('aria-label','Backtest strategy equity compared with buy and hold');svg.style.width='100%';svg.style.height='auto';svg.style.maxHeight='300px';
+  const values=curve.flatMap(x=>[x.strategy,x.benchmark]),lo=Math.min(...values),hi=Math.max(...values),span=hi-lo||1;
+  for(let k=0;k<=4;k++){const y=18+k*46,line=document.createElementNS(svgNS,'line');line.setAttribute('x1','34');line.setAttribute('x2','704');line.setAttribute('y1',String(y));line.setAttribute('y2',String(y));line.setAttribute('stroke','#26364c');line.setAttribute('stroke-width','1');svg.append(line)}
+  const points=key=>curve.map((point,index)=>{const x=34+(curve.length===1?0:index*670/(curve.length-1)),y=202-(point[key]-lo)/span*184;return x.toFixed(2)+','+y.toFixed(2)}).join(' ');
+  for(const [key,color,width] of [['benchmark','#f5b942','2'],['strategy','#39d6a2','2.8']]){const line=document.createElementNS(svgNS,'polyline');line.setAttribute('points',points(key));line.setAttribute('fill','none');line.setAttribute('stroke',color);line.setAttribute('stroke-width',width);line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-linejoin','round');svg.append(line)}
+  out.append(svg);
+  const note=document.createElement('small');note.className='muted';note.textContent='Assumptions: next-day open execution, fee per side, no slippage, taxes or liquidity modelling. Open position is marked to the last close. Benchmark starts at the first eligible execution open.';out.append(note);
+ }catch(error){out.textContent=error.message||'Backtest failed.'}
+}
 function optionCalc(){const spot=Number($('opt-spot').value),strike=Number($('opt-strike').value),premium=Number($('opt-premium').value),qty=Number($('opt-qty').value),type=$('opt-type').value,side=$('opt-side').value,out=$('option-result');if(![spot,strike,premium,qty].every(Number.isFinite)||spot<0||strike<=0||premium<0||qty<=0){out.textContent='Enter non-negative prices, a positive strike and a positive quantity.';return}const intrinsic=type==='call'?Math.max(spot-strike,0):Math.max(strike-spot,0),perUnit=(side==='long'?1:-1)*(intrinsic-premium),breakeven=type==='call'?strike+premium:strike-premium,maxGain=side==='long'?(type==='call'?'Unlimited':money(Math.max(strike-premium,0)*qty)):money(premium*qty),maxLoss=side==='long'?money(premium*qty):(type==='call'?'Unlimited':money(Math.max(strike-premium,0)*qty));out.textContent='Expiry P&L: '+(perUnit*qty>=0?'+':'')+money(perUnit*qty)+' · Break-even: '+money(breakeven)+' · Maximum gain: '+maxGain+' · Maximum loss: '+maxLoss}
 function futureCalc(){const entry=Number($('fut-entry').value),exit=Number($('fut-exit').value),qty=Number($('fut-qty').value),side=$('fut-side').value,out=$('future-result');if(![entry,exit,qty].every(Number.isFinite)||entry<=0||exit<0||qty<=0){out.textContent='Enter positive entry and quantity, and a non-negative exit price.';return}const pnl=(side==='long'?exit-entry:entry-exit)*qty;out.textContent='Indicative futures P&L: '+(pnl>=0?'+':'')+money(pnl)+' (before fees, funding, margin and taxes).'}
 $('calc-option').onclick=optionCalc;$('calc-future').onclick=futureCalc;optionCalc();futureCalc();function makeLeg(type='call',side='long',strike=25000,premium=150,quantity=1){
