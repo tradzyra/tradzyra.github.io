@@ -91,41 +91,38 @@ alter table public.tz_ai_usage enable row level security;
 revoke all on public.tz_ai_usage from anon, authenticated;
 grant all on public.tz_ai_usage to service_role;
 
-create or replace function public.consume_tz_ai_quota(
-  p_user_id uuid,
-  p_limit integer default 10,
-  p_window_seconds integer default 3600
-)
+create or replace function public.consume_tz_ai_quota()
 returns boolean
 language plpgsql
 security definer
 set search_path = public
 as $$
 declare
+  request_user uuid := auth.uid();
   allowed boolean;
 begin
-  if p_limit < 1 or p_limit > 100 or p_window_seconds < 60 or p_window_seconds > 86400 then
+  if request_user is null then
     return false;
   end if;
 
   insert into public.tz_ai_usage (user_id, window_started_at, request_count)
-  values (p_user_id, now(), 1)
+  values (request_user, now(), 1)
   on conflict (user_id) do update
     set window_started_at = case
-          when public.tz_ai_usage.window_started_at < now() - make_interval(secs => p_window_seconds)
+          when public.tz_ai_usage.window_started_at < now() - interval '1 hour'
           then now() else public.tz_ai_usage.window_started_at end,
         request_count = case
-          when public.tz_ai_usage.window_started_at < now() - make_interval(secs => p_window_seconds)
+          when public.tz_ai_usage.window_started_at < now() - interval '1 hour'
           then 1 else public.tz_ai_usage.request_count + 1 end;
 
-  select request_count <= p_limit
+  select request_count <= 10
     into allowed
     from public.tz_ai_usage
-    where user_id = p_user_id;
+    where user_id = request_user;
 
   return coalesce(allowed, false);
 end;
 $$;
 
-revoke all on function public.consume_tz_ai_quota(uuid, integer, integer) from public, anon, authenticated;
-grant execute on function public.consume_tz_ai_quota(uuid, integer, integer) to service_role;
+revoke all on function public.consume_tz_ai_quota() from public, anon;
+grant execute on function public.consume_tz_ai_quota() to authenticated;
