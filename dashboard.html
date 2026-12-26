@@ -235,12 +235,12 @@ td:last-child{text-align:right}
 
   <div class="nav-label">WORKSPACE</div>
   <a class="nav-link active" href="dashboard.html"><i data-lucide="layout-dashboard"></i> Overview</a>
-  <a class="nav-link" href="markets.html"><i data-lucide="chart-no-axes-combined"></i> Markets</a>
-  <a class="nav-link" href="watchlist.html"><i data-lucide="bookmark"></i> Watchlist</a>
-  <a class="nav-link" href="portfolio.html"><i data-lucide="briefcase-business"></i> Portfolio</a>
+  <a class="nav-link" href="markets.html" data-feature="markets"><i data-lucide="chart-no-axes-combined"></i> Markets</a>
+  <a class="nav-link" href="watchlist.html" data-feature="watchlist"><i data-lucide="bookmark"></i> Watchlist</a>
+  <a class="nav-link" href="portfolio.html" data-feature="paper_trading"><i data-lucide="briefcase-business"></i> Portfolio</a>
 
   <div class="nav-label">RESEARCH</div>
-  <a class="nav-link" href="markets.html#stocks"><i data-lucide="trending-up"></i> Market Movers</a>
+  <a class="nav-link" href="markets.html#stocks" data-feature="markets"><i data-lucide="trending-up"></i> Market Movers</a>
   <a class="nav-link" href="learn.html"><i data-lucide="graduation-cap"></i> Learning</a>
   <a class="nav-link" href="research.html"><i data-lucide="sparkles"></i> Research</a>
 
@@ -275,13 +275,13 @@ td:last-child{text-align:right}
   </section>
 
   <div class="section-title" id="markets">Global Market Snapshot</div>
-  <section class="card">
+  <section class="card" data-feature="markets">
     <div class="card-header"><div><div class="card-title">Global markets</div><div class="card-subtitle">Exchange coverage and data availability depend on the provider.</div></div><a class="tag" href="markets.html">Open Markets ↗</a></div>
     <div id="dashboard-overview" style="min-height:390px"></div>
   </section>
 
   <section class="grid content-grid">
-    <div class="card">
+    <div class="card" data-feature="markets">
       <div class="card-header"><div><div class="card-title">Market chart</div><div class="card-subtitle">Select an instrument to explore its chart.</div></div>
         <select id="dashboard-symbol" class="select" aria-label="Select chart instrument">
           <option value="NSE:NIFTY">NIFTY 50</option><option value="BSE:SENSEX">SENSEX</option><option value="NASDAQ:NDX">NASDAQ 100</option><option value="SP:SPX">S&amp;P 500</option><option value="TVC:GOLD">Gold</option><option value="TVC:USOIL">Crude oil</option><option value="BINANCE:BTCUSDT">Bitcoin</option><option value="BINANCE:ETHUSDT">Ethereum</option>
@@ -289,20 +289,20 @@ td:last-child{text-align:right}
       </div>
       <div id="dashboard-chart" style="min-height:520px"></div>
     </div>
-    <div class="card" id="watchlist">
+    <div class="card" id="watchlist" data-feature="watchlist">
       <div class="card-header"><div><div class="card-title">My Watchlist</div><div class="card-subtitle">Your saved market instruments</div></div><a class="tag" href="watchlist.html">Manage ↗</a></div>
       <div id="dashboard-watchlist" class="muted">Loading your watchlist…</div>
     </div>
   </section>
 
   <div class="section-title" id="market-movers">Market Movers</div>
-  <section class="card">
+  <section class="card" data-feature="markets">
     <div class="card-header"><div><div class="card-title">Stock screener</div><div class="card-subtitle">Filter listed companies using the embedded provider screener.</div></div><a class="tag" href="markets.html#stocks">Full screener ↗</a></div>
     <div id="dashboard-screener" style="min-height:520px"></div>
   </section>
 
   <section class="grid lower-grid">
-    <div class="card" id="portfolio">
+    <div class="card" id="portfolio" data-feature="paper_trading">
       <div class="card-header"><div class="card-title">Paper Portfolio</div><span class="tag">Simulation</span></div>
       <div class="portfolio-note">Your browser-local crypto practice account</div>
       <div id="dashboard-portfolio" class="muted" style="margin-top:14px">Loading saved practice account…</div>
@@ -317,7 +317,7 @@ td:last-child{text-align:right}
     </div>
   </section>
 
-  <section class="learning-card" id="learning">
+  <section class="learning-card" id="learning" data-feature="learning">
     <div>
       <h3>Build your market understanding.</h3>
       <p>Explore financial concepts, technical analysis and investment fundamentals.<br>Learn at your own pace with TradZyra.</p>
@@ -325,7 +325,7 @@ td:last-child{text-align:right}
     <button class="learning-btn" onclick="window.location.href='learn.html'">Explore Learning <span>→</span></button>
   </section>
 
-  <section class="card" id="ai" style="margin-top:20px">
+  <section class="card" id="ai" data-feature="research" style="margin-top:20px">
     <div class="card-header">
       <div><div class="card-title">TradZyra Research Workspace</div><div class="card-subtitle">Company fundamentals and market context</div></div>
       <a class="tag" href="research.html">Open research workspace ↗</a>
@@ -345,6 +345,7 @@ td:last-child{text-align:right}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+<script src="platform-settings.js"></script>
 <script src="auth.js"></script>
 <script src="track.js"></script>
 
