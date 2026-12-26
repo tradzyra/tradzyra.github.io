@@ -49,6 +49,8 @@ export async function onRequestPost({ request, env }) {
     if (featureResponse.ok) {
       const settings = await featureResponse.json();
       if (settings[0]?.value?.enabled === false) return json({ error: "AI Research is currently disabled by the platform owner." }, 403);
+    } else if (featureResponse.status !== 404) {
+      return json({ error: "Platform feature settings are unavailable. Please try again later." }, 503);
     }
 
     const quotaResponse = await fetch(SUPABASE_URL + "/rest/v1/rpc/consume_tz_ai_quota", {
