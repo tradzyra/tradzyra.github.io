@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d16"><title>Markets & Trading Lab — TradZyra</title>
+<style>
+:root{color-scheme:dark;--bg:#080d16;--panel:#101927;--line:#243247;--text:#edf3fb;--muted:#91a0b5;--green:#39d6a2;--red:#ff647c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1320ed;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+nav,.wrap{width:min(1180px,92%);margin:auto}nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:15px 0}
+.brand{font-size:21px;font-weight:800;margin-right:auto}.brand span{color:var(--green)}
+nav a,button,.btn{color:var(--text);text-decoration:none;border:1px solid var(--line);background:var(--panel);padding:8px 12px;border-radius:8px;cursor:pointer}
+nav a.active,.primary{background:var(--green);color:#06150f;border-color:var(--green);font-weight:700}
+main{width:min(1180px,92%);margin:30px auto 70px}.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.12;margin:8px 0}h2{font-size:20px;margin:0 0 12px}p,.muted{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px;margin:16px 0;min-width:0}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0}
+input,select{background:#0b1421;color:var(--text);border:1px solid var(--line);padding:9px 11px;border-radius:8px;min-width:0}
+input{flex:1}section{scroll-margin-top:90px;margin-top:35px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;padding:9px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+.up{color:var(--green)}.down{color:var(--red)}.scroll{overflow:auto;max-height:520px}
+#tv{min-height:520px}.disclaimer{font-size:11px;text-align:center;margin-top:40px}
+@media(max-width:760px){nav{gap:5px}nav a{font-size:12px;padding:7px}.grid{grid-template-columns:1fr}.panel{padding:13px}#tv{min-height:420px}}
+</style></head><body>
+<header><nav><a class="brand" href="index.html" style="border:0;background:none;padding-left:0">Trad<span>Zyra</span></a>
+<a href="#overview">Overview</a><a href="#stocks">Stocks</a><a href="#chart">Charts</a><a href="#crypto">Crypto</a><a href="#practice">Paper Trade</a><a href="#lab">Strategy Lab</a><a href="#learn">Learn</a>
+<a href="dashboard.html">Dashboard</a><button id="login">Log in</button></nav></header>
+<main>
+<div class="eyebrow">TradZyra markets workspace</div><h1>Explore markets.<br><span style="color:var(--green)">Test your thinking.</span></h1>
+<p>Market exploration, charting and risk-free practice in one workspace. Data availability depends on the provider and exchange.</p>
+<section id="overview"><div class="panel"><h2>Global market overview</h2><p class="muted">TradingView market overview widget. Quotes may be delayed and widget coverage varies.</p><div id="overview-widget"></div></div></section>
+<section id="stocks"><div class="panel"><h2>Stock screener</h2><div class="row"><select id="market"><option value="india">India</option><option value="america">United States</option><option value="uk">United Kingdom</option><option value="japan">Japan</option></select><span class="muted">TradingView screener coverage varies by market.</span></div><div id="screener"></div></div></section>
+<section id="chart"><div class="panel"><h2>Advanced chart</h2><div class="row"><input id="symbol" value="NASDAQ:AAPL" aria-label="Chart symbol"><button class="primary" id="load-chart">Load chart</button><select id="quick"><option value="">Quick symbol</option><option>BSE:RELIANCE</option><option>BSE:SBIN</option><option>NASDAQ:AAPL</option><option>NASDAQ:MSFT</option><option>TVC:GOLD</option><option>BINANCE:BTCUSDT</option></select></div><div id="chart-widget" style="height:600px"></div></div></section>
+<section id="crypto"><div class="panel"><h2>Crypto market watch</h2><p class="muted">Public Binance market feed. Refreshes periodically; not an execution price guarantee.</p><div class="row"><input id="coin-filter" placeholder="Filter pairs, e.g. BTC" aria-label="Filter crypto pairs"><span id="feed-status" class="muted">Connecting…</span></div><div class="scroll"><table><thead><tr><th>Pair</th><th>Bid</th><th>Ask</th><th>24h change</th><th>Quote volume</th></tr></thead><tbody id="coins"></tbody></table></div></div></section>
+<section id="practice"><div class="panel"><h2>Crypto paper trading</h2><p class="muted">Simulated spot trades using public bid/ask quotes. Virtual balance is stored only in this browser.</p><div class="row"><strong id="cash">10,000.00 USDT</strong><select id="pair"><option>BTCUSDT</option><option>ETHUSDT</option><option>BNBUSDT</option><option>SOLUSDT</option></select><input id="quantity" type="number" min="0" step="any" placeholder="Quantity"><button class="primary" id="buy">Buy at ask</button><button id="sell">Sell at bid</button></div><p id="trade-message" aria-live="polite"></p><div class="scroll"><table><thead><tr><th>Holding</th><th>Quantity</th><th>Indicative value</th></tr></thead><tbody id="holdings"></tbody></table></div><button id="reset">Reset practice account</button></div></section>
+<section id="lab"><div class="panel"><h2>Strategy Lab</h2><p class="muted">Historical rule-based backtest on Binance daily candles. Includes a simple fee assumption; excludes slippage, taxes and funding. Past performance does not predict future results.</p>
+<div class="row"><input id="test-symbol" value="BTCUSDT" aria-label="Backtest pair"><select id="rule"><option>Moving average 10/30</option><option>RSI 14 (30/70)</option><option>20-day breakout</option></select><label>Fee % <input id="fee" type="number" value="0.1" min="0" step="0.05" style="width:75px"></label><button class="primary" id="run-test">Run backtest</button></div><div id="test-result" aria-live="polite" class="muted">Choose a pair and strategy to begin.</div></div></section>
+<section id="learn"><div class="eyebrow">Build your foundations</div><h2>Quick learning cards</h2><div class="grid">
+<div class="panel"><h2>Bid & ask</h2><p>The bid is the highest displayed buying price; the ask is the lowest displayed selling price. The difference is the spread.</p></div>
+<div class="panel"><h2>Stop-loss</h2><p>A pre-defined exit level intended to limit loss. Gaps and execution conditions can cause a different fill.</p></div>
+<div class="panel"><h2>Position sizing</h2><p>Position size links the amount exposed to the distance between entry and planned exit. Risk should be considered before a trade.</p></div>
+<div class="panel"><h2>Moving averages</h2><p>A moving average smooths historical prices. It is a lagging indicator and can produce false signals.</p></div>
+<div class="panel"><h2>Futures & options</h2><p>Derivatives derive value from an underlying asset. Leverage and expiry can create substantial losses.</p></div>
+<div class="panel"><h2>Backtesting</h2><p>A historical simulation tests defined rules on past data. Results depend on assumptions and may not reflect real execution.</p></div>
+</div></section>
+<p class="disclaimer">TradZyra provides educational and informational tools only. No real orders are placed. This is not investment advice. Market data and widgets are subject to third-party terms and availability.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="auth.js"></script>
+<script>
+const $=id=>document.getElementById(id),API='https://data-api.binance.vision/api/v3/';
+let tickers=[],lastUpdate=0,account={cash:10000,holdings:{}};
+try{const saved=JSON.parse(localStorage.getItem('tz_paper_v1'));if(saved&&Number.isFinite(saved.cash)&&saved.holdings)account=saved}catch{}
+const money=v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:4});
+function widget(el,name,config){const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-'+name+'.js';s.async=true;s.textContent=JSON.stringify({colorTheme:'dark',theme:'dark',locale:'en',width:'100%',height:560,...config});el.replaceChildren();el.className='tradingview-widget-container';el.append(s)}
+function drawChart(){widget($('chart-widget'),'advanced-chart',{symbol:$('symbol').value.trim()||'NASDAQ:AAPL',interval:'D',allow_symbol_change:true,hide_side_toolbar:false,withdateranges:true,details:true,studies:['STD;RSI']})}
+widget($('overview-widget'),'market-overview',{showChart:true,displayMode:'adaptive',tabs:[{title:'Global',symbols:['BSE:SENSEX','FOREXCOM:SPXUSD','FOREXCOM:UKXGBP','TVC:GOLD','BINANCE:BTCUSDT'].map(s=>({s}))}]});
+widget($('screener'),'screener',{market:'india',defaultColumn:'overview',defaultScreen:'most_capitalized',showToolbar:true});
+$('market').onchange=()=>widget($('screener'),'screener',{market:$('market').value,defaultColumn:'overview',defaultScreen:'most_capitalized',showToolbar:true});
+$('load-chart').onclick=drawChart;$('quick').onchange=()=>{if($('quick').value){$('symbol').value=$('quick').value;drawChart()}};drawChart();
+function save(){localStorage.setItem('tz_paper_v1',JSON.stringify(account))}
+function renderPaper(){ $('cash').textContent=money(account.cash)+' USDT';$('holdings').innerHTML=Object.entries(account.holdings).map(([s,q])=>{const t=tickers.find(x=>x.symbol===s);return '<tr><td>'+s+'</td><td>'+money(q)+'</td><td>'+(t?money(q*Number(t.bidPrice)):'Quote unavailable')+'</td></tr>'}).join('')||'<tr><td colspan="3">No holdings yet.</td></tr>'}
+function renderCoins(){const f=$('coin-filter').value.trim().toUpperCase();$('coins').innerHTML=tickers.filter(t=>t.symbol.includes(f)).slice(0,150).map(t=>'<tr><td>'+t.symbol+'</td><td>'+money(t.bidPrice)+'</td><td>'+money(t.askPrice)+'</td><td class="'+(Number(t.priceChangePercent)<0?'down':'up')+'">'+money(t.priceChangePercent)+'%</td><td>'+money(t.quoteVolume)+'</td></tr>').join('');renderPaper()}
+async function loadCoins(){try{const r=await fetch(API+'ticker/24hr');if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();tickers=data.filter(t=>/^(BTC|ETH|BNB|SOL|XRP|ADA|DOGE|TRX|DOT|LINK|AVAX|LTC|BCH|TON|ATOM|NEAR|ETC|UNI|APT|FIL|ARB|OP|SUI|PEPE|SHIB)USDT$/.test(t.symbol)&&Number(t.bidPrice)>0&&Number(t.askPrice)>0).sort((a,b)=>Number(b.quoteVolume)-Number(a.quoteVolume));lastUpdate=Date.now();$('feed-status').textContent='Updated '+new Date().toLocaleTimeString();renderCoins()}catch(e){$('feed-status').textContent='Feed unavailable; retrying.'}setTimeout(loadCoins,15000)}
+$('coin-filter').oninput=renderCoins;
+function trade(side){const pair=$('pair').value,q=Number($('quantity').value),t=tickers.find(x=>x.symbol===pair),msg=$('trade-message');if(!t||Date.now()-lastUpdate>45000){msg.textContent='Waiting for a fresh quote. Try again shortly.';return}if(!(q>0&&Number.isFinite(q))){msg.textContent='Enter a valid quantity.';return}if(side==='buy'){const cost=q*Number(t.askPrice);if(cost>account.cash){msg.textContent='Insufficient virtual cash.';return}account.cash-=cost;account.holdings[pair]=(account.holdings[pair]||0)+q}else{if(q>(account.holdings[pair]||0)){msg.textContent='Not enough units in your virtual holdings.';return}account.cash+=q*Number(t.bidPrice);account.holdings[pair]-=q;if(account.holdings[pair]<1e-10)delete account.holdings[pair]}save();renderPaper();msg.textContent='Simulated '+side+' recorded. No real order was sent.'}
+$('buy').onclick=()=>trade('buy');$('sell').onclick=()=>trade('sell');$('reset').onclick=()=>{if(confirm('Reset virtual cash and all paper holdings?')){account={cash:10000,holdings:{}};save();renderPaper();$('trade-message').textContent='Practice account reset.'}};
+const avg=(a,i,n)=>a.slice(i-n+1,i+1).reduce((x,y)=>x+y,0)/n;
+function signal(rule,c,i){if(rule.startsWith('Moving'))return avg(c,i,10)>avg(c,i,30);if(rule.startsWith('RSI')){let up=0,down=0;for(let k=i-13;k<=i;k++){const d=c[k]-c[k-1];if(d>0)up+=d;else down-=d}const r=100*up/(up+down||1);return r<30?true:r>70?false:null}const high=Math.max(...c.slice(i-20,i)),low=Math.min(...c.slice(i-10,i));return c[i]>high?true:c[i]<low?false:null}
+async function backtest(){const out=$('test-result');out.textContent='Downloading historical candles…';try{const symbol=$('test-symbol').value.trim().toUpperCase();if(!/^[A-Z0-9]{5,20}$/.test(symbol))throw Error('Enter a valid Binance pair such as BTCUSDT.');const r=await fetch(API+'klines?interval=1d&limit=1000&symbol='+encodeURIComponent(symbol));if(!r.ok)throw Error('Historical data unavailable for this pair.');const rows=await r.json(),bars=rows.slice(0,-1),open=bars.map(x=>Number(x[1])),close=bars.map(x=>Number(x[4]));if(close.length<60)throw Error('Not enough history for this test.');const fee=Math.max(0,Number($('fee').value)||0)/100,rule=$('rule').value;let cash=1,units=0,want=false,trades=0,wins=0,entry=0,peak=1,maxDD=0;for(let i=31;i<close.length-1;i++){const next=i+1;if(want&&!units){entry=cash;units=cash*(1-fee)/open[next];cash=0}else if(want===false&&units){cash=units*open[next]*(1-fee);units=0;trades++;if(cash>entry)wins++}const equity=cash+units*close[next];peak=Math.max(peak,equity);maxDD=Math.max(maxDD,1-equity/peak);const s=signal(rule,close,i);if(s!==null)want=s}const final=cash+units*close.at(-1),hold=close.at(-1)/open[31],pct=x=>((x-1)*100).toFixed(2)+'%';out.innerHTML='<b>Strategy return: '+pct(final)+'</b><br>Buy-and-hold reference: '+pct(hold)+'<br>Closed trades: '+trades+' · Winning closed trades: '+wins+'<br>Maximum observed drawdown: '+(maxDD*100).toFixed(2)+'%<br><small>Assumptions: next-day open execution, fee per side, no slippage, taxes or liquidity modelling. Open position is marked to the last close.</small>'}catch(e){out.textContent=e.message||'Backtest failed.'}}
+$('run-test').onclick=backtest;
+$('login').onclick=()=>{if(typeof window.tradzyraSignInWithGoogle==='function')window.tradzyraSignInWithGoogle();else alert('Login is not available right now.')}
+loadCoins();
+</script></body></html>
