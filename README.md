@@ -37,7 +37,7 @@ Google sign-in uses the existing Supabase OAuth configuration. Phone OTP is impl
 
 1. In Supabase Authentication, enable the Phone provider.
 2. Configure a supported SMS provider and its credentials in Supabase; do not put SMS provider secrets in frontend files.
-3. Configure phone number verification, rate limits and any CAPTCHA / abuse controls available for the project.
+3. Configure phone number verification, SMS rate limits and provider-side abuse controls. Do not enable a CAPTCHA requirement until the corresponding CAPTCHA token flow is added to `login.html`.
 4. Test with an approved test number before enabling public signup. SMS delivery and cost depend on the provider and destination country.
 
 The frontend validates international E.164 phone format and verifies the returned six-digit code. Provider configuration is required; code alone cannot send SMS.
