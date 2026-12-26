@@ -40,6 +40,17 @@ export async function onRequestPost({ request, env }) {
     const user = await userResponse.json();
     if (!user?.id) return json({ error: "Your session could not be verified." }, 401);
 
+    const featureResponse = await fetch(SUPABASE_URL + "/rest/v1/tz_site_settings?select=value&key=eq.feature_ai_research&limit=1", {
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: "Bearer " + token
+      }
+    });
+    if (featureResponse.ok) {
+      const settings = await featureResponse.json();
+      if (settings[0]?.value?.enabled === false) return json({ error: "AI Research is currently disabled by the platform owner." }, 403);
+    }
+
     const quotaResponse = await fetch(SUPABASE_URL + "/rest/v1/rpc/consume_tz_ai_quota", {
       method: "POST",
       headers: {
