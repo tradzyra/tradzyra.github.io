@@ -53,7 +53,7 @@ The frontend validates international E.164 phone format and verifies the returne
 6. Sign out and sign in again so the new JWT includes the role claim.
 7. Add `OPENAI_API_KEY` as an encrypted Cloudflare Pages secret for both Production and Preview environments so the AI Research endpoint works on the live site and branch previews. Optionally set `OPENAI_MODEL`; the default is `gpt-6.2-sol`. Never add these secrets to frontend files.
 
-Do not set the admin role through browser code or user-editable metadata. The Admin Studio checks the claim for its interface, while database Row Level Security independently enforces read/write access.
+Do not set the admin role through browser code or user-editable metadata. The Admin Studio checks the claim for its interface, while database Row Level Security independently enforces read/write access. After the migration and owner-role grant, use Admin Studio → Platform feature controls to enable or hide supported modules across the public site; modules default to enabled until explicitly disabled.
 
 ## Data and simulation limitations
 
