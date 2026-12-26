@@ -102,6 +102,83 @@ create policy "Admins delete content" on public.tz_content
 -- where email = 'YOUR_ADMIN_EMAIL';
 -- Sign out and sign in again so the new JWT contains app_metadata.role = admin.
 
+create table if not exists public.tz_site_settings (
+  key text primary key check (key ~ '^[a-z0-9_-]{1,80}
+-- Authenticated users can execute the quota function; direct table access is blocked.
+create table if not exists public.tz_ai_usage (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  window_started_at timestamptz not null default now(),
+  request_count integer not null default 0
+);
+alter table public.tz_ai_usage enable row level security;
+revoke all on public.tz_ai_usage from anon, authenticated;
+grant all on public.tz_ai_usage to service_role;
+
+create or replace function public.consume_tz_ai_quota()
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  request_user uuid := auth.uid();
+  allowed boolean;
+begin
+  if request_user is null then
+    return false;
+  end if;
+
+  insert into public.tz_ai_usage (user_id, window_started_at, request_count)
+  values (request_user, now(), 1)
+  on conflict (user_id) do update
+    set window_started_at = case
+          when public.tz_ai_usage.window_started_at < now() - interval '1 hour'
+          then now() else public.tz_ai_usage.window_started_at end,
+        request_count = case
+          when public.tz_ai_usage.window_started_at < now() - interval '1 hour'
+          then 1 else least(public.tz_ai_usage.request_count + 1, 11) end;
+
+  select request_count <= 10
+    into allowed
+    from public.tz_ai_usage
+    where user_id = request_user;
+
+  return coalesce(allowed, false);
+end;
+$$;
+
+revoke all on function public.consume_tz_ai_quota() from public, anon;
+grant execute on function public.consume_tz_ai_quota() to authenticated;
+),
+  value jsonb not null default '{"enabled":true}'::jsonb,
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users(id)
+);
+
+alter table public.tz_site_settings enable row level security;
+grant select on public.tz_site_settings to anon, authenticated;
+grant insert, update, delete on public.tz_site_settings to authenticated;
+
+drop policy if exists "Public read site settings" on public.tz_site_settings;
+create policy "Public read site settings" on public.tz_site_settings
+  for select to anon, authenticated using (true);
+
+drop policy if exists "Admins insert site settings" on public.tz_site_settings;
+create policy "Admins insert site settings" on public.tz_site_settings
+  for insert to authenticated
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin' and updated_by = auth.uid());
+
+drop policy if exists "Admins update site settings" on public.tz_site_settings;
+create policy "Admins update site settings" on public.tz_site_settings
+  for update to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin' and updated_by = auth.uid());
+
+drop policy if exists "Admins delete site settings" on public.tz_site_settings;
+create policy "Admins delete site settings" on public.tz_site_settings
+  for delete to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
 -- Server-side hourly quota for the AI Research endpoint.
 -- Authenticated users can execute the quota function; direct table access is blocked.
 create table if not exists public.tz_ai_usage (
