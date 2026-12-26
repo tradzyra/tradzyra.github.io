@@ -15,7 +15,6 @@ export async function onRequestPost({ request, env }) {
   const origin = request.headers.get("Origin");
   if (!origin || !ALLOWED_ORIGIN.test(origin)) return json({ error: "Origin not allowed." }, 403);
   if (!env.OPENAI_API_KEY) return json({ error: "AI research is not configured yet." }, 503);
-  if (!env.SUPABASE_SECRET_KEY) return json({ error: "Server authentication is not configured." }, 503);
 
   const authorization = request.headers.get("Authorization") || "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
@@ -45,14 +44,10 @@ export async function onRequestPost({ request, env }) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        apikey: env.SUPABASE_SECRET_KEY,
-        Authorization: "Bearer " + env.SUPABASE_SECRET_KEY
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: "Bearer " + token
       },
-      body: JSON.stringify({
-        p_user_id: user.id,
-        p_limit: 10,
-        p_window_seconds: 3600
-      })
+      body: "{}"
     });
     if (!quotaResponse.ok) {
       console.error("AI quota check failed:", quotaResponse.status);
