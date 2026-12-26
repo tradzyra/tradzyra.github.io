@@ -90,7 +90,7 @@ export async function onRequestPost({ request, env }) {
       for (const part of item.content || []) {
         for (const annotation of part.annotations || []) {
           if (annotation.type === "url_citation" && annotation.url && !citations.some(source => source.url === annotation.url)) {
-            citations.push({ title: annotation.title || annotation.url, url: annotation.url });
+            citations.push({ title: annotation.title || annotation.url, url: annotation.url, start_index: annotation.start_index, end_index: annotation.end_index });
           }
         }
       }
