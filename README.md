@@ -13,7 +13,7 @@ TradZyra is an educational financial-markets platform. The current development b
 - `portfolio.html` — browser-local paper portfolio valuation.
 - `admin.html` — owner-only content editor, enforced by Supabase RLS.
 - `supabase-platform.sql` — database policies and tables for watchlists and managed content.
-- `privacy.html` — current analytics and third-party service notice.\n- `terms.html` — preliminary terms-of-use draft requiring legal review.
+- `privacy.html` — current analytics and third-party service notice.- `terms.html` — preliminary terms-of-use draft requiring legal review.
 - `functions/api/track.js` and `track.js` — existing consent-gated analytics implementation.\n- `functions/api/research.js` — authenticated AI research endpoint with a server-side hourly quota.
 
 ## Existing services
