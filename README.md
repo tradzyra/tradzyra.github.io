@@ -7,6 +7,7 @@ TradZyra is an educational financial-markets platform. The development branch in
 - `index.html` — public landing page.
 - `dashboard.html` — signed-in overview.
 - `account.html` — account session and analytics consent controls.
+- `login.html` — Google sign-in entry and phone OTP verification flow.
 - `markets.html` — TradingView widgets, Binance public crypto quotes, local paper trading and historical strategy testing.
 - `research.html` — company fundamentals, technical summaries, economic calendar and market timeline widgets.
 - `learn.html` — financial-market learning content and a position-sizing calculator.
@@ -28,6 +29,17 @@ TradZyra is an educational financial-markets platform. The development branch in
 - AI explanations: OpenAI Responses API, once the server-side key and database migration are configured.
 
 The public Supabase publishable key belongs in the browser configuration. Never place a Supabase service-role key or other privileged secret in frontend files.
+
+## Authentication setup
+
+Google sign-in uses the existing Supabase OAuth configuration. Phone OTP is implemented in `login.html` using Supabase Auth's SMS OTP flow. To activate it:
+
+1. In Supabase Authentication, enable the Phone provider.
+2. Configure a supported SMS provider and its credentials in Supabase; do not put SMS provider secrets in frontend files.
+3. Configure phone number verification, rate limits and any CAPTCHA / abuse controls available for the project.
+4. Test with an approved test number before enabling public signup. SMS delivery and cost depend on the provider and destination country.
+
+The frontend validates international E.164 phone format and verifies the returned six-digit code. Provider configuration is required; code alone cannot send SMS.
 
 ## Supabase setup for new platform features
 
