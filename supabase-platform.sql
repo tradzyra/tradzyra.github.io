@@ -152,7 +152,8 @@ revoke all on function public.consume_tz_ai_quota() from public, anon;
 grant execute on function public.consume_tz_ai_quota() to authenticated;
 
 -- To grant owner access, first identify the exact account:
--- select id, email, phone from auth.users where email = 'YOUR_ADMIN_EMAIL';
+-- select id, email, phone from auth.users
+-- where email = 'YOUR_ADMIN_EMAIL' or phone = '+919876543210';
 -- Then replace the UUID below with the exact returned auth.users.id:
 -- update auth.users
 -- set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
