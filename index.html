@@ -140,9 +140,9 @@
     <a class="logo" href="#">Trad<span>Zyra</span></a>
 
     <nav class="nav-links">
-      <a href="markets.html">Markets</a>
+      <a href="markets.html" data-feature="markets">Markets</a>
       <a href="markets.html">Platform</a>
-      <a href="learn.html">Learning</a>
+      <a href="learn.html" data-feature="learning">Learning</a>
       <a href="#about">About</a>
     </nav>
 
@@ -165,8 +165,8 @@
           with TradZyra.
         </p>
         <div class="hero-buttons">
-          <a class="btn btn-primary" href="markets.html">Open Markets Workspace ↗</a>
-          <a class="btn" href="learn.html">Start learning</a>
+          <a class="btn btn-primary" href="markets.html" data-feature="markets">Open Markets Workspace ↗</a>
+          <a class="btn" href="learn.html" data-feature="learning">Start learning</a>
         </div>
         <div class="hero-note">A smarter approach to market research and financial learning.</div>
       </div>
@@ -184,7 +184,7 @@
       </div>
 
       <div class="market-grid">
-        <a class="market-card" href="markets.html?symbol=NSE%3ANIFTY#chart">
+        <a class="market-card" data-feature="markets" href="markets.html?symbol=NSE%3ANIFTY#chart">
           <small>Indian Equities</small>
           <h3>NIFTY 50</h3>
           <div class="price">Open chart workspace ↗</div>
@@ -222,22 +222,22 @@
       </div>
 
       <div class="feature-grid">
-        <a class="feature-card" href="research.html">
+        <a class="feature-card" href="research.html" data-feature="research">
           <div class="feature-icon">📊</div>
           <h3>Market Intelligence</h3>
           <p>Explore market information, company insights and financial trends in one place.</p>
         </a>
-        <a class="feature-card" href="markets.html#chart">
+        <a class="feature-card" href="markets.html#chart" data-feature="markets">
           <div class="feature-icon">📈</div>
           <h3>Charts & Strategies</h3>
           <p>Study price movements, technical indicators and trading strategies.</p>
         </a>
-        <a class="feature-card" href="markets.html#practice">
+        <a class="feature-card" href="markets.html#practice" data-feature="paper_trading">
           <div class="feature-icon">🧪</div>
           <h3>Paper Trading</h3>
           <p>Practice market decisions in a simulated environment without real money.</p>
         </a>
-        <a class="feature-card" id="learning" href="learn.html">
+        <a class="feature-card" id="learning" href="learn.html" data-feature="learning">
           <div class="feature-icon">🎓</div>
           <h3>Financial Learning</h3>
           <p>Build your understanding of investing, trading and financial markets.</p>
@@ -247,7 +247,7 @@
           <h3>Research Workspace</h3>
           <p>Explore company fundamentals, financial data and market context.</p>
         </a>
-        <a class="feature-card" href="markets.html#overview">
+        <a class="feature-card" href="markets.html#overview" data-feature="markets">
           <div class="feature-icon">🌍</div>
           <h3>Global Coverage</h3>
           <p>A platform designed to bring multiple financial markets together.</p>
@@ -278,6 +278,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+<script src="platform-settings.js"></script>
 <script src="auth.js"></script>
 
 <script>
