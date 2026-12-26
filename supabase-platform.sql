@@ -94,12 +94,12 @@ create policy "Admins delete content" on public.tz_content
   for delete to authenticated
   using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
--- To grant owner access, first find the exact account:
--- select id, email from auth.users where email = 'YOUR_ADMIN_EMAIL';
--- Then set the server-managed role for that exact email:
+-- To grant owner access, first identify the exact account (email or phone):
+-- select id, email, phone from auth.users where email = 'YOUR_ADMIN_EMAIL' or phone = '+919876543210';
+-- Then use the exact UUID returned above:
 -- update auth.users
 -- set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
--- where email = 'YOUR_ADMIN_EMAIL';
+-- where id = 'YOUR_AUTH_USER_UUID';
 -- Sign out and sign in again so the new JWT contains app_metadata.role = admin.
 
 create table if not exists public.tz_site_settings (
