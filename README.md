@@ -44,7 +44,7 @@ Do not set the admin role through browser code or user-editable metadata. The Ad
 - The paper-trading balance and holdings in `markets.html` are stored in that browser's local storage. They are simulated, not brokerage positions, and do not sync across devices.
 - The strategy tester is a simplified historical simulation. It is not a predictive model and does not fully model slippage, taxes, liquidity, funding or corporate actions.
 - Watchlists are stored in Supabase per authenticated user after the SQL migration is applied.
-- The content editor manages rows in `tz_content`; public visitors can read published rows. The current static learning page is not yet dynamically rendered from that table.
+- The content editor manages rows in `tz_content`; published entries are rendered in the Learning Centre.
 - No genuine AI research model or real-money order execution is connected.
 
 ## Deployment
