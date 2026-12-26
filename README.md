@@ -13,8 +13,9 @@ TradZyra is an educational financial-markets platform. The development branch in
 - `learn.html` — financial-market learning content, an interactive knowledge check and a position-sizing calculator.
 - `watchlist.html` — authenticated personal watchlists.
 - `portfolio.html` — paper portfolio valuation from the signed-in cloud account or browser-local fallback.
-- `admin.html` — owner-only content editor, enforced by Supabase Row Level Security.
-- `supabase-platform.sql` — database policies and tables for watchlists, paper accounts, managed content and AI usage limits.
+- `admin.html` — owner-only content editor and platform feature controls, enforced by Supabase Row Level Security.
+- `platform-settings.js` — applies owner-managed module visibility settings stored in Supabase.
+- `supabase-platform.sql` — database policies and tables for watchlists, paper accounts, managed content, feature settings and AI usage limits.
 - `privacy.html` — analytics and third-party service notice.
 - `terms.html` — preliminary terms-of-use draft requiring legal review.
 - `functions/api/track.js` and `track.js` — existing consent-gated analytics implementation.
