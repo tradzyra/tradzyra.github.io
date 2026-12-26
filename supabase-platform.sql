@@ -150,7 +150,7 @@ $$;
 revoke all on function public.consume_tz_ai_quota() from public, anon;
 grant execute on function public.consume_tz_ai_quota() to authenticated;
 ),
-  value jsonb not null default '{"enabled":true}'::jsonb,
+  value jsonb not null default '{"enabled":true}'::jsonb check (jsonb_typeof(value -> 'enabled') = 'boolean'),
   updated_at timestamptz not null default now(),
   updated_by uuid references auth.users(id)
 );
