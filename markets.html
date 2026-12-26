@@ -93,7 +93,7 @@ async function initPaperSync(){
       cloudSyncEnabled=!saveError;
       $('paper-sync-status').textContent=saveError?'Cloud sync unavailable; this account stays browser-local.':'Cloud sync active · this browser account was copied to your profile.';
     }else{
-      cloudSyncEnabled=false;$('paper-sync-status').textContent='Browser-only mode · run supabase-platform.sql to enable cloud sync.';
+      cloudSyncEnabled=false;$('paper-sync-status').textContent='Cloud sync unavailable (migration, connection or permissions). Your local practice data remains safe.';
     }
     localStorage.setItem(userKey,JSON.stringify(account));localStorage.setItem('tz_paper_v1',JSON.stringify(account));localStorage.setItem('tz_paper_owner_v1',cloudUserId);
     cloudReady=true;renderPaper();
