@@ -120,7 +120,7 @@ async function loadPairs(){
 }
 async function loadDetail(symbol){
  if(!/^[A-Z0-9]{5,20}$/.test(symbol)||!symbol.endsWith('USDT'))return;
- const token=++detailToken;selected=symbol;$('detail-chart-link').href='markets.html?symbol='+encodeURIComponent('BINANCE:'+symbol)+'#chart';$('detail-title-text').textContent=symbol+' · Price structure';$('detail-subtitle').textContent='Recent completed '+$('timeframe').value+' candles from Binance · aligned volume bars below.';
+ const token=++detailToken;selected=symbol;$('price-chart').replaceChildren();$('detail-chart-link').href='markets.html?symbol='+encodeURIComponent('BINANCE:'+symbol)+'#chart';$('detail-title-text').textContent=symbol+' · Price structure';$('detail-subtitle').textContent='Recent completed '+$('timeframe').value+' candles from Binance · aligned volume bars below.';
  $('detail-status').textContent='Loading candles…';$('detail-status').dataset.loaded='';
  try{
   const interval=$('timeframe').value,k=await getJSON(API+'klines?symbol='+encodeURIComponent(symbol)+'&interval='+interval+'&limit=80');
