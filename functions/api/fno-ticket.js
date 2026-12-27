@@ -12,7 +12,7 @@ async function sign(value,secret){
 export async function onRequestPost({request,env}) {
  const origin=request.headers.get("Origin");
  if(!origin||!ALLOWED_ORIGIN.test(origin))return json({message:"Origin not allowed."},403);
- if(env.GDF_WEB_DISPLAY_APPROVED!=="true")return json({message:"The licensed vendor must approve website display before the option-chain stream can be enabled."},403);
+ if(env.GDF_WEB_DISPLAY_APPROVED!=="true"||env.GDF_SIMULATION_APPROVED!=="true")return json({message:"Written multi-user web display approval and the required exchange approval for simulation use must both be configured before the option-chain stream can be enabled."},403);
  if(!env.GDF_WS_URL||!env.GDF_ACCESS_KEY||!env.FNO_STREAM_SECRET)return json({message:"The authorised NFO WebSocket feed is not configured in Cloudflare Pages."},503);
  const authorization=request.headers.get("Authorization")||"";
  const bearer=authorization.startsWith("Bearer ")?authorization.slice(7):"";
