@@ -69,6 +69,8 @@ for page in HTML_FILES:
         errors.append(f"{page.name}: duplicate HTML id values: {', '.join(duplicate_ids)}")
 
     required_ids = {
+        "market-terminal.html": ["pair", "bestbid", "bestask", "spread"],
+        "market-flow.html": ["market-grid"],
         "markets.html": [
             "strategy-spot", "strategy-preset", "strategy-legs", "strategy-summary",
             "strategy-chart", "strategy-scenarios", "save-strategy", "load-strategy",
@@ -93,6 +95,15 @@ for page in HTML_FILES:
             errors.append(f"{page.name}: unknown data-feature value {feature}")
     if parser.features and "platform-settings.js" not in parser.links:
         errors.append(f"{page.name}: data-feature controls require platform-settings.js")
+
+    if parser.features and "platform-settings.js" not in parser.links:
+        errors.append(f"{page.name}: data-feature controls require platform-settings.js")
+    if parser.features and "supabase-config.js" not in parser.links:
+        errors.append(f"{page.name}: data-feature controls require the Supabase client configuration")
+    if parser.features:
+        settings_script = (ROOT / "platform-settings.js").read_text(encoding="utf-8")
+        if 'db.from("tz_site_settings")' not in settings_script or '"feature_" + element.dataset.feature' not in settings_script:
+            errors.append(f"{page.name}: platform feature settings loader is missing or malformed")
 
     for index, script in enumerate(parser.scripts):
         if script.strip():
