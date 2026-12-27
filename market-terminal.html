@@ -86,6 +86,7 @@ function connect(){
  socket.onopen=()=>{reconnectDelay=1000;set('connection','Live exchange stream connected · '+pair)};
  socket.onmessage=event=>{
   try{const packet=JSON.parse(event.data),d=packet.data||packet,stream=packet.stream||'';
+   if((stream&&!stream.startsWith(pair.toLowerCase()+'@'))||(d.s&&d.s!==pair))return;
    if(stream.includes('@depth20')&&d.bids&&d.asks)renderDepth(d.bids,d.asks);
    else if(stream.includes('@trade')||d.e==='trade')addTrade({price:d.p,qty:d.q,time:d.T,id:d.t,m:d.m});
    else if(stream.includes('@ticker')||d.e==='24hrTicker')renderQuote(d);
