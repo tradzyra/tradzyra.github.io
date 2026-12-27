@@ -124,7 +124,8 @@ function renderChart(){
 }
 $('future-select').addEventListener('change',renderChart);$('future-interval').addEventListener('change',renderChart);
 $('future-cards').addEventListener('click',event=>{const button=event.target.closest('[data-symbol]');if(!button)return;$('future-select').value=button.dataset.symbol;renderChart()});
-const chartExpandButton=$('toggle-chart-size');chartExpandButton.addEventListener('click',()=>{const expanded=$('future-chart').classList.toggle('is-expanded');chartExpandButton.textContent=expanded?'Close expanded chart':'Expand chart';chartExpandButton.setAttribute('aria-pressed',String(expanded));});\nfunction erfNormalCDF(x){const sign=x<0?-1:1,z=Math.abs(x)/Math.SQRT2,t=1/(1+0.3275911*z),a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429;const erf=1-(((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-z*z);return 0.5*(1+sign*erf)}
+const chartExpandButton=$('toggle-chart-size');chartExpandButton.addEventListener('click',()=>{const expanded=$('future-chart').classList.toggle('is-expanded');chartExpandButton.textContent=expanded?'Close expanded chart':'Expand chart';chartExpandButton.setAttribute('aria-pressed',String(expanded));});
+function erfNormalCDF(x){const sign=x<0?-1:1,z=Math.abs(x)/Math.SQRT2,t=1/(1+0.3275911*z),a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429;const erf=1-(((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-z*z);return 0.5*(1+sign*erf)}
 const normalPDF=x=>Math.exp(-.5*x*x)/Math.sqrt(2*Math.PI);
 function calculateGreeks(){
  const S=Number($('bs-spot').value),K=Number($('bs-strike').value),sigma=Number($('bs-iv').value)/100,r=Number($('bs-rate').value)/100,days=Number($('bs-days').value),type=$('bs-type').value;
