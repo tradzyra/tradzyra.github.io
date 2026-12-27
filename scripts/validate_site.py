@@ -222,6 +222,7 @@ if sql_file.exists():
     sql = sql_file.read_text(encoding="utf-8")
     required_sql_objects = [
         "public.tz_watchlists",
+        "tz_watchlists_user_created_idx",
         "public.tz_paper_accounts",
         "public.tz_content",
         "public.tz_site_settings",
