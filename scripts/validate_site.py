@@ -102,7 +102,7 @@ for page in HTML_FILES:
         "research.html": ["symbol", "symbol-status", "load", "save-research-watchlist", "research-watchlist-status", "fundamental", "technical", "equity-heatmap", "crypto-heatmap", "calendar", "timeline", "ai-question", "ask-ai", "ai-status", "ai-answer", "ai-sources"],
     }
     if page.name == "research.html":
-        for marker in ("function fail()", "Retry widget", "Open native Market Flow", "12000"):
+        for marker in ("const fail=()=>", "Retry widget", "Open native Market Flow", "12000"):
             if marker not in page_text:
                 errors.append(f"research.html: missing widget failure/retry handling {marker}")
     missing_ids = sorted(set(required_ids.get(page.name, [])) - set(parser.ids))
@@ -154,7 +154,7 @@ for page in HTML_FILES:
             errors.append("markets.html: Market Watch must render exchange-supplied quantities, base volume and trade count")
         if "MARKET_PAIRS=" not in page_text or "ticker/24hr?symbols=" not in page_text:
             errors.append("markets.html: the fixed instrument workspace must request only its tracked Binance symbols")
-        for marker in ("function showUnavailable()", "Open native Market Terminal", "Open native Market Flow", "12000"):
+        for marker in ("const showUnavailable=()=>", "Open native Market Terminal", "Open native Market Flow", "12000"):
             if marker not in page_text:
                 errors.append(f"markets.html: missing chart/widget failure handling {marker}")
         for market_symbol in ("ADAUSDT", "LTCUSDT", "SUIUSDT", "PEPEUSDT", "SHIBUSDT"):
@@ -175,7 +175,7 @@ for page in HTML_FILES:
             errors.append("watchlist.html: saved active USDT pairs must expose the dynamic Market Terminal action")
         if ".eq('user_id',session.user.id)" not in page_text:
             errors.append("watchlist.html: list and delete queries must explicitly scope rows to the signed-in user")
-        if "const saveLocal=()" not in page_text or "Cloud save unavailable." not in page_text:
+        if "const saveLocal=()=>" not in page_text or "Cloud save unavailable." not in page_text:
             errors.append("watchlist.html: failed cloud writes must preserve a browser-local watchlist fallback")
     if page.name == "dashboard.html" and 'select("symbol,label").eq("user_id",session.user.id)' not in page_text:
         errors.append("dashboard.html: dashboard watchlist retrieval must explicitly scope rows to the signed-in user")
