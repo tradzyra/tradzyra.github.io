@@ -152,6 +152,10 @@ for page in HTML_FILES:
     if page.name == "watchlist.html":
         if "market-terminal.html?pair=" not in page_text or "^[A-Z0-9]{5,20}USDT$" not in page_text:
             errors.append("watchlist.html: saved active USDT pairs must expose the dynamic Market Terminal action")
+        if ".eq('user_id',session.user.id)" not in page_text:
+            errors.append("watchlist.html: list and delete queries must explicitly scope rows to the signed-in user")
+    if page.name == "dashboard.html" and 'select("symbol,label").eq("user_id",session.user.id)' not in page_text:
+        errors.append("dashboard.html: dashboard watchlist retrieval must explicitly scope rows to the signed-in user")
     if page.name == "market-terminal.html" and "t.forEach(addTrade)" not in page_text:
         errors.append("market-terminal.html: recent executions must be ingested chronologically so the rolling tape remains newest-first")
     if page.name == "market-terminal.html":
