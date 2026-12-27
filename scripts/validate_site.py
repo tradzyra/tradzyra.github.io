@@ -89,7 +89,7 @@ for page in HTML_FILES:
             "compound-start", "compound-rate", "compound-years", "compound-add",
             "compound-calculate",
         ],
-        "admin.html": ["feature-controls", "save-features", "slug", "title", "body", "published"],
+        "admin.html": ["feature-controls", "save-features", "system-panel", "system-status", "refresh-system", "slug", "title", "body", "published"],
         "watchlist.html": ["symbol", "label", "add", "items"],
         "research.html": ["symbol", "load", "fundamental", "technical", "equity-heatmap", "crypto-heatmap", "calendar", "timeline", "ai-question", "ask-ai", "ai-status", "ai-answer", "ai-sources"],
     }
