@@ -106,6 +106,8 @@ for page in HTML_FILES:
     if page.name == "markets.html":
         if "tz_price_alerts_v1" in page_text:
             errors.append("markets.html: shared price-alert storage key must not be used across accounts")
+        if "function lockPriceAlerts" not in page_text or "lockPriceAlerts('Session could not be verified." not in page_text:
+            errors.append("markets.html: alert controls must fail closed when the account session cannot be verified")
         for key in ("tz_price_alerts_guest_v1", "tz_price_alerts_user_"):
             if key not in page_text:
                 errors.append(f"markets.html: missing isolated price-alert storage key {key}")
