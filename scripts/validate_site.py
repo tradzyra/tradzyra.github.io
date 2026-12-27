@@ -164,6 +164,8 @@ for page in HTML_FILES:
         for marker in ("ticker/bookTicker?symbols=", "setInterval(()=>{if(!document.hidden)load()},15000)", "quoteLoading"):
             if marker not in page_text:
                 errors.append(f"portfolio.html: missing efficient automatic portfolio quote refresh {marker}")
+        if 'id="equity-label"' not in page_text or "Estimated equity · priced holdings only" not in page_text:
+            errors.append("portfolio.html: partial quote coverage must not be presented as complete portfolio equity")
     if page.name == "watchlist.html":
         if "market-terminal.html?pair=" not in page_text or "^[A-Z0-9]{5,20}USDT$" not in page_text:
             errors.append("watchlist.html: saved active USDT pairs must expose the dynamic Market Terminal action")
