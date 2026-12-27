@@ -101,7 +101,7 @@
     .market-status { font-size: 11px; color: var(--muted); margin-top: 14px; }
 
     .feature-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
-    .feature-icon { font-size: 25px; margin-bottom: 15px; }
+    .feature-icon { display:grid;place-items:center;width:42px;height:42px;margin-bottom:15px;border:1px solid rgba(98,200,255,.17);border-radius:12px;background:linear-gradient(145deg,rgba(98,200,255,.10),rgba(57,214,162,.07));color:#83d9e8; } .feature-icon svg { width:21px;height:21px;stroke-width:1.7; }
     .feature-card h3 { font-size: 18px; margin-bottom: 9px; }
     .feature-card p { font-size: 14px; color: var(--muted); }
 
@@ -141,7 +141,7 @@
       h1 { letter-spacing: -2px; }
     }
   </style><link rel="stylesheet" href="theme.css">
-</head>
+<script defer src="icons.js"></script></head>
 
 <body class="tz-visual">
 
@@ -238,47 +238,47 @@
 
       <div class="feature-grid">
         <a class="feature-card" href="research.html" data-feature="research">
-          <div class="feature-icon">📊</div>
+          <div class="feature-icon tz-icon" data-icon="chart" aria-hidden="true"></div>
           <h3>Market Intelligence</h3>
           <p>Explore market information, company insights and financial trends in one place.</p>
         </a>
         <a class="feature-card" href="markets.html#chart" data-feature="markets">
-          <div class="feature-icon">📈</div>
+          <div class="feature-icon tz-icon" data-icon="candles" aria-hidden="true"></div>
           <h3>Charts & Strategies</h3>
           <p>Study price movements, technical indicators and trading strategies.</p>
         </a>
         <a class="feature-card" href="markets.html#practice" data-feature="paper_trading">
-          <div class="feature-icon">🧪</div>
+          <div class="feature-icon tz-icon" data-icon="layers" aria-hidden="true"></div>
           <h3>Paper Trading</h3>
           <p>Practice market decisions in a simulated environment without real money.</p>
         </a>
         <a class="feature-card" id="learning" href="learn.html" data-feature="learning">
-          <div class="feature-icon">🎓</div>
+          <div class="feature-icon tz-icon" data-icon="book" aria-hidden="true"></div>
           <h3>Financial Learning</h3>
           <p>Build your understanding of investing, trading and financial markets.</p>
         </a>
         <a class="feature-card" href="research.html" data-feature="research">
-          <div class="feature-icon">🔎</div>
+          <div class="feature-icon tz-icon" data-icon="scan" aria-hidden="true"></div>
           <h3>Research Workspace</h3>
           <p>Explore company fundamentals, financial data and market context.</p>
         </a>
         <a class="feature-card" href="market-terminal.html" data-feature="markets">
-          <div class="feature-icon">📟</div>
+          <div class="feature-icon tz-icon" data-icon="book" aria-hidden="true"></div>
           <h3>Market Terminal</h3>
           <p>Inspect live quotes, visible order-book depth, bid and ask quantities and recent executions for supported crypto pairs.</p>
         </a>
         <a class="feature-card" href="market-flow.html" data-feature="markets">
-          <div class="feature-icon">🌊</div>
+          <div class="feature-icon tz-icon" data-icon="activity" aria-hidden="true"></div>
           <h3>Market Flow</h3>
           <p>Track market breadth, high-volume movers and recent price structure.</p>
         </a>
         <a class="feature-card" href="watchlist.html" data-feature="watchlist">
-          <div class="feature-icon">⭐</div>
+          <div class="feature-icon tz-icon" data-icon="star" aria-hidden="true"></div>
           <h3>Personal Watchlists</h3>
           <p>Save and organise instruments you want to follow.</p>
         </a>
         <a class="feature-card" href="portfolio.html" data-feature="paper_trading">
-          <div class="feature-icon">💼</div>
+          <div class="feature-icon tz-icon" data-icon="wallet" aria-hidden="true"></div>
           <h3>Paper Portfolio</h3>
           <p>Review simulated holdings and practice-account performance.</p>
         </a>
@@ -288,22 +288,22 @@
           <p>Backtest simple historical rules and compare results with a benchmark.</p>
         </a>
         <a class="feature-card" href="markets.html#derivatives" data-feature="derivatives">
-          <div class="feature-icon">🧮</div>
+          <div class="feature-icon tz-icon" data-icon="calculator" aria-hidden="true"></div>
           <h3>Derivatives Studio</h3>
           <p>Explore options payoffs and futures risk with educational calculators.</p>
         </a>
         <a class="feature-card" href="research.html#ai-research" data-feature="ai_research">
-          <div class="feature-icon">🤖</div>
+          <div class="feature-icon tz-icon" data-icon="trending" aria-hidden="true"></div>
           <h3>AI Research Assistant</h3>
           <p>Ask research questions and review linked sources when configured.</p>
         </a>
         <a class="feature-card" href="account.html">
-          <div class="feature-icon">🔐</div>
+          <div class="feature-icon tz-icon" data-icon="shield" aria-hidden="true"></div>
           <h3>Account & Privacy</h3>
           <p>Manage your session, consent preferences and available data exports.</p>
         </a>
         <a class="feature-card" href="markets.html#overview" data-feature="markets">
-          <div class="feature-icon">🌍</div>
+          <div class="feature-icon tz-icon" data-icon="globe" aria-hidden="true"></div>
           <h3>Global Coverage</h3>
           <p>A platform designed to bring multiple financial markets together.</p>
         </a>
