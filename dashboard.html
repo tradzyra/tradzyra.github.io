@@ -625,8 +625,11 @@ async function loadDashboardWatchlist(){
   const {data:{session},error:sessionError}=await db.auth.getSession();
   if(sessionError||!session){host.textContent="Sign in to view your saved watchlist.";return}
   const {data,error}=await db.from("tz_watchlists").select("symbol,label").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(12);
-  let rows=data||[];
-  if(error){try{rows=JSON.parse(localStorage.getItem("tz_watchlist_fallback_"+session.user.id)||"[]")}catch{rows=[]}}
+  let rows=data||[],usingLocalFallback=Boolean(error);
+  if(error||!rows.length){
+   let localRows=[];try{localRows=JSON.parse(localStorage.getItem("tz_watchlist_fallback_"+session.user.id)||"[]")}catch{}
+   if(Array.isArray(localRows)&&localRows.length){rows=localRows;usingLocalFallback=true}
+  }
   if(!Array.isArray(rows))rows=[];
   const watchPairs=[...new Set(rows.map(row=>String(row.symbol||"").toUpperCase().replace(/^BINANCE:/,"")).filter(pair=>pair.endsWith("USDT")&&/^[A-Z0-9]{5,20}$/.test(pair)))];
   let quoteMap=new Map();
@@ -641,7 +644,7 @@ async function loadDashboardWatchlist(){
    quoteMap=new Map([...quotes,...customQuotes.filter(Boolean)].map(quote=>[quote.symbol,quote]));
   }
   host.replaceChildren();
-  if(error){const note=document.createElement("small");note.className="portfolio-note";note.textContent="Browser-only watchlist · Apply the platform database migration to sync across devices.";host.append(note)}
+  if(usingLocalFallback){const note=document.createElement("small");note.className="portfolio-note";note.textContent="Browser-only watchlist · cloud rows were unavailable or empty; these saved items are local to this browser.";host.append(note)}
   if(!rows.length){const empty=document.createElement("p");empty.textContent="No saved symbols yet. Add instruments in Watchlist.";host.append(empty);return}
   rows.forEach(row=>{
    const symbol=String(row.symbol||"").toUpperCase(),pair=symbol.replace(/^BINANCE:/,""),quote=quoteMap.get(pair);
