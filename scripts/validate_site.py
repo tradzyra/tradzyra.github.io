@@ -143,6 +143,9 @@ for page in HTML_FILES:
         for marker in ("baseVolume:Number(p.volume)", "tradeCount:Number(p.count)", "Trades (24h)", "Base volume", "Quote volume"):
             if marker not in page_text:
                 errors.append(f"market-flow.html: missing mapped market metric {marker}")
+    if page.name == "watchlist.html":
+        if "market-terminal.html?pair=" not in page_text or "^[A-Z0-9]{5,20}USDT$" not in page_text:
+            errors.append("watchlist.html: saved active USDT pairs must expose the dynamic Market Terminal action")
     if page.name == "market-terminal.html" and "t.forEach(addTrade)" not in page_text:
         errors.append("market-terminal.html: recent executions must be ingested chronologically so the rolling tape remains newest-first")
     if page.name == "market-terminal.html":
