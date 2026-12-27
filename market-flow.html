@@ -94,7 +94,7 @@ function draw(){
  const up=pairs.filter(p=>p.priceChangePercent>0).length,down=pairs.filter(p=>p.priceChangePercent<0).length;
  const totalTurnover=pairs.reduce((sum,p)=>sum+p.quoteVolume,0),totalTrades=pairs.reduce((sum,p)=>sum+p.tradeCount,0);
  $('advancing').textContent=up;$('declining').textContent=down;$('breadth').textContent=pairs.length?Math.round(up/pairs.length*100)+'%':'—';
- $('total-turnover').textContent=fmt(totalTurnover/1e9,2)+'B';$('total-trades').textContent=fmt(totalTrades,0);
+ $('total-turnover').textContent=fmt(totalTurnover/1e9,2)+'B USDT';$('total-trades').textContent=fmt(totalTrades,0);
  drawRiver();
  const ranked=pairs.slice().sort((a,b)=>b.priceChangePercent-a.priceChangePercent);
  $('leaders').replaceChildren(...ranked.slice(0,5).map(moverButton));
