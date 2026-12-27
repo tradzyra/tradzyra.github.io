@@ -148,17 +148,23 @@ async function getSession(){
  const db=window.tradzyraSupabase;if(!db)return null;const {data,error}=await db.auth.getSession();if(error)throw error;return data.session||null;
 }
 async function loadFuturesQuotes(){
- $('quote-status-badge').textContent='Checking…';$('futures-quotes').replaceChildren();
+ $('quote-status-badge').textContent='Checking feed…';$('futures-quotes').replaceChildren();
  try{
-  const current=await getSession();if(!current){$('quote-status-badge').textContent='Sign in required';$('futures-quotes').innerHTML='<tr><td colspan="6">Sign in to request your authorised market-data feed.</td></tr>';return}
+  const statusResponse=await fetch('/api/fno-feed-status',{headers:{Accept:'application/json'},cache:'no-store'});
+  const feed=await statusResponse.json();
+  if(!statusResponse.ok||!feed.futuresQuotes){
+   $('quote-status-badge').textContent='Feed not enabled';
+   const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent=feed.message||'The licensed NFO futures feed is not configured.';tr.append(td);$('futures-quotes').append(tr);return;
+  }
+  const current=await getSession();if(!current){$('quote-status-badge').textContent='Sign in required';const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='Sign in to request the authorised NFO market-data snapshot.';tr.append(td);$('futures-quotes').append(tr);return}
   const response=await fetch('/api/fno-quotes',{headers:{Authorization:'Bearer '+current.access_token,Accept:'application/json'},cache:'no-store'});
   const payload=await response.json();
-  if(!response.ok){$('quote-status-badge').textContent=payload.code==='FEED_NOT_CONFIGURED'?'Feed not configured':'Unavailable';$('futures-quotes').innerHTML='<tr><td colspan="6">'+(payload.message||'Futures quotes unavailable.')+'</td></tr>';return}
+  if(!response.ok){$('quote-status-badge').textContent='Unavailable';const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent=payload.message||'Futures quotes unavailable.';tr.append(td);$('futures-quotes').append(tr);return}
   const rows=Array.isArray(payload.quotes)?payload.quotes:[];
   $('quote-status-badge').textContent='NFO · '+rows.length+' contracts';
   for(const q of rows){const tr=document.createElement('tr'),fields=[q.symbol,q.last,q.bid,q.ask,q.close,q.timestamp?new Date(Number(q.timestamp)*1000).toLocaleTimeString():'—'];fields.forEach((value,i)=>{const td=document.createElement('td');td.textContent=i===0?String(value??'—'):i===5?String(value):Number.isFinite(Number(value))?fmt(value):'—';tr.append(td)});$('futures-quotes').append(tr)}
-  if(!rows.length)$('futures-quotes').innerHTML='<tr><td colspan="6">Provider returned no current NFO futures quotes.</td></tr>';
- }catch(error){$('quote-status-badge').textContent='Unavailable';$('futures-quotes').innerHTML='<tr><td colspan="6">'+(error.message||'Feed request failed.')+'</td></tr>'}
+  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='The authorised provider returned no current NFO futures quotes.';tr.append(td);$('futures-quotes').append(tr)}
+ }catch(error){$('quote-status-badge').textContent='Unavailable';const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent=error.message||'Feed request failed.';tr.append(td);$('futures-quotes').append(tr)}
 }
 async function connectChain(){
  if(chainSocket)chainSocket.close();
@@ -195,12 +201,18 @@ async function checkFeed(){
   const response=await fetch('/api/fno-feed-status',{headers:{Accept:'application/json'},cache:'no-store'});
   const payload=await response.json();
   if(!response.ok)throw Error(payload.message||'Feed status unavailable.');
-  if(payload.ready){
-   $('feed-badge').textContent='NFO feed configured';$('feed-badge').className='badge live';
-   $('chain-status').textContent='Authorised NFO connection configured. Sign in and select an expiry and centre strike to connect your chain.';
+  if(payload.futuresQuotes&&payload.optionChain){
+   $('feed-badge').textContent='NFO feed ready';$('feed-badge').className='badge live';
+   $('chain-status').textContent='Authorised NFO feeds configured. Sign in, choose an expiry and centre strike, then connect the option-chain stream.';
+  }else if(payload.futuresQuotes){
+   $('feed-badge').textContent='Futures feed ready';$('feed-badge').className='badge live';
+   $('chain-status').textContent='Futures quotes are configured. The option-chain WebSocket still needs its approved secure endpoint and stream secret.';
+  }else if(payload.optionChain){
+   $('feed-badge').textContent='Option chain ready';$('feed-badge').className='badge live';
+   $('chain-status').textContent='Option-chain stream is configured. REST futures quote access still needs its endpoint and API key.';
   }else{
-   $('feed-badge').textContent='NFO feed not configured';$('feed-badge').className='badge warn';
-   $('chain-status').textContent=payload.message||'The exchange data vendor and web-display entitlement must be configured first.';
+   $('feed-badge').textContent='NFO feed not enabled';$('feed-badge').className='badge warn';
+   $('chain-status').textContent=payload.message||'Vendor credentials, multi-user web-display rights and the required exchange simulation approval must be configured first.';
   }
  }catch(error){
   $('feed-badge').textContent='NFO feed unavailable';$('feed-badge').className='badge warn';
