@@ -124,11 +124,25 @@ for page in HTML_FILES:
             errors.append("dashboard.html: the primary chart must not be hidden by an optional feature flag")
         if 'id="dashboard-interval"' not in page_text or 'id="dashboard-apply-chart"' not in page_text:
             errors.append("dashboard.html: visible chart instrument/timeframe controls are required")
+        if 'renderNativeMarketPanel(document.getElementById("dashboard-overview"),"overview")' not in page_text:
+            errors.append("dashboard.html: the primary market snapshot must render from the native data panel")
+        if 'renderNativeMarketPanel(document.getElementById("dashboard-screener"),"screener")' not in page_text:
+            errors.append("dashboard.html: the market movers panel must render from the native data panel")
+        for marker in ("DASH_PAIRS=", "ticker/24hr?symbols=", "setInterval(load,15000)", "renderNativeCryptoFallback(host)", "@kline_"):
+            if marker not in page_text:
+                errors.append(f"dashboard.html: missing native market-data functionality {marker}")
+        if 'dashboardWidget("dashboard-overview"' in page_text or 'dashboardWidget("dashboard-screener"' in page_text:
+            errors.append("dashboard.html: primary market panels must not depend on external widget embeds")
     if page.name == "index.html":
         if 'id="account-actions"' not in page_text or "Open Dashboard" not in page_text:
             errors.append("index.html: signed-in visitors must be shown a direct dashboard action")
     if page.name == "market-terminal.html" and "t.forEach(addTrade)" not in page_text:
         errors.append("market-terminal.html: recent executions must be ingested chronologically so the rolling tape remains newest-first")
+    if page.name == "market-terminal.html":
+        if "@kline_" not in page_text or "candleBars[candleBars.length-1]=bar" not in page_text:
+            errors.append("market-terminal.html: live exchange kline events must update the active candlestick")
+        if "live candle updating" not in page_text:
+            errors.append("market-terminal.html: active candle status must be disclosed in the chart")
     if page.name == "dashboard.html" and 'localStorage.getItem("tz_paper_v1")' in page_text:
         errors.append("dashboard.html: signed-in portfolio loader must not read shared guest paper storage")
     if page.name == "markets.html":
