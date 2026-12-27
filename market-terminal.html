@@ -173,7 +173,7 @@ $('save-watchlist').addEventListener('click',()=>saveWatchlistSymbol(pair));
 $('chart-timeframe').addEventListener('change',loadCandles);
 document.querySelectorAll('[data-chart-mode]').forEach(button=>button.addEventListener('click',()=>{candleMode=button.dataset.chartMode;document.querySelectorAll('[data-chart-mode]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));renderCandles()}));
 $('pair').addEventListener('change',()=>{pair=$('pair').value;syncChartLink();disconnect();resetInstrumentView();refreshSnapshot().finally(connect);loadCandles()});
-$('refresh').addEventListener('click',()=>{disconnect();refreshSnapshot().finally(connect)});
-const requestedPair=new URLSearchParams(location.search).get('pair')?.toUpperCase();if(requestedPair&&Array.from($('pair').options).some(option=>option.value===requestedPair)){$('pair').value=requestedPair;pair=requestedPair}syncChartLink();refreshSnapshot().finally(connect);loadCandles();
+$('refresh').addEventListener('click',()=>{disconnect();refreshSnapshot().finally(connect);loadCandles()});
+const requestedPair=new URLSearchParams(location.search).get('pair')?.toUpperCase();if(requestedPair&&Array.from($('pair').options).some(option=>option.value===requestedPair)){$('pair').value=requestedPair;pair=requestedPair}syncChartLink();refreshSnapshot().finally(connect);loadCandles();setInterval(()=>{if(!document.hidden)loadCandles()},60000);
 })();
 </script></body></html>
