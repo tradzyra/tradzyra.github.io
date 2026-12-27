@@ -496,15 +496,27 @@ function renderNativeCryptoFallback(host){
    wrap.append(heading,stats,note,readout,svg);
    host.replaceChildren(wrap);
    draw();
-   const socket=new WebSocket("wss://stream.binance.com:9443/ws/"+pair.toLowerCase()+"@kline_"+apiInterval);
-   host._tzSocket=socket;
-   socket.addEventListener("message",event=>{
+   let retryDelay=1500;
+   function connectChartStream(){
     if(host._tzDisposed||host._tzRequestId!==requestId)return;
-    try{const msg=JSON.parse(event.data),k=msg.k;if(!k)return;const candle={time:Number(k.t),open:Number(k.o),high:Number(k.h),low:Number(k.l),close:Number(k.c),volume:Number(k.v),closed:Boolean(k.x)};if(candles.length&&candles[candles.length-1].time===candle.time)candles[candles.length-1]=candle;else candles.push(candle);if(candles.length>90)candles.shift();draw()}catch(error){console.warn("TradZyra chart stream message error",error)}
-   });
-   socket.addEventListener("open",()=>{note.textContent="TradZyra native chart · Binance Spot WebSocket connected · "+apiInterval;});
-   socket.addEventListener("close",()=>{if(!host._tzDisposed&&host._tzRequestId===requestId)note.textContent="TradZyra native chart · REST candle snapshot · live stream disconnected";});
-   socket.addEventListener("error",()=>{if(!host._tzDisposed)note.textContent="TradZyra native chart · REST candle snapshot · live stream unavailable";});
+    let socket;
+    try{socket=new WebSocket("wss://stream.binance.com:9443/ws/"+pair.toLowerCase()+"@kline_"+apiInterval)}catch(error){scheduleChartReconnect();return}
+    host._tzSocket=socket;
+    socket.addEventListener("message",event=>{
+     if(host._tzDisposed||host._tzRequestId!==requestId)return;
+     try{const msg=JSON.parse(event.data),k=msg.k;if(!k)return;const candle={time:Number(k.t),open:Number(k.o),high:Number(k.h),low:Number(k.l),close:Number(k.c),volume:Number(k.v),closed:Boolean(k.x)};if(candles.length&&candles[candles.length-1].time===candle.time)candles[candles.length-1]=candle;else candles.push(candle);if(candles.length>90)candles.shift();draw()}catch(error){console.warn("TradZyra chart stream message error",error)}
+    });
+    socket.addEventListener("open",()=>{retryDelay=1500;note.textContent="TradZyra native chart · Binance Spot WebSocket live · "+apiInterval;});
+    socket.addEventListener("close",scheduleChartReconnect);
+    socket.addEventListener("error",()=>{if(!host._tzDisposed&&host._tzRequestId===requestId)note.textContent="Live stream interrupted · reconnecting automatically…";});
+   }
+   function scheduleChartReconnect(){
+    if(host._tzDisposed||host._tzRequestId!==requestId||host._tzReconnectTimer)return;
+    note.textContent="Live stream disconnected · reconnecting automatically…";
+    host._tzReconnectTimer=setTimeout(()=>{host._tzReconnectTimer=null;connectChartStream()},retryDelay);
+    retryDelay=Math.min(retryDelay*2,30000);
+   }
+   connectChartStream();
   })
   .catch(error=>{if(status&&!host._tzDisposed&&host._tzRequestId===requestId)status.textContent="Chart unavailable: "+error.message+". Market Terminal remains available in the workspace navigation.";});
 }
@@ -562,7 +574,7 @@ async function renderNativeMarketPanel(host,mode){
 }
 function dashboardWidget(id,name,config){
  const host=document.getElementById(id);
- host._tzDispose?.();host._tzDispose=null;host._tzSocket?.close();host._tzDisposed=false;
+ host._tzDispose?.();host._tzDispose=null;if(host._tzReconnectTimer)clearTimeout(host._tzReconnectTimer);host._tzReconnectTimer=null;host._tzSocket?.close();host._tzDisposed=false;
  const requestId=(host._tzRequestId||0)+1;host._tzRequestId=requestId;
  const script=document.createElement("script"),mount=document.createElement("div"),status=document.createElement("p");
  host.replaceChildren();host.classList.add("tradingview-widget-container");
