@@ -18,8 +18,6 @@ export async function onRequestGet({env}) {
       ? "A standard single-subscriber API key is not enough. Written multi-user website display/redistribution approval is required before NFO data can be shown."
       : !simulationApproved
         ? "Because the platform includes simulated trading features, the required exchange approval for simulation use must also be in place."
-        : !approved
-          ? "The provider credentials and approvals must be configured before exchange data is shown."
       : !restConfigured || !streamConfigured
         ? "The NFO feed is not fully configured. Add the provider REST/WebSocket URLs and access key as Cloudflare secrets."
         : "NFO feed configured."
