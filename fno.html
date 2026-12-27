@@ -111,15 +111,45 @@
 const $=id=>document.getElementById(id),symbols={
  'NSE:NIFTY1!':'NIFTY','NSE:BANKNIFTY1!':'BANKNIFTY','NSE:FINNIFTY1!':'FINNIFTY','NSE:MIDCPNIFTY1!':'MIDCPNIFTY','BSE:BSX1!':'SENSEX'
 };
-let chartScript=null,chainSocket=null,quoteRefreshTimer=null,session=null;
+let chartScript=null,chartRequest=0,chartTimeout=null,chainSocket=null,quoteRefreshTimer=null,session=null;
 const fmt=(value,dp=2)=>Number(value).toLocaleString('en-IN',{minimumFractionDigits:dp,maximumFractionDigits:dp});
 function renderChart(){
- const symbol=$('future-select').value,interval=$('future-interval').value,host=$('future-chart');
- host.replaceChildren();const mount=document.createElement('div');mount.className='tradingview-widget-container__widget';host.append(mount);
+ const request=++chartRequest,symbol=$('future-select').value,interval=$('future-interval').value,host=$('future-chart'),status=$('future-chart-status');
+ if(chartTimeout)clearTimeout(chartTimeout);
+ chartScript=null;
+ host.replaceChildren();host.classList.add('tradingview-widget-container');
+ const mount=document.createElement('div');mount.className='tradingview-widget-container__widget';host.append(mount);
  const script=document.createElement('script');script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';script.async=true;
  script.textContent=JSON.stringify({autosize:true,symbol,interval,timezone:'Asia/Kolkata',theme:'dark',style:'1',locale:'en',allow_symbol_change:true,calendar:false,hide_side_toolbar:false,withdateranges:true,details:true,hotlist:false,show_popup_button:true});
+ chartScript=script;
+ let completed=false;
+ const showFailure=message=>{
+  if(request!==chartRequest||completed)return;completed=true;
+  status.textContent=message;
+  const retry=document.createElement('button');retry.type='button';retry.className='btn';retry.textContent='Retry chart';
+  retry.addEventListener('click',renderChart);status.append(' ',retry);
+ };
+ const checkFrame=()=>{
+  if(request!==chartRequest||completed)return false;
+  const frame=host.querySelector('iframe');
+  if(!frame)return false;
+  completed=true;
+  status.textContent=symbol+' · Chart loaded. Live/delayed status depends on TradingView and exchange entitlements.';
+  return true;
+ };
+ script.addEventListener('error',()=>showFailure('TradingView could not load the '+symbol+' chart. Check connectivity or provider access; no substitute prices are shown.'));
+ script.addEventListener('load',()=>{
+  let checks=0;
+  const poll=window.setInterval(()=>{
+   if(request!==chartRequest||checkFrame()||++checks>=16){
+    window.clearInterval(poll);
+    if(request===chartRequest&&!completed)showFailure('TradingView responded but did not create a chart frame. The provider may not support this contract or access may be blocked.');
+   }
+  },500);
+ });
  host.append(script);
- $('future-chart-status').textContent=symbol+' · TradingView Advanced Chart · live/delayed status depends on provider and exchange entitlements.';
+ status.textContent=symbol+' · Connecting to TradingView. Availability and delays depend on provider and exchange entitlements.';
+ chartTimeout=window.setTimeout(()=>showFailure('Chart is taking too long to load. Retry after checking connectivity or the selected contract.'),12000);
  document.querySelectorAll('[data-symbol]').forEach(button=>button.classList.toggle('active',button.dataset.symbol===symbol));
 }
 $('future-select').addEventListener('change',renderChart);$('future-interval').addEventListener('change',renderChart);
