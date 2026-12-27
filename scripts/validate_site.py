@@ -101,6 +101,10 @@ for page in HTML_FILES:
         "watchlist.html": ["symbol", "label", "add", "items"],
         "research.html": ["symbol", "symbol-status", "load", "save-research-watchlist", "research-watchlist-status", "fundamental", "technical", "equity-heatmap", "crypto-heatmap", "calendar", "timeline", "ai-question", "ask-ai", "ai-status", "ai-answer", "ai-sources"],
     }
+        if page.name == "research.html":
+            for marker in ("function fail()", "Retry widget", "Open native Market Flow", "12000"):
+                if marker not in page_text:
+                    errors.append(f"research.html: missing widget failure/retry handling {marker}")
     missing_ids = sorted(set(required_ids.get(page.name, [])) - set(parser.ids))
     if missing_ids:
         errors.append(f"{page.name}: missing required UI elements: {', '.join(missing_ids)}")
