@@ -332,7 +332,7 @@ td:last-child{text-align:right}
         <optgroup label="India"><option value="NSE:NIFTY">NIFTY 50</option><option value="BSE:SENSEX">SENSEX</option><option value="NSE:RELIANCE">Reliance Industries</option><option value="NSE:HDFCBANK">HDFC Bank</option><option value="NSE:ICICIBANK">ICICI Bank</option><option value="NSE:INFY">Infosys</option><option value="NSE:TCS">TCS</option><option value="NSE:NIFTY1!">NIFTY Futures</option><option value="NSE:BANKNIFTY1!">BANKNIFTY Futures</option></optgroup>
         <optgroup label="United States"><option value="NASDAQ:NDX">NASDAQ 100</option><option value="SP:SPX">S&amp;P 500</option><option value="NASDAQ:AAPL">Apple</option><option value="NASDAQ:MSFT">Microsoft</option><option value="NASDAQ:NVDA">NVIDIA</option></optgroup>
         <optgroup label="Commodities &amp; FX"><option value="TVC:GOLD">Gold</option><option value="TVC:USOIL">Crude oil</option><option value="OANDA:USDINR">USD / INR</option><option value="FX:EURUSD">EUR / USD</option></optgroup>
-        <optgroup label="Crypto"><option value="BINANCE:BTCUSDT" selected>Bitcoin (live fallback)</option><option value="BINANCE:ETHUSDT">Ethereum</option></optgroup>
+        <optgroup label="Crypto · Binance Spot"><option value="BINANCE:BTCUSDT" selected>Bitcoin</option><option value="BINANCE:ETHUSDT">Ethereum</option><option value="BINANCE:BNBUSDT">BNB</option><option value="BINANCE:SOLUSDT">Solana</option><option value="BINANCE:XRPUSDT">XRP</option><option value="BINANCE:ADAUSDT">Cardano</option><option value="BINANCE:DOGEUSDT">Dogecoin</option><option value="BINANCE:LINKUSDT">Chainlink</option><option value="BINANCE:AVAXUSDT">Avalanche</option><option value="BINANCE:TRXUSDT">TRON</option></optgroup>
       </select></label>
       <label class="chart-field"><span>Timeframe</span><select id="dashboard-interval" class="select" aria-label="Select chart timeframe"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="60">1 hour</option><option value="240">4 hours</option><option value="D" selected>1 day</option><option value="W">1 week</option><option value="M">1 month</option></select></label>
       <button class="chart-action-btn" id="dashboard-apply-chart" type="button">Update chart</button>
@@ -460,7 +460,7 @@ function renderNativeCryptoFallback(host){
    heading.style.cssText="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:7px;font:600 13px system-ui";
    const priceLine=document.createElement("span");
    const stats=document.createElement("div");
-   stats.style.cssText="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 12px";
+   stats.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0 12px";
    const statNodes=["Open","High","Low","Volume"].map(label=>{const box=document.createElement("div");box.style.cssText="background:#111d2c;border:1px solid #243247;border-radius:7px;padding:8px;min-width:0";const caption=document.createElement("small");caption.style.cssText="display:block;color:#8290a5;font:10px system-ui;margin-bottom:4px";caption.textContent=label;const value=document.createElement("strong");value.style.cssText="font:600 11px system-ui;overflow-wrap:anywhere";box.append(caption,value);stats.append(box);return value});
    const note=document.createElement("div");
    note.style.cssText="font:11px system-ui;color:#91a0b5;margin:0 0 10px";
