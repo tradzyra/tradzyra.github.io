@@ -9,6 +9,8 @@ TradZyra is an educational financial-markets platform. The development branch in
 - `account.html` — account session, analytics consent controls and a self-service JSON export of available account/browser data.
 - `login.html` — Google sign-in entry and phone OTP verification flow.
 - `markets.html` — TradingView widgets, Binance public crypto quotes, cloud-synced paper trading, browser price alerts, exportable practice backups, historical strategy testing with an equity-curve comparison against buy-and-hold, single-leg and multi-leg options payoff analysis, and futures P&L calculators.
+- `market-flow.html` — crypto market breadth, quote-volume leaders and laggards, filters, sorting and completed-candle price structure.
+- `market-terminal.html` — Binance Spot quotes, 20-level bid/ask depth, best bid/ask prices and quantities, spread, visible bid/ask notional, book imbalance, recent trade tape and buyer-/seller-initiated execution summaries.
 - `research.html` — company fundamentals, technical summaries, India-equity and crypto heatmaps, economic calendar, market timeline and authenticated AI research with web search and source links.
 - `learn.html` — financial-market learning content, an interactive knowledge check and position-sizing, risk/reward and compound-growth calculators.
 - `watchlist.html` — authenticated personal watchlists.
@@ -59,8 +61,8 @@ Do not set the admin role through browser code or user-editable metadata. The Ad
 ## Data and simulation limitations
 
 - TradingView widgets are third-party embeds. Available symbols, exchange coverage, delays and usage rights depend on TradingView and the relevant exchange agreements.
-- Binance endpoints provide public crypto market data; availability and rate limits are controlled by Binance.
-- The paper-trading balance, holdings, trade history and journal in `markets.html` are browser-local by default and sync to the signed-in account after the `tz_paper_accounts` migration is applied. They are simulated, not brokerage positions. Price alerts remain browser-local.
+- Binance endpoints provide public crypto market data; availability and rate limits are controlled by Binance. The terminal's 20-level order book is the displayed top-of-book depth, not the entire exchange book. Buyer-/seller-initiated summaries describe only the most recent 25 executions and use Binance's maker flag; they do not identify individual traders or represent full-day buy/sell volume.
+- The paper-trading balance, holdings, trade history and journal in `markets.html` are browser-local for guests and stored under a user-scoped browser key for signed-in users; they sync to the signed-in account after the `tz_paper_accounts` migration is applied. Signed-in pages do not hydrate accounts from the shared guest key. They are simulated, not brokerage positions. Price alerts remain browser-local.
 - The strategy tester is a simplified historical simulation. It is not a predictive model and does not fully model slippage, taxes, liquidity, funding or corporate actions.
 - Watchlists are stored in Supabase per authenticated user after the SQL migration is applied.
 - The content editor manages rows in `tz_content`; published entries are rendered in the Learning Centre.
