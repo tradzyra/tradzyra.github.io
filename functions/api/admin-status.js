@@ -31,20 +31,23 @@ export async function onRequestGet({ request, env }) {
     if (!user?.id || user.app_metadata?.role !== "admin") return json({ error: "Administrator access required." }, 403);
 
     const headers = { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + token };
+    const safeFetch = async (url, options) => {
+      try { return await fetch(url, options); } catch { return null; }
+    };
     const [settingsResponse, paperResponse, binanceResponse] = await Promise.all([
-      fetch(SUPABASE_URL + "/rest/v1/tz_site_settings?select=key&limit=1", { headers }),
-      fetch(SUPABASE_URL + "/rest/v1/tz_paper_accounts?select=user_id&limit=1", { headers }),
-      fetch("https://data-api.binance.vision/api/v3/ping")
+      safeFetch(SUPABASE_URL + "/rest/v1/tz_site_settings?select=key&limit=1", { headers }),
+      safeFetch(SUPABASE_URL + "/rest/v1/tz_paper_accounts?select=user_id&limit=1", { headers }),
+      safeFetch("https://data-api.binance.vision/api/v3/ping")
     ]);
 
-    const databaseReady = settingsResponse.ok && paperResponse.ok;
+    const databaseReady = Boolean(settingsResponse?.ok && paperResponse?.ok);
     return json({
       checkedAt: new Date().toISOString(),
       services: {
         supabaseAuth: { status: "ready" },
         platformDatabase: { status: databaseReady ? "ready" : "not_ready" },
         aiResearch: { status: env.OPENAI_API_KEY ? "configured" : "not_configured" },
-        cryptoMarketData: { status: binanceResponse.ok ? "reachable" : "unavailable" }
+        cryptoMarketData: { status: binanceResponse?.ok ? "reachable" : "unavailable" }
       },
       notes: {
         platformDatabase: databaseReady ? null : "Run supabase-platform.sql and verify table permissions.",
