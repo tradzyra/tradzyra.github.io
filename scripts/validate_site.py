@@ -179,6 +179,8 @@ for page in HTML_FILES:
             errors.append("watchlist.html: failed cloud writes must preserve a browser-local watchlist fallback")
     if page.name == "dashboard.html" and 'select("symbol,label").eq("user_id",session.user.id)' not in page_text:
         errors.append("dashboard.html: dashboard watchlist retrieval must explicitly scope rows to the signed-in user")
+    if page.name == "dashboard.html" and "usingLocalFallback=Boolean(error)" not in page_text:
+        errors.append("dashboard.html: empty cloud watchlists must still show saved browser-local fallback items")
     if page.name == "market-terminal.html" and "t.forEach(addTrade)" not in page_text:
         errors.append("market-terminal.html: recent executions must be ingested chronologically so the rolling tape remains newest-first")
     if page.name == "market-terminal.html":
