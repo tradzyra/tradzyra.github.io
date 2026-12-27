@@ -33,6 +33,7 @@
 <section class="panel"><h2>Freshness and reliability</h2><ul class="list">
 <li>Terminal connection status distinguishes the public live stream from a REST snapshot. The quote panel displays exchange event time separately from local receipt time where supplied.</li>
 <li>Market Flow refreshes its 24-hour market snapshot periodically and uses completed candles for the chart; the in-progress candle is excluded.</li>
+<li>Market Terminal loads completed OHLC candles for 5-minute, 15-minute, 1-hour, 4-hour and 1-day intervals, displays base-asset volume and refreshes the candle history periodically. The in-progress candle is excluded; line mode is an alternate view of the same candle closes.</li>
 <li>Third-party widgets may display delayed data. Check the provider’s own exchange and delay labels before relying on a value.</li>
 <li>If a field is not supplied by the source, TradZyra leaves it unavailable instead of inventing or borrowing a value from another venue.</li>
 </ul></section>
