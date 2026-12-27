@@ -74,7 +74,7 @@ widget($('overview-widget'),'market-overview',{showChart:true,displayMode:'adapt
 widget($('screener'),'screener',{market:'india',defaultColumn:'overview',defaultScreen:'most_capitalized',showToolbar:true});
 $('market').onchange=()=>widget($('screener'),'screener',{market:$('market').value,defaultColumn:'overview',defaultScreen:'most_capitalized',showToolbar:true});
 $('load-chart').onclick=drawChart;$('quick').onchange=()=>{if($('quick').value){$('symbol').value=$('quick').value;drawChart()}};drawChart();
-function save(){const snapshot=JSON.parse(JSON.stringify(account));localStorage.setItem('tz_paper_v1',JSON.stringify(snapshot));if(cloudUserId){localStorage.setItem('tz_paper_user_'+cloudUserId,JSON.stringify(snapshot));localStorage.setItem('tz_paper_owner_v1',cloudUserId)}if(cloudReady&&cloudSyncEnabled&&cloudUserId&&db){cloudSaveQueue=cloudSaveQueue.then(async()=>{const {error}=await db.from('tz_paper_accounts').upsert({user_id:cloudUserId,state:snapshot,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)$('paper-sync-status').textContent='Cloud sync failed; local backup is safe. '+error.message;else $('paper-sync-status').textContent='Cloud sync active · saved to your account.'}).catch(()=>{$('paper-sync-status').textContent='Cloud sync failed; local backup is safe.'})}}
+function save(){const snapshot=JSON.parse(JSON.stringify(account));if(cloudUserId){localStorage.setItem('tz_paper_user_'+cloudUserId,JSON.stringify(snapshot));localStorage.setItem('tz_paper_owner_v1',cloudUserId);localStorage.removeItem('tz_paper_v1')}else{localStorage.setItem('tz_paper_v1',JSON.stringify(snapshot))}if(cloudReady&&cloudSyncEnabled&&cloudUserId&&db){cloudSaveQueue=cloudSaveQueue.then(async()=>{const {error}=await db.from('tz_paper_accounts').upsert({user_id:cloudUserId,state:snapshot,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)$('paper-sync-status').textContent='Cloud sync failed; local backup is safe. '+error.message;else $('paper-sync-status').textContent='Cloud sync active · saved to your account.'}).catch(()=>{$('paper-sync-status').textContent='Cloud sync failed; local backup is safe.'})}}
 async function initPaperSync(){
   if(!db){$('paper-sync-status').textContent='Browser-only practice account · sign in to enable cloud sync.';cloudReady=true;return}
   try{
@@ -96,7 +96,7 @@ async function initPaperSync(){
     }else{
       cloudSyncEnabled=false;$('paper-sync-status').textContent='Cloud sync unavailable (migration, connection or permissions). Your local practice data remains safe.';
     }
-    localStorage.setItem(userKey,JSON.stringify(account));localStorage.setItem('tz_paper_v1',JSON.stringify(account));localStorage.setItem('tz_paper_owner_v1',cloudUserId);
+    localStorage.setItem(userKey,JSON.stringify(account));localStorage.setItem('tz_paper_owner_v1',cloudUserId);localStorage.removeItem('tz_paper_v1');
     cloudReady=true;renderPaper();
   }catch{$('paper-sync-status').textContent='Cloud sync unavailable; local practice remains available.';cloudSyncEnabled=false;cloudReady=true}
 }
