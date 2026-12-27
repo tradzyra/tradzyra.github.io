@@ -84,7 +84,7 @@ async function initPaperSync(){
     const userKey='tz_paper_user_'+cloudUserId,previousOwner=localStorage.getItem('tz_paper_owner_v1');
     let userLocal=null;try{userLocal=JSON.parse(localStorage.getItem(userKey)||'null')}catch{}
     if(userLocal&&Number.isFinite(userLocal.cash)&&userLocal.holdings){account={cash:userLocal.cash,holdings:userLocal.holdings,trades:Array.isArray(userLocal.trades)?userLocal.trades:[],journal:Array.isArray(userLocal.journal)?userLocal.journal:[]}}
-    else if(previousOwner&&previousOwner!==cloudUserId){account={cash:10000,holdings:{},trades:[],journal:[]}}
+    else if(previousOwner===cloudUserId&&Number.isFinite(account.cash)&&account.holdings&&typeof account.holdings==='object'){account={cash:account.cash,holdings:account.holdings,trades:Array.isArray(account.trades)?account.trades:[],journal:Array.isArray(account.journal)?account.journal:[]}}else{account={cash:10000,holdings:{},trades:[],journal:[]}}
     const {data,error}=await db.from('tz_paper_accounts').select('state').eq('user_id',cloudUserId).maybeSingle();
     if(!error&&data?.state&&Number.isFinite(data.state.cash)&&data.state.holdings&&typeof data.state.holdings==='object'){
       account={cash:data.state.cash,holdings:data.state.holdings,trades:Array.isArray(data.state.trades)?data.state.trades:[],journal:Array.isArray(data.state.journal)?data.state.journal:[]};
