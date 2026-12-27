@@ -70,7 +70,7 @@ for page in HTML_FILES:
 
     required_ids = {
         "market-terminal.html": ["pair", "bestbid", "bestask", "spread"],
-        "market-flow.html": ["market-grid"],
+        "market-flow.html": ["pairs", "leaders", "laggards", "river", "price-chart"],
         "markets.html": [
             "strategy-spot", "strategy-preset", "strategy-legs", "strategy-summary",
             "strategy-chart", "strategy-scenarios", "save-strategy", "load-strategy",
