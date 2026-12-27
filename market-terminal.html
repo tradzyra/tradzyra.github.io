@@ -145,7 +145,7 @@ async function loadCandles(){
  const token=++candleRequestToken,requestedPair=pair,interval=$('chart-timeframe').value;
  $('candle-status').textContent='Loading '+requestedPair+' '+interval+' candle history…';
  try{
-  const data=await get('klines?symbol='+encodeURIComponent(requestedPair)+'&interval='+encodeURIComponent(interval)+'&limit=121);
+  const data=await get('klines?symbol='+encodeURIComponent(requestedPair)+'&interval='+encodeURIComponent(interval)+'&limit=121');
   if(token!==candleRequestToken||requestedPair!==pair)return;
   candleBars=data.slice(0,-1).map(row=>({t:Number(row[0]),o:Number(row[1]),h:Number(row[2]),l:Number(row[3]),c:Number(row[4]),v:Number(row[5])})).filter(b=>[b.t,b.o,b.h,b.l,b.c,b.v].every(Number.isFinite));
   if(!candleBars.length)throw new Error('No completed candles were returned for this interval.');
