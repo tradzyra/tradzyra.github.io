@@ -76,7 +76,7 @@ for page in HTML_FILES:
 
     required_ids = {
         "index.html": ["menu-toggle", "primary-nav"],
-        "market-terminal.html": ["pair", "bestbid", "bestask", "bestbidqty", "bestaskqty", "spread", "bidnotional", "asknotional", "tape-buy-qty", "tape-sell-qty", "tape-count", "save-watchlist", "watchlist-save-status"],
+        "market-terminal.html": ["pair", "depth-chart", "bestbid", "bestask", "bestbidqty", "bestaskqty", "spread", "bidnotional", "asknotional", "tape-buy-qty", "tape-sell-qty", "tape-count", "save-watchlist", "watchlist-save-status"],
         "market-flow.html": ["pairs", "leaders", "laggards", "river", "price-chart", "total-turnover", "total-trades", "save-detail-watchlist", "detail-watchlist-status"],
         "markets.html": [
             "strategy-spot", "strategy-preset", "strategy-legs", "strategy-summary",
