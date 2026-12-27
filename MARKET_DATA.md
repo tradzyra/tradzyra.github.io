@@ -51,3 +51,7 @@ Every displayed value must retain its provider, venue, currency, timestamp and d
 3. Implement and test the provider adapter against sample payloads and live session timestamps.
 4. Add instrument search and exchange/segment mapping before enabling the feed in the UI.
 5. Verify stale-feed handling, market holidays, symbol changes, rate limits and failover before enabling public display.
+
+## Dashboard native market panels
+
+The signed-in dashboard uses Binance public Spot ticker data for its native crypto snapshot and top-pair screener. The panels refresh on a short polling interval and label the source and last refresh time. They cover the selected Binance USDT pairs only; they are not an NSE/BSE equities screener and must not be presented as Indian exchange data. The advanced dashboard chart first attempts the embedded chart provider and falls back to Binance klines plus a WebSocket kline stream for supported Binance crypto instruments when the embed is unavailable. The native fallback renders OHLC candles, base volume and a candle readout; stream reconnects use bounded backoff. India/global equities and other asset classes remain dependent on provider-supported embedded charts or a separately licensed feed.
