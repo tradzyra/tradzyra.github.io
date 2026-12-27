@@ -48,7 +48,9 @@
     .nav { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
     .logo { font-size: 25px; font-weight: 800; letter-spacing: -1px; }
     .logo span { color: var(--accent); }
-    .nav-links { display: flex; gap: 30px; color: var(--muted); font-size: 14px; }
+    .nav-links { display: flex; gap: 22px; color: var(--muted); font-size: 14px; }
+    .nav-links a { display:inline-flex;align-items:center;gap:6px;white-space:nowrap; }
+    .nav-links .tz-icon { width:15px;height:15px;color:var(--accent); }
     .nav-links a:hover { color: var(--accent); }
     .nav-actions { display: flex; gap: 12px; align-items: center; }
     .menu-toggle { display:none; }
@@ -151,14 +153,11 @@
     <a class="logo" href="#">Trad<span>Zyra</span></a>
 
     <nav class="nav-links" id="primary-nav">
-      <a href="markets.html" data-feature="markets">Markets</a>
-      <a href="market-terminal.html" data-feature="markets">Terminal</a>
-      <a href="research.html" data-feature="research">Research</a>
-      <a href="watchlist.html" data-feature="watchlist">Watchlist</a>
-      <a href="market-flow.html" data-feature="markets">Market Flow</a>
-      <a href="data-sources.html">Data Sources</a>
-      <a href="learn.html" data-feature="learning">Learning</a>
-      <a href="#about">About</a>
+      <a href="markets.html" data-feature="markets"><span class="tz-icon" data-icon="chart" aria-hidden="true"></span>Markets</a>
+      <a href="markets.html?symbol=NSE%3ANIFTY#chart" data-feature="markets"><span class="tz-icon" data-icon="candles" aria-hidden="true"></span>Charts</a>
+      <a href="fno.html" data-feature="derivatives"><span class="tz-icon" data-icon="calculator" aria-hidden="true"></span>F&amp;O</a>
+      <a href="research.html" data-feature="research"><span class="tz-icon" data-icon="scan" aria-hidden="true"></span>Research</a>
+      <a href="watchlist.html" data-feature="watchlist"><span class="tz-icon" data-icon="star" aria-hidden="true"></span>Watchlist</a>
     </nav>
 
     <button class="menu-toggle btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
@@ -181,8 +180,8 @@
           with TradZyra.
         </p>
         <div class="hero-buttons">
-          <a class="btn btn-primary" href="markets.html" data-feature="markets">Open Markets Workspace ↗</a>
-          <a class="btn" href="learn.html" data-feature="learning">Start learning</a>
+          <a class="btn btn-primary" href="markets.html?symbol=NSE%3ANIFTY#chart" data-feature="markets">Open Charts ↗</a>
+          <a class="btn" href="fno.html" data-feature="derivatives">F&amp;O Studio ↗</a>
         </div>
         <div class="hero-note">A smarter approach to market research and financial learning.</div>
       </div>
@@ -288,10 +287,10 @@
           <h3>Strategy Lab</h3>
           <p>Backtest simple historical rules and compare results with a benchmark.</p>
         </a>
-        <a class="feature-card" href="markets.html#derivatives" data-feature="derivatives">
+        <a class="feature-card" href="fno.html" data-feature="derivatives">
           <div class="feature-icon tz-icon" data-icon="calculator" aria-hidden="true"></div>
-          <h3>Derivatives Studio</h3>
-          <p>Explore options payoffs and futures risk with educational calculators.</p>
+          <h3>F&amp;O Studio</h3>
+          <p>Open index futures charts, connect an authorised NFO option chain, calculate Greeks and model contract risk.
         </a>
         <a class="feature-card" href="research.html#ai-research" data-feature="ai_research">
           <div class="feature-icon tz-icon" data-icon="trending" aria-hidden="true"></div>
