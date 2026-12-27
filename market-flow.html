@@ -55,7 +55,7 @@ tbody tr:hover{background:#8b7cff14}.up{color:var(--flow-up)}.down{color:var(--f
  <aside class="panel"><h2>Largest movers</h2><div class="layout" style="grid-template-columns:1fr 1fr;gap:12px"><div><h3 class="up">Leading</h3><div id="leaders" class="status">Loading…</div></div><div><h3 class="down">Lagging</h3><div id="laggards" class="status">Loading…</div></div></div></aside>
 </div>
 <section class="panel"><h2>Tracked pairs</h2><div class="scroll"><table><thead><tr><th>Pair</th><th>Last price</th><th>24h change</th><th>Quote volume</th></tr></thead><tbody id="pairs"><tr><td colspan="4">Waiting for market data…</td></tr></tbody></table></div></section>
-<section class="panel" id="detail-panel"><div class="toolbar"><div><h2 id="detail-title">Price structure</h2><p id="detail-subtitle">Select a pair to inspect its recent candles.</p></div><a id="detail-chart-link" data-feature="markets" href="markets.html?symbol=BINANCE%3ABTCUSDT#chart">Open advanced chart ↗</a><label for="timeframe">Timeframe</label><select id="timeframe"><option value="15m">15 minutes</option><option value="1h" selected>1 hour</option><option value="4h">4 hours</option><option value="1d">1 day</option></select></div><svg id="price-chart" viewBox="0 0 900 280" role="img" aria-label="Selected pair candlestick and volume chart"></svg><div id="detail-status" class="status" aria-live="polite">Choose a pair above.</div></section>
+<section class="panel" id="detail-panel"><div class="toolbar"><div><h2 id="detail-title">Price structure</h2><p id="detail-subtitle">Select a pair to inspect its recent candles.</p></div><a id="detail-chart-link" data-feature="markets" href="markets.html?symbol=BINANCE%3ABTCUSDT#chart">Open advanced chart ↗</a><button id="save-detail-watchlist">☆ Save to Watchlist</button><label for="timeframe">Timeframe</label><select id="timeframe"><option value="15m">15 minutes</option><option value="1h" selected>1 hour</option><option value="4h">4 hours</option><option value="1d">1 day</option></select></div><svg id="price-chart" viewBox="0 0 900 280" role="img" aria-label="Selected pair candlestick and volume chart"></svg><div id="detail-status" class="status" aria-live="polite">Choose a pair above.</div></section>
 <p class="status">Source: Binance public market-data API. Quotes and candles may be delayed, incomplete or unavailable. <a href="data-sources.html">Data coverage and definitions ↗</a> Market Flow does not identify institutional orders, provide buy/sell recommendations or execute trades. Data display and redistribution remain subject to provider terms.</p>
 <footer>TradZyra · Financial Technology &amp; Education · Educational and informational use only.</footer>
 </main>
@@ -135,6 +135,21 @@ async function loadDetail(symbol){
   $('detail-status').replaceChildren(label);$('detail-status').dataset.loaded='yes';
  }catch(e){if(token!==detailToken)return;$('detail-status').textContent=e.message||'Could not load candle history.'}
 }
+async function saveSelectedToWatchlist(){
+ const button=$('save-detail-watchlist');button.disabled=true;
+ try{
+  const db=window.tradzyraSupabase;if(!db)throw new Error('Sign-in service is unavailable.');
+  const {data:{session},error}=await db.auth.getSession();if(error||!session)throw new Error('Sign in to save symbols to your personal watchlist.');
+  const {error:saveError}=await db.from('tz_watchlists').upsert({user_id:session.user.id,symbol:selected,label:selected},{onConflict:'user_id,symbol'});
+  if(!saveError){$('detail-status').textContent=selected+' saved to your cloud watchlist.';return}
+  const key='tz_watchlist_fallback_'+session.user.id;let rows=[];try{rows=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+  if(!Array.isArray(rows))rows=[];const existing=rows.findIndex(row=>row.symbol===selected);
+  if(existing>=0)rows[existing]={...rows[existing],label:selected};else rows.unshift({symbol:selected,label:selected,created_at:new Date().toISOString()});
+  localStorage.setItem(key,JSON.stringify(rows));$('detail-status').textContent=selected+' saved in this browser. Apply the database migration to sync across devices.';
+ }catch(error){$('detail-status').textContent=error.message||'Could not save to watchlist.'}
+ finally{button.disabled=false}
+}
+$('save-detail-watchlist').addEventListener('click',saveSelectedToWatchlist);
 $('pairs').addEventListener('click',e=>{const b=e.target.closest('[data-pair]');if(b)loadDetail(b.dataset.pair)});
 $('leaders').addEventListener('click',e=>{const b=e.target.closest('[data-pair]');if(b)loadDetail(b.dataset.pair)});
 $('laggards').addEventListener('click',e=>{const b=e.target.closest('[data-pair]');if(b)loadDetail(b.dataset.pair)});
