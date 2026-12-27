@@ -17,7 +17,7 @@
 <p class="tag">DATA TRANSPARENCY</p><h1>Market data, sources & definitions</h1>
 <p class="muted">TradZyra combines public crypto market feeds with third-party market widgets. Coverage, freshness and available fields depend on the source and its exchange permissions.</p>
 <section class="panel"><h2>Current coverage</h2><div style="overflow:auto"><table><thead><tr><th>Market</th><th>Current source</th><th>Available here</th><th>Important limits</th></tr></thead><tbody>
-<tr><td>Crypto spot</td><td>Binance public REST and WebSocket</td><td>Supported USDT pair quotes, 24-hour volume, recent executions, candles and visible top-20 bid/ask depth.</td><td>Only supported Binance pairs. Public market data; no account balances or order execution.</td></tr>
+<tr><td>Crypto spot</td><td>Binance public REST and WebSocket</td><td>Active Binance USDT Spot pair quotes (dynamic instrument validation in Market Terminal), 24-hour volume, recent executions, historical and live-updating candles, and visible top-20 bid/ask depth.</td><td>Dashboard snapshot covers its tracked pair set; Market Terminal can load active USDT Spot symbols. Public market data only; no account balances or order execution.</td></tr>
 <tr><td>Global equities and indices</td><td>TradingView embedded widgets</td><td>Charts, screeners and market overview where the provider supports the instrument.</td><td>Real-time/delayed status, exchange coverage and usage rights vary by symbol and provider plan.</td></tr>
 <tr><td>Commodities and FX</td><td>TradingView embedded widgets</td><td>Supported chart symbols and market widgets.</td><td>TradZyra does not currently operate its own raw commodity or FX depth feed.</td></tr>
 <tr><td>NSE/BSE equities and F&amp;O</td><td>TradingView futures chart embeds; optional server-side Global Datafeeds NFO REST/WebSocket adapter (disabled by default)</td><td>Continuous index-futures charts and the F&amp;O workspace. NFO quote/option-chain tables activate only after licensed vendor credentials plus explicit display and exchange approvals.</td><td>No live option chain is presented until the complete approval gate is enabled. Exchange depth, OI and trade statistics require venue-specific entitlements.</td></tr>
@@ -37,7 +37,7 @@
 <section class="panel"><h2>Freshness and reliability</h2><ul class="list">
 <li>Terminal connection status distinguishes the public live stream from a REST snapshot. The quote panel displays exchange event time separately from local receipt time where supplied.</li>
 <li>Market Flow refreshes its 24-hour market snapshot periodically and uses completed candles for the chart; the in-progress candle is excluded.</li>
-<li>Market Terminal loads completed OHLC candles for 5-minute, 15-minute, 1-hour, 4-hour and 1-day intervals, displays base-asset volume and refreshes the candle history periodically. The in-progress candle is excluded; line mode is an alternate view of the same candle closes.</li>
+<li>Market Terminal loads historical OHLC candles for 5-minute, 15-minute, 1-hour, 4-hour and 1-day intervals, then updates the active candle from Binance’s kline WebSocket stream. It displays base-asset volume; line mode is an alternate view of the same candle closes.</li>
 <li>Third-party widgets may display delayed data. Check the provider’s own exchange and delay labels before relying on a value.</li>
 <li>If a field is not supplied by the source, TradZyra leaves it unavailable instead of inventing or borrowing a value from another venue.</li>
 </ul></section>
