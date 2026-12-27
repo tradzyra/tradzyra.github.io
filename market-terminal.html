@@ -143,6 +143,7 @@ function renderCandles(){
 }
 async function loadCandles(){
  const token=++candleRequestToken,requestedPair=pair,interval=$('chart-timeframe').value;
+ candleBars=[];renderCandles();$('candle-readout').textContent='O — H — L — C — Volume —';
  $('candle-status').textContent='Loading '+requestedPair+' '+interval+' candle history…';
  try{
   const data=await get('klines?symbol='+encodeURIComponent(requestedPair)+'&interval='+encodeURIComponent(interval)+'&limit=121');
