@@ -133,6 +133,6 @@ async function saveWatchlistSymbol(symbol){
 $('save-watchlist').addEventListener('click',()=>saveWatchlistSymbol(pair));
 $('pair').addEventListener('change',()=>{pair=$('pair').value;syncChartLink();disconnect();resetInstrumentView();refreshSnapshot().finally(connect)});
 $('refresh').addEventListener('click',()=>{disconnect();refreshSnapshot().finally(connect)});
-syncChartLink();refreshSnapshot().finally(connect);
+const requestedPair=new URLSearchParams(location.search).get('pair')?.toUpperCase();if(requestedPair&&Array.from($('pair').options).some(option=>option.value===requestedPair)){$('pair').value=requestedPair;pair=requestedPair}syncChartLink();refreshSnapshot().finally(connect);
 })();
 </script></body></html>
