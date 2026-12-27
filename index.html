@@ -161,7 +161,7 @@
     </nav>
 
     <button class="menu-toggle btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
-    <div class="nav-actions">
+    <div class="nav-actions" id="account-actions">
       <a class="btn" href="login.html">Log in</a>
       <button class="btn btn-primary" onclick="startGoogleLogin()">Get started</button>
     </div>
@@ -364,6 +364,37 @@
       console.error("TradZyra Google authentication function is unavailable.");
     }
   }
+
+  // Keep the public landing page account-aware: returning users should never
+  // be shown a misleading Log in / Get started state.
+  const accountActions = document.getElementById("account-actions");
+  function renderAccountActions(session) {
+    if (!accountActions) return;
+    accountActions.replaceChildren();
+    if (session?.user) {
+      const dashboardLink = document.createElement("a");
+      dashboardLink.className = "btn btn-primary";
+      dashboardLink.href = "dashboard.html";
+      dashboardLink.textContent = "Open Dashboard";
+      accountActions.append(dashboardLink);
+      return;
+    }
+    const loginLink = document.createElement("a");
+    loginLink.className = "btn";
+    loginLink.href = "login.html";
+    loginLink.textContent = "Log in";
+    const startButton = document.createElement("button");
+    startButton.type = "button";
+    startButton.className = "btn btn-primary";
+    startButton.textContent = "Get started";
+    startButton.addEventListener("click", startGoogleLogin);
+    accountActions.append(loginLink, startButton);
+  }
+  window.tradzyraSupabase?.auth.onAuthStateChange((event, session) => {
+    if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "SIGNED_OUT") {
+      renderAccountActions(session);
+    }
+  });
 </script>
 <script src="track.js"></script>
 </body>
