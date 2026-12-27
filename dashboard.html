@@ -648,7 +648,7 @@ async function loadDashboardWatchlist(){
    else meta.textContent=symbol+" · Provider quote unavailable in native dashboard";
    info.append(name,meta);
    const actions=document.createElement("div");actions.style.cssText="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end";
-   const chart=document.createElement("a");chart.className="tag";chart.href="markets.html?symbol="+encodeURIComponent(symbol.includes(":")?symbol:"BINANCE:"+symbol)+"#chart";chart.textContent="Chart";
+   const chartSymbol=symbol.includes(":")?symbol:symbol.endsWith("USDT")?"BINANCE:"+symbol:symbol;const chart=document.createElement("a");chart.className="tag";chart.href="markets.html?symbol="+encodeURIComponent(chartSymbol)+"#chart";chart.textContent="Chart";
    const research=document.createElement("a");research.className="tag";research.href="research.html?symbol="+encodeURIComponent(symbol);research.textContent="Research";
    actions.append(chart,research);
    if(supported.has(pair)){const terminal=document.createElement("a");terminal.className="tag";terminal.href="market-terminal.html?pair="+encodeURIComponent(pair);terminal.textContent="Terminal";actions.append(terminal)}
