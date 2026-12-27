@@ -9,8 +9,8 @@ TradZyra is an educational financial-markets platform. The development branch in
 - `account.html` — account session, analytics consent controls and a self-service JSON export of available account/browser data.
 - `login.html` — Google sign-in entry and phone OTP verification flow.
 - `markets.html` — TradingView widgets, Binance public crypto quotes, cloud-synced paper trading, browser price alerts, exportable practice backups, historical strategy testing with an equity-curve comparison against buy-and-hold, single-leg and multi-leg options payoff analysis, and futures P&L calculators.
-- `market-flow.html` — crypto market breadth, quote-volume leaders and laggards, filters, sorting and completed-candle price structure.
-- `market-terminal.html` — Binance Spot quotes, 20-level bid/ask depth, best bid/ask prices and quantities, spread, visible bid/ask notional, book imbalance, recent trade tape and buyer-/seller-initiated execution summaries.
+- `market-flow.html` — crypto market breadth, base/quote-volume leaders and laggards, 24-hour trade counts, filters, sorting and completed-candle price/volume structure.
+- `market-terminal.html` — Binance Spot quotes, 20-level bid/ask depth, best bid/ask prices and quantities, spread, visible bid/ask notional, book imbalance, recent trade tape, quantity-weighted depth imbalance, displayed bid/ask notional and buyer-/seller-initiated summaries for the 25 most recent executions.
 - `research.html` — company fundamentals, technical summaries, India-equity and crypto heatmaps, economic calendar, market timeline and authenticated AI research with web search and source links.
 - `learn.html` — financial-market learning content, an interactive knowledge check and position-sizing, risk/reward and compound-growth calculators.
 - `watchlist.html` — authenticated personal watchlists.
