@@ -139,6 +139,10 @@ for page in HTML_FILES:
     if page.name == "index.html":
         if 'id="account-actions"' not in page_text or "Open Dashboard" not in page_text:
             errors.append("index.html: signed-in visitors must be shown a direct dashboard action")
+    if page.name == "market-flow.html":
+        for marker in ("baseVolume:Number(p.volume)", "tradeCount:Number(p.count)", "Trades (24h)", "Base volume", "Quote volume"):
+            if marker not in page_text:
+                errors.append(f"market-flow.html: missing mapped market metric {marker}")
     if page.name == "market-terminal.html" and "t.forEach(addTrade)" not in page_text:
         errors.append("market-terminal.html: recent executions must be ingested chronologically so the rolling tape remains newest-first")
     if page.name == "market-terminal.html":
