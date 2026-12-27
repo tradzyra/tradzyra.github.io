@@ -18,6 +18,19 @@
     notebook: '<path d="M6 3h14v18H6zM3 6h3M3 10h3M3 14h3M3 18h3"/><path d="M10 8h6M10 12h6"/>',
     star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
     shield: '<path d="M12 3 20 6v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/>'
+    layout-dashboard: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+    candlestick-chart: '<path d="M5 3v18M3 7h4v6H3zM12 2v20m-2-14h4v8h-4zM19 4v16m-2-10h4v5h-4z"/>',
+    chart-no-axes-combined: '<path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-7"/><path d="M17 6h3v3"/>',
+    waves: '<path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 7 0"/><path d="M2 19c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 7 0"/>',
+    bookmark: '<path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4z"/>',
+    briefcase-business: '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/>',
+    flask-conical: '<path d="M9 3h6M10 3v6l-5.5 9.2A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.8L14 9V3"/><path d="M8 15h8"/>',
+    graduation-cap: '<path d="m2 10 10-5 10 5-10 5z"/><path d="M6 12v5c4 3 8 3 12 0v-5M22 10v6"/>',
+    sparkles: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2Z"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+    mouse-pointer-2: '<path d="m5 3 14 11-7 1-3 6z"/>',
   };
 
   document.querySelectorAll("[data-icon]").forEach((element) => {
