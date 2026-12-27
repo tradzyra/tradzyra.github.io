@@ -60,6 +60,12 @@ function addTrade(t){
  const tr=document.createElement('tr');vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===1)td.className=buyerMaker?'down':'up';tr.append(td)});
  tr.dataset.tradeId=id;root.prepend(tr);while(root.children.length>25)root.lastChild.remove();renderTapeTotals();
 }
+function resetInstrumentView(){
+ renderDepth([],[]);
+ for(const id of ['last','change','high','low','basevol','quotevol'])set(id,'—');
+ $('stats-left').replaceChildren();$('stats-right').replaceChildren();$('trades').replaceChildren();
+ tapeTrades.clear();renderTapeTotals();set('timestamp','Waiting for '+pair+' market data.');
+}
 async function refreshSnapshot(){
  const token=++snapshotToken,requestedPair=pair;set('connection','Refreshing '+requestedPair+' snapshot…');
  try{const [d,q,t]=await Promise.all([get('depth?symbol='+requestedPair+'&limit=20'),get('ticker/24hr?symbol='+requestedPair),get('trades?symbol='+requestedPair+'&limit=25')]);
@@ -92,7 +98,7 @@ function connect(){
  socket.onclose=()=>{if(!manualClose){set('connection','Stream disconnected · reconnecting…');scheduleReconnect()}};
 }
 function scheduleReconnect(){if(manualClose||reconnectTimer)return;reconnectTimer=setTimeout(()=>{reconnectTimer=null;connect()},reconnectDelay);reconnectDelay=Math.min(reconnectDelay*2,30000)}
-$('pair').addEventListener('change',()=>{pair=$('pair').value;disconnect();refreshSnapshot().finally(connect)});
+$('pair').addEventListener('change',()=>{pair=$('pair').value;disconnect();resetInstrumentView();refreshSnapshot().finally(connect)});
 $('refresh').addEventListener('click',refreshSnapshot);
 refreshSnapshot().finally(connect);
 })();
