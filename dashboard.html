@@ -440,7 +440,7 @@ function renderNativeCryptoFallback(host){
  const pair=symbol.startsWith("BINANCE:")?symbol.slice(8).toUpperCase():"";
  const status=host.querySelector(".widget-status");
  if(!pair||!/^[A-Z0-9]{5,20}$/.test(pair)){
-  if(status)status.textContent="TradingView is unavailable. Select Bitcoin or Ethereum for TradZyra's built-in live crypto chart.";
+  if(status)status.textContent="TradingView is unavailable. Choose a supported Binance Spot crypto pair for TradZyra's built-in live chart.";
   return;
  }
  const apiInterval=DASH_INTERVALS[interval]||"1d";
