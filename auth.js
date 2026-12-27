@@ -85,28 +85,46 @@
     profile.append(avatar, details, logoutButton);
   }
 
-  async function initializeDashboard() {
+  // Wait for Supabase's INITIAL_SESSION event. It is emitted only after
+  // the persisted browser session has been restored and any URL callback
+  // has been processed. Redirecting on an early getSession() null can
+  // incorrectly log a returning user out during a hard refresh.
+  let initialSessionHandled = false;
+  const { data: authSubscription } = client.auth.onAuthStateChange((event, session) => {
+    if (event === "INITIAL_SESSION") {
+      initialSessionHandled = true;
+      if (session?.user) {
+        updateProfile(session.user);
+      } else {
+        window.location.replace(appUrl("/login.html?next=dashboard.html"));
+      }
+      return;
+    }
+
+    if (event === "SIGNED_OUT") {
+      window.location.replace(appUrl("/login.html?reason=signed-out"));
+      return;
+    }
+
+    if (session?.user) updateProfile(session.user);
+  });
+
+  // Defensive fallback for an auth client that fails to emit its initial event.
+  // It never signs the user out or clears stored credentials.
+  window.setTimeout(async () => {
+    if (initialSessionHandled) return;
     try {
       const { data, error } = await client.auth.getSession();
       if (error) throw error;
-      if (!data.session) {
-        window.location.replace(appUrl("/login.html?next=dashboard.html"));
-        return;
-      }
-      updateProfile(data.session.user);
-
-      client.auth.onAuthStateChange((event, updatedSession) => {
-        if (event === "SIGNED_OUT") {
-          window.location.replace(appUrl("/login.html?reason=signed-out"));
-          return;
-        }
-        if (updatedSession?.user) updateProfile(updatedSession.user);
-      });
+      if (data.session?.user) updateProfile(data.session.user);
+      else showRecoverableAuthError("Session restoration is taking longer than expected. Please retry without clearing browser data.");
     } catch (error) {
       console.error("Dashboard authentication check failed:", error);
       showRecoverableAuthError("Could not verify your session. Your saved sign-in has not been cleared.");
     }
-  }
+  }, 5000);
 
-  initializeDashboard();
+  window.addEventListener("pagehide", () => {
+    authSubscription?.subscription?.unsubscribe();
+  }, { once: true });
 })();
