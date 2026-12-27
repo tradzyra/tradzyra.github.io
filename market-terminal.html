@@ -19,16 +19,69 @@
 <footer>TradZyra · Market data supplied by Binance public endpoints. Data availability, rate limits and redistribution are subject to provider terms. No order execution or investment recommendation.</footer></main>
 <script>
 (()=>{'use strict';
-const API='https://data-api.binance.vision/api/v3/',$=id=>document.getElementById(id);let pair='BTCUSDT',busy={depth:false,quote:false,trades:false},timers=[];
-const n=(v,d=2)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:d}),price=(v)=>{const x=Number(v);return n(x,x<0.01?8:x<1?6:2)},qty=(v)=>n(v,5),usd=(v)=>'$'+n(v,2);
+const API='https://data-api.binance.vision/api/v3/',$=id=>document.getElementById(id);
+let pair='BTCUSDT',socket=null,reconnectTimer=null,reconnectDelay=1000,manualClose=false,restBusy=false;
+const n=(v,d=2)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:d}),price=v=>{const x=Number(v);return n(x,x<0.01?8:x<1?6:2)},qty=v=>n(v,5),usd=v=>'$'+n(v,2);
 async function get(path){const r=await fetch(API+path,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Exchange response '+r.status);return r.json()}
 function set(id,value,cls){const e=$(id);e.textContent=value;if(cls)e.className=cls}
-function rows(target,items,type){const root=$(target);root.replaceChildren();let cumulative=0;const max=items.reduce((m,x)=>Math.max(m,Number(x[1])),0)||1;items.forEach(([p,q])=>{cumulative+=Number(q);const tr=document.createElement('tr');tr.className='depth-row '+type;const bar=document.createElement('span');bar.className='bar';bar.style.width=(Number(q)/max*100)+'%';const a=document.createElement('td'),b=document.createElement('td'),c=document.createElement('td');a.textContent=price(p);a.className=type==='bid'?'up':'down';b.textContent=qty(q);c.textContent=qty(cumulative);a.append(bar);tr.append(a,b,c);root.append(tr)})}
-async function loadDepth(){if(busy.depth)return;busy.depth=true;try{const d=await get('depth?symbol='+pair+'&limit=20'),b=d.bids||[],a=d.asks||[];rows('bids',b,'bid');rows('asks',a,'ask');const bq=b.reduce((s,x)=>s+Number(x[1]),0),aq=a.reduce((s,x)=>s+Number(x[1]),0),sum=bq+aq,ratio=sum?bq/sum:0;set('bestbid',b[0]?price(b[0][0]):'—');set('bestask',a[0]?price(a[0][0]):'—');set('spread',b[0]&&a[0]?price(Number(a[0][0])-Number(b[0][0]))+' ('+n((Number(a[0][0])-Number(b[0][0]))/Number(a[0][0])*100,4)+'%)':'—');set('bidqty',qty(bq));set('askqty',qty(aq));set('imbalance',n(ratio*100,1)+'% bid-side');$('buybar').style.width=(ratio*100)+'%';$('sellbar').style.width=((1-ratio)*100)+'%'}catch(e){set('connection',e.message)}finally{busy.depth=false}}
-async function loadQuote(){if(busy.quote)return;busy.quote=true;try{const q=await get('ticker/24hr?symbol='+pair),last=Number(q.lastPrice),change=Number(q.priceChangePercent);set('last',price(last));set('change',n(change,2)+'%',change>=0?'up':'down');set('high',price(q.highPrice));set('low',price(q.lowPrice));set('basevol',qty(q.volume));set('quotevol',usd(q.quoteVolume));const left=[['Open',price(q.openPrice)],['Previous close',price(q.prevClosePrice)],['Absolute change',price(q.priceChange)],['Weighted average',price(q.weightedAvgPrice)],['First trade ID',q.firstId],['Last trade ID',q.lastId]];const right=[['Trade count',n(q.count,0)],['Best bid (ticker)',price(q.bidPrice)],['Best bid quantity',qty(q.bidQty)],['Best ask (ticker)',price(q.askPrice)],['Best ask quantity',qty(q.askQty)],['Price high/low range',price(q.lowPrice)+' — '+price(q.highPrice)]];for(const [id,data] of [['stats-left',left],['stats-right',right]]){const root=$(id);root.replaceChildren();data.forEach(([k,v])=>{const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');a.textContent=k;b.textContent=v;tr.append(a,b);root.append(tr)})}set('timestamp','Last quote update: '+new Date().toLocaleTimeString()+' · Exchange 24-hour rolling statistics.')}catch(e){set('connection',e.message)}finally{busy.quote=false}}
-async function loadTrades(){if(busy.trades)return;busy.trades=true;try{const data=await get('trades?symbol='+pair+'&limit=25'),root=$('trades');root.replaceChildren();data.slice().reverse().forEach(t=>{const tr=document.createElement('tr'),buyerMaker=Boolean(t.isBuyerMaker),vals=[new Date(t.time).toLocaleTimeString(),buyerMaker?'Seller initiated':'Buyer initiated',price(t.price),qty(t.qty),usd(Number(t.price)*Number(t.qty))];vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===1)td.className=buyerMaker?'down':'up';tr.append(td)});root.append(tr)})}catch(e){set('connection',e.message)}finally{busy.trades=false}}
-async function refresh(){set('connection','Updating '+pair+'…');await Promise.all([loadDepth(),loadQuote(),loadTrades()]);set('connection','Connected · public exchange data · refreshed '+new Date().toLocaleTimeString())}
-function restart(){timers.forEach(clearInterval);timers=[setInterval(loadDepth,5000),setInterval(loadQuote,15000),setInterval(loadTrades,10000)];refresh()}
-$('pair').addEventListener('change',()=>{pair=$('pair').value;restart()});$('refresh').addEventListener('click',refresh);restart();
+function renderDepth(b,a){
+ rows('bids',b,'bid');rows('asks',a,'ask');
+ const bq=b.reduce((s,x)=>s+Number(x[1]),0),aq=a.reduce((s,x)=>s+Number(x[1]),0),sum=bq+aq,ratio=sum?bq/sum:0;
+ set('bestbid',b[0]?price(b[0][0]):'—');set('bestask',a[0]?price(a[0][0]):'—');
+ set('spread',b[0]&&a[0]?price(Number(a[0][0])-Number(b[0][0]))+' ('+n((Number(a[0][0])-Number(b[0][0]))/Number(a[0][0])*100,4)+'%)':'—');
+ set('bidqty',qty(bq));set('askqty',qty(aq));set('imbalance',n(ratio*100,1)+'% bid-side');
+ $('buybar').style.width=(ratio*100)+'%';$('sellbar').style.width=((1-ratio)*100)+'%';
+}
+function rows(target,items,type){
+ const root=$(target);root.replaceChildren();let cumulative=0;const max=items.reduce((m,x)=>Math.max(m,Number(x[1])),0)||1;
+ items.forEach(([p,q])=>{cumulative+=Number(q);const tr=document.createElement('tr');tr.className='depth-row '+type;const bar=document.createElement('span');bar.className='bar';bar.style.width=(Number(q)/max*100)+'%';const a=document.createElement('td'),b=document.createElement('td'),c=document.createElement('td');a.textContent=price(p);a.className=type==='bid'?'up':'down';b.textContent=qty(q);c.textContent=qty(cumulative);a.append(bar);tr.append(a,b,c);root.append(tr)});
+}
+function renderQuote(q){
+ const last=Number(q.lastPrice??q.c),change=Number(q.priceChangePercent??q.P),high=q.highPrice??q.h,low=q.lowPrice??q.l,base=q.volume??q.v,quote=q.quoteVolume??q.q;
+ set('last',price(last));set('change',n(change,2)+'%',change>=0?'up':'down');set('high',price(high));set('low',price(low));set('basevol',qty(base));set('quotevol',usd(quote));
+ const left=[['Open',price(q.openPrice??q.o)],['Previous close',price(q.prevClosePrice??q.x)],['Absolute change',price(q.priceChange??q.p)],['Weighted average',price(q.weightedAvgPrice??q.w)],['First trade ID',q.firstId??q.F],['Last trade ID',q.lastId??q.L]];
+ const right=[['Trade count',n(q.count??q.n,0)],['Best bid (ticker)',price(q.bidPrice??q.b)],['Best bid quantity',qty(q.bidQty??q.B)],['Best ask (ticker)',price(q.askPrice??q.a)],['Best ask quantity',qty(q.askQty??q.A)],['Price high/low range',price(low)+' — '+price(high)]];
+ for(const [id,data] of [['stats-left',left],['stats-right',right]]){const root=$(id);root.replaceChildren();data.forEach(([k,v])=>{const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');a.textContent=k;b.textContent=v;tr.append(a,b);root.append(tr)})}
+ set('timestamp','Last quote update: '+new Date().toLocaleTimeString()+' · 24-hour rolling statistics · live stream');
+}
+function addTrade(t){
+ const root=$('trades'),buyerMaker=Boolean(t.isBuyerMaker??t.m),vals=[new Date(t.time??t.T).toLocaleTimeString(),buyerMaker?'Seller initiated':'Buyer initiated',price(t.price??t.p),qty(t.qty??t.q),usd(Number(t.price??t.p)*Number(t.qty??t.q))];
+ const tr=document.createElement('tr');vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===1)td.className=buyerMaker?'down':'up';tr.append(td)});
+ if(root.firstChild?.dataset?.tradeId===String(t.id??t.t))return;
+ tr.dataset.tradeId=String(t.id??t.t);root.prepend(tr);while(root.children.length>25)root.lastChild.remove();
+}
+async function refreshSnapshot(){
+ if(restBusy)return;restBusy=true;set('connection','Refreshing exchange snapshot…');
+ try{const [d,q,t]=await Promise.all([get('depth?symbol='+pair+'&limit=20'),get('ticker/24hr?symbol='+pair),get('trades?symbol='+pair+'&limit=25')]);
+ renderDepth(d.bids||[],d.asks||[]);renderQuote(q);const root=$('trades');root.replaceChildren();t.slice().reverse().forEach(addTrade);
+ set('connection',socket&&socket.readyState===WebSocket.OPEN?'Live stream connected · snapshot refreshed':'Snapshot loaded · connecting live stream');
+ }catch(e){set('connection','Data update issue: '+e.message)}finally{restBusy=false}
+}
+function disconnect(){
+ manualClose=true;if(reconnectTimer)clearTimeout(reconnectTimer);reconnectTimer=null;
+ if(socket){socket.onclose=null;socket.onerror=null;socket.close();socket=null}
+}
+function connect(){
+ disconnect();manualClose=false;
+ const s=pair.toLowerCase(),streams=[s+'@depth20@100ms',s+'@trade',s+'@bookTicker',s+'@ticker'];
+ try{socket=new WebSocket('wss://stream.binance.com:443/stream?streams='+streams.join('/'))}
+ catch(e){scheduleReconnect();return}
+ socket.onopen=()=>{reconnectDelay=1000;set('connection','Live exchange stream connected · '+pair)};
+ socket.onmessage=event=>{
+  try{const packet=JSON.parse(event.data),d=packet.data||packet,stream=packet.stream||'';
+   if(stream.includes('@depth20')&&d.bids&&d.asks)renderDepth(d.bids,d.asks);
+   else if(stream.includes('@trade')||d.e==='trade')addTrade({price:d.p,qty:d.q,time:d.T,id:d.t,m:d.m});
+   else if(stream.includes('@bookTicker')||('b'in d&&'B'in d&&'a'in d&&'A'in d)){
+    set('bestbid',price(d.b));set('bestask',price(d.a));set('spread',price(Number(d.a)-Number(d.b))+' ('+n((Number(d.a)-Number(d.b))/Number(d.a)*100,4)+'%)');
+   }else if(stream.includes('@ticker')||d.e==='24hrTicker')renderQuote(d);
+  }catch(_){}
+ };
+ socket.onerror=()=>{set('connection','Stream interrupted · reconnecting…')};
+ socket.onclose=()=>{if(!manualClose){set('connection','Stream disconnected · reconnecting…');scheduleReconnect()}};
+}
+function scheduleReconnect(){if(manualClose||reconnectTimer)return;reconnectTimer=setTimeout(()=>{reconnectTimer=null;connect()},reconnectDelay);reconnectDelay=Math.min(reconnectDelay*2,30000)}
+$('pair').addEventListener('change',()=>{pair=$('pair').value;disconnect();refreshSnapshot().finally(connect)});
+$('refresh').addEventListener('click',refreshSnapshot);
+refreshSnapshot().finally(connect);
 })();
 </script></body></html>
