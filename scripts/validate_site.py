@@ -175,6 +175,8 @@ for page in HTML_FILES:
             errors.append("watchlist.html: saved active USDT pairs must expose the dynamic Market Terminal action")
         if ".eq('user_id',session.user.id)" not in page_text:
             errors.append("watchlist.html: list and delete queries must explicitly scope rows to the signed-in user")
+        if "const saveLocal=()" not in page_text or "Cloud save unavailable." not in page_text:
+            errors.append("watchlist.html: failed cloud writes must preserve a browser-local watchlist fallback")
     if page.name == "dashboard.html" and 'select("symbol,label").eq("user_id",session.user.id)' not in page_text:
         errors.append("dashboard.html: dashboard watchlist retrieval must explicitly scope rows to the signed-in user")
     if page.name == "market-terminal.html" and "t.forEach(addTrade)" not in page_text:
