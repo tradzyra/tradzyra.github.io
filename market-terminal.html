@@ -99,7 +99,7 @@ function connect(){
 }
 function scheduleReconnect(){if(manualClose||reconnectTimer)return;reconnectTimer=setTimeout(()=>{reconnectTimer=null;connect()},reconnectDelay);reconnectDelay=Math.min(reconnectDelay*2,30000)}
 $('pair').addEventListener('change',()=>{pair=$('pair').value;disconnect();resetInstrumentView();refreshSnapshot().finally(connect)});
-$('refresh').addEventListener('click',refreshSnapshot);
+$('refresh').addEventListener('click',()=>{disconnect();refreshSnapshot().finally(connect)});
 refreshSnapshot().finally(connect);
 })();
 </script></body></html>
