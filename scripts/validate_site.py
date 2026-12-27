@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import xml.etree.ElementTree as ET
 import sys
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML_FILES = sorted(ROOT.glob("*.html"))
@@ -70,6 +71,8 @@ for page in HTML_FILES:
     parser = SiteParser()
     page_text = page.read_text(encoding="utf-8")
     parser.feed(page_text)
+    if 'href="/favicon.svg?v=1"' not in page_text:
+        errors.append(f"{page.name}: TradZyra browser-tab favicon is missing")
     if "data-icon=" in page_text and "icons.js" not in parser.links:
         errors.append(f"{page.name}: icon placeholders require the shared icons.js renderer")
 
@@ -80,6 +83,7 @@ for page in HTML_FILES:
     required_ids = {
         "index.html": ["menu-toggle", "primary-nav"],
         "dashboard.html": ["dashboard-sidebar", "mobile-menu-toggle", "sidebar-backdrop"],
+        "fno.html": ["future-select", "future-interval", "future-chart", "external-future-chart", "chain-product", "chain-expiry", "chain-strike", "chain-depth", "connect-chain", "disconnect-chain", "chain-status", "chain-rows", "futures-quotes", "bs-spot", "bs-strike", "bs-iv", "bs-rate", "bs-days", "calculate-greeks", "greek-results", "fut-entry", "fut-mark", "fut-contracts", "fut-lot", "calculate-futures", "fut-results"],
         "market-terminal.html": ["pair", "depth-chart", "price-candles", "chart-timeframe", "candle-readout", "candle-status", "bestbid", "bestask", "bestbidqty", "bestaskqty", "spread", "bidnotional", "asknotional", "tape-buy-qty", "tape-sell-qty", "tape-count", "save-watchlist", "watchlist-save-status"],
         "market-flow.html": ["pairs", "leaders", "laggards", "river", "price-chart", "total-turnover", "total-trades", "save-detail-watchlist", "detail-watchlist-status"],
         "markets.html": [
@@ -101,6 +105,19 @@ for page in HTML_FILES:
     if missing_ids:
         errors.append(f"{page.name}: missing required UI elements: {', '.join(missing_ids)}")
 
+    if page.name == "fno.html":
+        for route in ("/api/fno-feed-status", "/api/fno-quotes", "/api/fno-ticket", "/api/fno-stream"):
+            if route not in page_text:
+                errors.append(f"fno.html: missing live-data integration route {route}")
+        for symbol in ("NSE:NIFTY1!", "NSE:BANKNIFTY1!", "NSE:FINNIFTY1!", "NSE:MIDCPNIFTY1!", "BSE:BSX1!"):
+            if symbol not in page_text:
+                errors.append(f"fno.html: missing verified continuous-futures chart symbol {symbol}")
+    if page.name == "index.html":
+        if 'href="markets.html?symbol=NSE%3ANIFTY#chart"' not in page_text or 'href="fno.html"' not in page_text:
+            errors.append("index.html: homepage must expose direct Charts and F&O destinations")
+    if page.name == "dashboard.html":
+        if 'href="markets.html?symbol=NSE%3ANIFTY#chart"' not in page_text or 'href="fno.html"' not in page_text:
+            errors.append("dashboard.html: sidebar must expose direct Charts and F&O destinations")
     if page.name == "market-terminal.html" and "t.forEach(addTrade)" not in page_text:
         errors.append("market-terminal.html: recent executions must be ingested chronologically so the rolling tape remains newest-first")
     if page.name == "dashboard.html" and 'localStorage.getItem("tz_paper_v1")' in page_text:
@@ -201,6 +218,30 @@ else:
         if required_heading not in market_data_text:
             errors.append(f"MARKET_DATA.md: missing required section {required_heading}")
 
+# OAuth must return to the current origin; each preview host has separate browser storage.
+auth_file = ROOT / "auth.js"
+supabase_config_file = ROOT / "supabase-config.js"
+if auth_file.exists():
+    auth_source = auth_file.read_text(encoding="utf-8")
+    if 'redirectTo: appUrl("/dashboard.html")' not in auth_source or "window.location.origin" not in auth_source:
+        errors.append("auth.js: OAuth callback must use the origin that started sign-in")
+    if "https://tradzyra.pages.dev/dashboard.html" in auth_source or "https://tradzyra.pages.dev/" in auth_source:
+        errors.append("auth.js: production-host redirects can lose sessions on preview domains")
+if supabase_config_file.exists():
+    supabase_source = supabase_config_file.read_text(encoding="utf-8")
+    for auth_option in ('flowType: "pkce"', "autoRefreshToken: true", "persistSession: true", "detectSessionInUrl: true"):
+        if auth_option not in supabase_source:
+            errors.append(f"supabase-config.js: required session option is missing: {auth_option}")
+
+# F&O data remains disabled until the vendor display and exchange simulation approvals exist.
+for endpoint in ("fno-quotes.js", "fno-ticket.js", "fno-stream.js"):
+    path = ROOT / "functions" / "api" / endpoint
+    if not path.exists():
+        errors.append(f"functions/api/{endpoint}: F&O data endpoint is missing")
+        continue
+    source = path.read_text(encoding="utf-8")
+    if "GDF_WEB_DISPLAY_APPROVED" not in source or "GDF_SIMULATION_APPROVED" not in source:
+        errors.append(f"functions/api/{endpoint}: missing explicit NFO display/simulation approval gates")
 admin_status_file = ROOT / "functions" / "api" / "admin-status.js"
 if not admin_status_file.exists():
     errors.append("functions/api/admin-status.js: authenticated admin health endpoint is missing")
