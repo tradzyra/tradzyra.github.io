@@ -34,13 +34,15 @@ export async function onRequestGet({ request, env }) {
     const safeFetch = async (url, options) => {
       try { return await fetch(url, options); } catch { return null; }
     };
-    const [settingsResponse, paperResponse, binanceResponse] = await Promise.all([
+    const [settingsResponse, paperResponse, watchlistResponse, contentResponse, binanceResponse] = await Promise.all([
       safeFetch(SUPABASE_URL + "/rest/v1/tz_site_settings?select=key&limit=1", { headers }),
       safeFetch(SUPABASE_URL + "/rest/v1/tz_paper_accounts?select=user_id&limit=1", { headers }),
+      safeFetch(SUPABASE_URL + "/rest/v1/tz_watchlists?select=symbol&limit=1", { headers }),
+      safeFetch(SUPABASE_URL + "/rest/v1/tz_content?select=slug&limit=1", { headers }),
       safeFetch("https://data-api.binance.vision/api/v3/ping")
     ]);
 
-    const databaseReady = Boolean(settingsResponse?.ok && paperResponse?.ok);
+    const databaseReady = Boolean(settingsResponse?.ok && paperResponse?.ok && watchlistResponse?.ok && contentResponse?.ok);
     return json({
       checkedAt: new Date().toISOString(),
       services: {
