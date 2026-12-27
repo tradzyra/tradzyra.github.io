@@ -341,10 +341,10 @@ td:last-child{text-align:right}
     <div id="dashboard-chart" style="min-height:590px"></div>
   </section>
 
-  <div class="section-title" id="markets">Global Market Snapshot</div>
+  <div class="section-title" id="markets">Live Crypto Market Snapshot</div>
   <section class="grid content-grid">
     <div class="card" data-feature="markets">
-      <div class="card-header"><div><div class="card-title">Global markets</div><div class="card-subtitle">Exchange coverage and data availability depend on the provider.</div></div><a class="tag" href="markets.html" data-feature="markets">Open Markets ↗</a></div>
+      <div class="card-header"><div><div class="card-title">Binance Spot Market</div><div class="card-subtitle">Live public quotes, 24-hour movement and turnover for supported crypto pairs.</div></div><a class="tag" href="markets.html" data-feature="markets">Open Markets ↗</a></div>
       <div id="dashboard-overview" style="min-height:390px"></div>
     </div>
     <div class="card" id="watchlist" data-feature="watchlist">
@@ -353,9 +353,9 @@ td:last-child{text-align:right}
     </div>
   </section>
 
-  <div class="section-title" id="market-movers">Market Movers</div>
+  <div class="section-title" id="market-movers">Live Crypto Market Movers</div>
   <section class="card" data-feature="markets">
-    <div class="card-header"><div><div class="card-title">Stock screener</div><div class="card-subtitle">Filter listed companies using the embedded provider screener.</div></div><a class="tag" href="markets.html#stocks" data-feature="markets">Full screener ↗</a></div>
+    <div class="card-header"><div><div class="card-title">Top Binance Spot Pairs</div><div class="card-subtitle">Sorted by 24-hour quote turnover. Select a row to open its full market terminal.</div></div><a class="tag" href="market-flow.html" data-feature="markets">Open Market Flow ↗</a></div>
     <div id="dashboard-screener" style="min-height:520px"></div>
   </section>
 
@@ -593,7 +593,7 @@ function dashboardWidget(id,name,config){
  host.append(mount,status,script);
  window.setTimeout(()=>{if(current()&&!finished&&!clearStatus())fallback()},14000);
 }
-dashboardWidget("dashboard-overview","market-overview",{showChart:true,displayMode:"adaptive",height:390,tabs:[{title:"Global",symbols:[{s:"NSE:NIFTY",d:"NIFTY 50"},{s:"BSE:SENSEX",d:"SENSEX"},{s:"NASDAQ:NDX",d:"NASDAQ 100"},{s:"SP:SPX",d:"S&P 500"},{s:"TVC:GOLD",d:"Gold"},{s:"TVC:USOIL",d:"Crude Oil"},{s:"BINANCE:BTCUSDT",d:"Bitcoin"}]}]});
+renderNativeMarketPanel(document.getElementById("dashboard-overview"),"overview");
 const dashboardSymbol=document.getElementById("dashboard-symbol");
 const dashboardInterval=document.getElementById("dashboard-interval");
 const dashboardFullChart=document.getElementById("dashboard-open-fullchart");
@@ -604,7 +604,7 @@ dashboardSymbol.addEventListener("change",syncDashboardChartLink);
 dashboardInterval.addEventListener("change",syncDashboardChartLink);
 dashboardSymbol.addEventListener("keydown",event=>{if(event.key==="Enter")drawDashboardChart()});
 drawDashboardChart();
-dashboardWidget("dashboard-screener","screener",{market:"india",showToolbar:true,defaultColumn:"overview",width:"100%",height:520});
+renderNativeMarketPanel(document.getElementById("dashboard-screener"),"screener");
 async function loadDashboardWatchlist(){const host=document.getElementById("dashboard-watchlist"),db=window.tradzyraSupabase;if(!db){host.textContent="Watchlist service unavailable. Open Watchlist to retry.";return}try{const {data:{session}}=await db.auth.getSession();if(!session){host.textContent="Sign in to view your saved watchlist.";return}const {data,error}=await db.from("tz_watchlists").select("symbol,label").order("created_at",{ascending:false}).limit(12);let rows=data||[];if(error){try{rows=JSON.parse(localStorage.getItem("tz_watchlist_fallback_"+session.user.id)||"[]")}catch{rows=[]}}host.replaceChildren();if(error){const note=document.createElement("small");note.className="portfolio-note";note.textContent="Browser-only watchlist · Apply the platform database migration to sync across devices.";host.append(note)}if(!rows.length){const empty=document.createElement("p");empty.textContent="No saved symbols yet. Add instruments in Watchlist.";host.append(empty);return}for(const row of rows){const item=document.createElement("div");item.className="watch-row";const name=document.createElement("strong");name.textContent=row.label||row.symbol;const link=document.createElement("a");link.className="tag";link.href="research.html?symbol="+encodeURIComponent(row.symbol);link.textContent=row.symbol+" · Research ↗";item.append(name,link);host.append(item)}}catch{host.textContent="Could not load your watchlist. Open Watchlist to retry."}}
 async function loadDashboardPortfolio(){
  const host=document.getElementById("dashboard-portfolio"),db=window.tradzyraSupabase;
