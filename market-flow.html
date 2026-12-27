@@ -45,7 +45,7 @@ tbody tr:hover{background:#8b7cff14}.up{color:var(--flow-up)}.down{color:var(--f
  <div class="panel metric"><small>Market breadth</small><strong id="breadth">—</strong><small>Advancers / tracked pairs</small></div>
 </div>
 <div class="panel">
- <div class="toolbar"><label for="filter">Filter pairs</label><input id="filter" maxlength="20" placeholder="BTC, ETH, SOL…" autocomplete="off"><label for="sort">Sort</label><select id="sort"><option value="volume">Highest volume</option><option value="change">Largest move</option><option value="symbol">Symbol A–Z</option></select><button class="primary" id="refresh">Refresh now</button><span class="status" id="updated" role="status" aria-live="polite">Connecting to public market data…</span></div>
+ <div class="toolbar"><label for="filter">Filter pairs</label><input id="filter" maxlength="20" placeholder="BTC, ETH, SOL…" autocomplete="off"><label for="sort">Sort</label><select id="sort"><option value="volume">Highest quote volume</option><option value="base">Highest base volume</option><option value="trades">Most trades</option><option value="change">Largest move</option><option value="symbol">Symbol A–Z</option></select><button class="primary" id="refresh">Refresh now</button><span class="status" id="updated" role="status" aria-live="polite">Connecting to public market data…</span></div>
 </div>
 <div class="layout">
  <section class="panel"><h2>Market breadth river</h2><p>Relative movement across the highest-volume tracked pairs over the latest 24 hours.</p><div id="river" class="status">Loading market snapshot…</div></section>
@@ -96,7 +96,7 @@ function draw(){
  $('laggards').replaceChildren(...ranked.slice(-5).reverse().map(moverButton));
  const query=$('filter').value.trim().toUpperCase(),mode=$('sort').value;
  const visible=pairs.filter(p=>p.symbol.includes(query));
- visible.sort(mode==='change'?(a,b)=>b.priceChangePercent-a.priceChangePercent:mode==='symbol'?(a,b)=>a.symbol.localeCompare(b.symbol):(a,b)=>b.quoteVolume-a.quoteVolume);
+ visible.sort(mode==='change'?(a,b)=>b.priceChangePercent-a.priceChangePercent:mode==='symbol'?(a,b)=>a.symbol.localeCompare(b.symbol):mode==='base'?(a,b)=>b.baseVolume-a.baseVolume:mode==='trades'?(a,b)=>b.tradeCount-a.tradeCount:(a,b)=>b.quoteVolume-a.quoteVolume);
  const body=$('pairs');body.replaceChildren();
  if(!visible.length){const tr=el('tr'),td=el('td','status','No pairs match this filter.');td.colSpan=4;tr.append(td);body.append(tr)}
  visible.slice(0,100).forEach(p=>{const tr=el('tr');const btn=el('button','',p.symbol);btn.type='button';btn.dataset.pair=p.symbol;const first=el('td');first.append(btn);tr.append(first,el('td','',fmt(p.lastPrice,p.lastPrice<1?8:4)),el('td',p.priceChangePercent>=0?'up':'down',pct(p.priceChangePercent)),el('td','',fmt(p.quoteVolume/1e6,2)+'M'));body.append(tr)});
