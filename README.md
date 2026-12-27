@@ -10,6 +10,7 @@ TradZyra is an educational financial-markets platform. The development branch in
 - `login.html` — Google sign-in entry and phone OTP verification flow.
 - `markets.html` — TradingView widgets, Binance public crypto quotes, cloud-synced paper trading, browser price alerts, exportable practice backups, historical strategy testing with an equity-curve comparison against buy-and-hold, single-leg and multi-leg options payoff analysis, and futures P&L calculators.
 - `market-flow.html` — crypto market breadth, base/quote-volume leaders and laggards, 24-hour trade counts, aggregate turnover, filters, sorting, completed-candle price/volume structure and one-click watchlist saving.
+- `fno.html` — dedicated F&O workspace with TradingView continuous index-futures charts, a server-side NFO option-chain connector, Greeks modelling and futures risk/P&L tools. The option-chain and NFO quote feed remain disabled until the provider credentials and explicit web-display/exchange approvals are configured.
 - `market-terminal.html` — Binance Spot quotes, completed OHLC candlesticks (5m/15m/1h/4h/1d) with aligned base-volume bars and a line view, 20-level bid/ask depth, cumulative depth profile, best bid/ask prices and quantities, spread, visible bid/ask notional, book imbalance, recent trade tape, buyer-/seller-initiated summaries for the 25 most recent executions and one-click watchlist saving.
 - `data-sources.html` — public market-data coverage, source freshness and definitions for order-book and trade-flow metrics.
 - `research.html` — company fundamentals, technical summaries, India-equity and crypto heatmaps, economic calendar, market timeline and authenticated AI research with web search and source links.
@@ -33,9 +34,19 @@ TradZyra is an educational financial-markets platform. The development branch in
 - Authentication and database: Supabase.
 - Charts, screeners, heatmaps, technical summaries, economic calendar and news widgets: TradingView embeds.
 - Selected crypto market quotes and historical candles: Binance public market-data API.
+- Indian derivatives: TradingView continuous index-futures chart embeds. A Global Datafeeds NFO REST/WebSocket adapter is implemented server-side but remains approval-gated; see the F&O setup section below.
 - AI explanations: OpenAI Responses API, once the server-side key and database migration are configured.
 
 The public Supabase publishable key belongs in the browser configuration. Never place a Supabase service-role key or other privileged secret in frontend files.
+
+## Authentication and preview URLs
+
+Google OAuth redirects back to the same origin that started sign-in. This is important because the production domain and each Cloudflare Pages preview host have separate browser storage origins. In Supabase Authentication → URL Configuration, keep the Site URL set to the production URL and add these allowed Redirect URLs:
+
+- `https://tradzyra.pages.dev/**`
+- `https://*.tradzyra.pages.dev/**` for Cloudflare Pages preview subdomains.
+
+Use the production URL as the Site URL fallback. Keep the redirect allowlist restricted to the TradZyra domains; do not add broad wildcards for unrelated hosts.
 
 ## Authentication setup
 
@@ -60,6 +71,21 @@ The frontend validates international E.164 phone format and verifies the returne
 7. Add `OPENAI_API_KEY` as an encrypted Cloudflare Pages secret for both Production and Preview environments so the AI Research endpoint works on the live site and branch previews. Optionally set `OPENAI_MODEL`; the default is `gpt-6.2-sol`. Never add these secrets to frontend files.
 
 Do not set the admin role through browser code or user-editable metadata. The Admin Studio checks the claim for its interface, while database Row Level Security independently enforces read/write access. After the migration and owner-role grant, use Admin Studio → Platform feature controls to enable or hide supported modules across the public site; modules default to enabled until explicitly disabled.
+
+## F&O / NFO feed configuration
+
+The code includes a Global Datafeeds NFO adapter, but a normal single-subscriber API key is not enough to show that feed to other TradZyra users. The provider's published terms also restrict virtual-trading/simulation use unless the required exchange approval is obtained. Do not activate this feed until the provider and exchange have explicitly approved the intended multi-user website display and the platform's simulation context.
+
+After obtaining written permissions, add these encrypted Cloudflare Pages secrets for the required environments:
+
+- `GDF_REST_BASE_URL` — HTTPS REST API base URL provided by the vendor.
+- `GDF_WS_URL` — vendor's secure `wss://` WebSocket endpoint.
+- `GDF_ACCESS_KEY` — vendor API key.
+- `FNO_STREAM_SECRET` — independently generated secret of at least 32 random bytes.
+- `GDF_WEB_DISPLAY_APPROVED` — set to the exact string `true` only after written multi-user website display/redistribution approval.
+- `GDF_SIMULATION_APPROVED` — set to `true` only after the required exchange approval for simulation use.
+
+The feed status endpoint remains read-only and never returns secrets. The REST and WebSocket endpoints reject requests until both approval flags and required credentials are present. No live NFO data is fabricated when the connection is not configured.
 
 ## Data and simulation limitations
 
