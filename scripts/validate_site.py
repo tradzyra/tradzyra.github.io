@@ -80,7 +80,7 @@ for page in HTML_FILES:
         "market-flow.html": ["pairs", "leaders", "laggards", "river", "price-chart", "total-turnover", "total-trades", "save-detail-watchlist", "detail-watchlist-status"],
         "markets.html": [
             "strategy-spot", "strategy-preset", "strategy-legs", "strategy-summary",
-            "strategy-chart", "strategy-scenarios", "save-strategy", "load-strategy",
+            "strategy-chart", "strategy-scenarios", "save-strategy", "load-strategy", "save-chart-watchlist", "chart-watchlist-status",
             "delete-strategy", "export-strategy", "calculate-strategy",
         ],
         "learn.html": [
