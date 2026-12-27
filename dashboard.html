@@ -619,6 +619,7 @@ drawDashboardChart();
 renderNativeMarketPanel(document.getElementById("dashboard-screener"),"screener");
 async function loadDashboardWatchlist(){
  const host=document.getElementById("dashboard-watchlist"),db=window.tradzyraSupabase;
+ if(host._tzWatchTimer)clearInterval(host._tzWatchTimer);host._tzWatchTimer=null;
  if(!db){host.textContent="Watchlist service unavailable. Open Watchlist to retry.";return}
  try{
   const {data:{session},error:sessionError}=await db.auth.getSession();
@@ -644,7 +645,7 @@ async function loadDashboardWatchlist(){
    const info=document.createElement("div");info.style.cssText="min-width:0;display:grid;gap:4px";
    const name=document.createElement("strong");name.textContent=row.label||symbol;name.style.cssText="font-size:11px;overflow-wrap:anywhere";
    const meta=document.createElement("small");meta.className="portfolio-note";
-   if(quote){const pct=Number(quote.priceChangePercent);meta.textContent=dashFmt(quote.lastPrice)+" USDT · "+(pct>=0?"+":"")+pct.toFixed(2)+"% (24h)";meta.style.color=pct>=0?"#28d69b":"#ff647c"}
+   if(quote){const pct=Number(quote.priceChangePercent);meta.dataset.watchPair=pair;meta.textContent=dashFmt(quote.lastPrice)+" USDT · "+(pct>=0?"+":"")+pct.toFixed(2)+"% (24h)";meta.style.color=pct>=0?"#28d69b":"#ff647c"}
    else meta.textContent=symbol+" · Provider quote unavailable in native dashboard";
    info.append(name,meta);
    const actions=document.createElement("div");actions.style.cssText="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end";
@@ -654,6 +655,19 @@ async function loadDashboardWatchlist(){
    if(supported.has(pair)){const terminal=document.createElement("a");terminal.className="tag";terminal.href="market-terminal.html?pair="+encodeURIComponent(pair);terminal.textContent="Terminal";actions.append(terminal)}
    item.append(info,actions);host.append(item);
   });
+  if(watchPairs.length){
+   host._tzWatchTimer=setInterval(async()=>{
+    if(document.hidden)return;
+    const targets=[...host.querySelectorAll("[data-watch-pair]")].map(node=>node.dataset.watchPair).filter(pair=>supported.has(pair));
+    if(!targets.length)return;
+    try{
+     const response=await fetch("https://data-api.binance.vision/api/v3/ticker/24hr?symbols="+encodeURIComponent(JSON.stringify([...new Set(targets)])),{cache:"no-store"});
+     if(!response.ok)throw new Error("Quote refresh "+response.status);
+     const quotes=await response.json(),latest=new Map(quotes.map(quote=>[quote.symbol,quote]));
+     host.querySelectorAll("[data-watch-pair]").forEach(node=>{const quote=latest.get(node.dataset.watchPair);if(!quote)return;const pct=Number(quote.priceChangePercent);node.textContent=dashFmt(quote.lastPrice)+" USDT · "+(pct>=0?"+":"")+pct.toFixed(2)+"% (24h)";node.style.color=pct>=0?"#28d69b":"#ff647c"});
+    }catch(error){console.warn("TradZyra dashboard watchlist refresh failed",error)}
+   },15000);
+  }
  }catch{host.textContent="Could not load your watchlist. Open Watchlist to retry."}
 }
 async function loadDashboardPortfolio(){
