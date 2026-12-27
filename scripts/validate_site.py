@@ -71,7 +71,7 @@ for page in HTML_FILES:
     parser = SiteParser()
     page_text = page.read_text(encoding="utf-8")
     parser.feed(page_text)
-    if 'href="/favicon.svg?v=1"' not in page_text:
+    if not re.search(r'<link\b(?=[^>]*\brel=["\']icon["\'])(?=[^>]*\bhref=["\']/favicon\.svg(?:\?v=\d+)?["\'])[^>]*>', page_text):
         errors.append(f"{page.name}: TradZyra browser-tab favicon is missing")
     if "data-icon=" in page_text and "icons.js" not in parser.links:
         errors.append(f"{page.name}: icon placeholders require the shared icons.js renderer")
@@ -83,7 +83,7 @@ for page in HTML_FILES:
     required_ids = {
         "index.html": ["menu-toggle", "primary-nav"],
         "dashboard.html": ["dashboard-sidebar", "mobile-menu-toggle", "sidebar-backdrop"],
-        "fno.html": ["future-select", "future-interval", "future-chart", "external-future-chart", "chain-product", "chain-expiry", "chain-strike", "chain-depth", "connect-chain", "disconnect-chain", "chain-status", "chain-rows", "futures-quotes", "bs-spot", "bs-strike", "bs-iv", "bs-rate", "bs-days", "calculate-greeks", "greek-results", "fut-entry", "fut-mark", "fut-contracts", "fut-lot", "calculate-futures", "fut-results"],
+        "fno.html": ["future-select", "future-interval", "future-chart", "toggle-chart-size", "chain-product", "chain-expiry", "chain-strike", "chain-depth", "connect-chain", "disconnect-chain", "chain-status", "chain-rows", "futures-quotes", "bs-spot", "bs-strike", "bs-iv", "bs-rate", "bs-days", "calculate-greeks", "greek-results", "fut-entry", "fut-mark", "fut-contracts", "fut-lot", "calculate-futures", "fut-results"],
         "market-terminal.html": ["pair", "depth-chart", "price-candles", "chart-timeframe", "candle-readout", "candle-status", "bestbid", "bestask", "bestbidqty", "bestaskqty", "spread", "bidnotional", "asknotional", "tape-buy-qty", "tape-sell-qty", "tape-count", "save-watchlist", "watchlist-save-status"],
         "market-flow.html": ["pairs", "leaders", "laggards", "river", "price-chart", "total-turnover", "total-trades", "save-detail-watchlist", "detail-watchlist-status"],
         "markets.html": [
