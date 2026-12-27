@@ -166,7 +166,7 @@ async function connectChain(){
   session=await getSession();if(!session)throw Error('Sign in first. The market-data connection is account-restricted.');
   const product=$('chain-product').value,expiry=$('chain-expiry').value,strike=Number($('chain-strike').value),depth=Number($('chain-depth').value);
   if(!expiry||!(strike>0&&Number.isFinite(strike)))throw Error('Select an expiry and enter the centre strike.');
-  const date=new Date(expiry+'T00:00:00'),months=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],gdfExpiry=String(date.getUTCDate()).padStart(2,'0')+months[date.getUTCMonth()]+date.getUTCFullYear();
+  const [year,month,day]=expiry.split('-'),months=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],gdfExpiry=day+months[Number(month)-1]+year;
   const response=await fetch('/api/fno-ticket',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({product,expiry:gdfExpiry,strike,depth})});
   const ticket=await response.json();if(!response.ok)throw Error(ticket.message||'Secure feed ticket could not be created.');
   const scheme=location.protocol==='https:'?'wss:':'ws:',url=new URL('/api/fno-stream',location.href);url.protocol=scheme;url.searchParams.set('ticket',ticket.ticket);url.searchParams.set('product',product);url.searchParams.set('expiry',gdfExpiry);url.searchParams.set('strike',String(strike));url.searchParams.set('depth',String(depth));
@@ -190,8 +190,21 @@ function renderChainRow(row){
 }
 $('connect-chain').addEventListener('click',connectChain);$('disconnect-chain').addEventListener('click',()=>{if(chainSocket)chainSocket.close(1000,'Disconnected by user')});
 async function checkFeed(){
- try{const response=await fetch('/api/fno-quotes',{cache:'no-store'});const payload=await response.json();if(response.ok){$('feed-badge').textContent='NFO provider ready';$('feed-badge').className='badge live';$('chain-status').textContent='Authorised NFO provider is configured. Sign in to connect your personal stream.'}else{$('feed-badge').textContent='NFO feed not connected';$('feed-badge').className='badge warn';$('chain-status').textContent=payload.message||'An exchange-authorised feed must be configured before live options data can be displayed.'}}
- catch{$('feed-badge').textContent='NFO feed unavailable';$('feed-badge').className='badge warn'}
+ try{
+  const response=await fetch('/api/fno-feed-status',{headers:{Accept:'application/json'},cache:'no-store'});
+  const payload=await response.json();
+  if(!response.ok)throw Error(payload.message||'Feed status unavailable.');
+  if(payload.ready){
+   $('feed-badge').textContent='NFO feed configured';$('feed-badge').className='badge live';
+   $('chain-status').textContent='Authorised NFO connection configured. Sign in and select an expiry and centre strike to connect your chain.';
+  }else{
+   $('feed-badge').textContent='NFO feed not configured';$('feed-badge').className='badge warn';
+   $('chain-status').textContent=payload.message||'The exchange data vendor and web-display entitlement must be configured first.';
+  }
+ }catch(error){
+  $('feed-badge').textContent='NFO feed unavailable';$('feed-badge').className='badge warn';
+  $('chain-status').textContent=error.message||'Could not check the NFO feed configuration.';
+ }
 }
 $('refresh-quotes').addEventListener('click',loadFuturesQuotes);
 renderChart();calculateGreeks();calculateFutures();checkFeed();loadFuturesQuotes();quoteRefreshTimer=setInterval(()=>{if(!document.hidden)loadFuturesQuotes()},30000);
