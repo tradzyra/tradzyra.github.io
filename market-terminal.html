@@ -22,7 +22,7 @@
 (()=>{'use strict';
 const API='https://data-api.binance.vision/api/v3/',$=id=>document.getElementById(id);
 let pair='BTCUSDT',socket=null,reconnectTimer=null,reconnectDelay=1000,manualClose=false,snapshotToken=0;const tapeTrades=new Map();
-const n=(v,d=2)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:d}),price=v=>{const x=Number(v);return n(x,x<0.01?8:x<1?6:2)},qty=v=>n(v,5),usd=v=>'$'+n(v,2);
+const n=(v,d=2)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:d}),price=v=>{const x=Number(v);return n(x,x<0.01?8:x<1?6:2)},qty=v=>n(v,5),usd=v=>n(v,2)+' USDT';
 async function get(path){const r=await fetch(API+path,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Exchange response '+r.status);return r.json()}
 function set(id,value,cls){const e=$(id);e.textContent=value;if(cls)e.className=cls}
 function renderDepth(b,a){
