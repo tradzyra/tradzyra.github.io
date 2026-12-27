@@ -150,6 +150,9 @@ for page in HTML_FILES:
             errors.append("markets.html: Market Watch must render exchange-supplied quantities, base volume and trade count")
         if "MARKET_PAIRS=" not in page_text or "ticker/24hr?symbols=" not in page_text:
             errors.append("markets.html: the fixed instrument workspace must request only its tracked Binance symbols")
+        for marker in ("function showUnavailable()", "Open native Market Terminal", "Open native Market Flow", "12000"):
+            if marker not in page_text:
+                errors.append(f"markets.html: missing chart/widget failure handling {marker}")
         for market_symbol in ("ADAUSDT", "LTCUSDT", "SUIUSDT", "PEPEUSDT", "SHIBUSDT"):
             if market_symbol not in page_text:
                 errors.append(f"markets.html: paper trading, alerts and zone scanner must include {market_symbol}")
