@@ -173,6 +173,25 @@ if sitemap_file.exists():
     except ET.ParseError as error:
         errors.append(f"sitemap.xml: invalid XML: {error}")
 
+market_data_doc = ROOT / "MARKET_DATA.md"
+if not market_data_doc.exists():
+    errors.append("MARKET_DATA.md: market-data source and licensing documentation is missing")
+else:
+    market_data_text = market_data_doc.read_text(encoding="utf-8")
+    for required_heading in ["Current source coverage", "Adapter contract", "Licensing and operational controls"]:
+        if required_heading not in market_data_text:
+            errors.append(f"MARKET_DATA.md: missing required section {required_heading}")
+
+admin_status_file = ROOT / "functions" / "api" / "admin-status.js"
+if not admin_status_file.exists():
+    errors.append("functions/api/admin-status.js: authenticated admin health endpoint is missing")
+else:
+    admin_status = admin_status_file.read_text(encoding="utf-8")
+    if 'user.app_metadata?.role !== "admin"' not in admin_status:
+        errors.append("functions/api/admin-status.js: administrator role verification is missing")
+    if '"Cache-Control": "no-store"' not in admin_status:
+        errors.append("functions/api/admin-status.js: health responses must not be cached")
+
 robots_file = ROOT / "robots.txt"
 if robots_file.exists():
     robots = robots_file.read_text(encoding="utf-8")
