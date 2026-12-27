@@ -125,13 +125,13 @@ async function loadDetail(symbol){
  try{
   const interval=$('timeframe').value,k=await getJSON(API+'klines?symbol='+encodeURIComponent(symbol)+'&interval='+interval+'&limit=80');
   if(token!==detailToken)return;
-  const bars=k.slice(0,-1).map(row=>({o:+row[1],h:+row[2],l:+row[3],c:+row[4],v:+row[5]})).filter(x=>[x.o,x.h,x.l,x.c,x.v].every(Number.isFinite));
+  const bars=k.slice(0,-1).map(row=>({t:+row[0],o:+row[1],h:+row[2],l:+row[3],c:+row[4],v:+row[5]})).filter(x=>[x.t,x.o,x.h,x.l,x.c,x.v].every(Number.isFinite));
   if(!bars.length)throw new Error('No completed candles returned.');
   const svg=$('price-chart');svg.replaceChildren();const ns='http://www.w3.org/2000/svg',lo=Math.min(...bars.map(x=>x.l)),hi=Math.max(...bars.map(x=>x.h)),span=hi-lo||1;
   const y=v=>248-(v-lo)/span*220;
   for(let i=0;i<=4;i++){const gy=20+i*55,line=document.createElementNS(ns,'line');line.setAttribute('x1','36');line.setAttribute('x2','875');line.setAttribute('y1',gy);line.setAttribute('y2',gy);line.setAttribute('stroke','#243247');svg.append(line)}
   const maxVolume=Math.max(...bars.map(b=>b.v))||1;bars.forEach((b,i)=>{const x=42+i*(820/Math.max(1,bars.length-1)),color=b.c>=b.o?'#39d6a2':'#ff647c',volume=document.createElementNS(ns,'rect');volume.setAttribute('x',x-3.5);volume.setAttribute('width','7');volume.setAttribute('y',276-(b.v/maxVolume)*24);volume.setAttribute('height',Math.max(1,(b.v/maxVolume)*24));volume.setAttribute('fill',color);volume.setAttribute('opacity','.38');svg.append(volume);const wick=document.createElementNS(ns,'line');wick.setAttribute('x1',x);wick.setAttribute('x2',x);wick.setAttribute('y1',y(b.h));wick.setAttribute('y2',y(b.l));wick.setAttribute('stroke',color);wick.setAttribute('stroke-width','1.5');svg.append(wick);const rect=document.createElementNS(ns,'rect');rect.setAttribute('x',x-3.5);rect.setAttribute('width','7');rect.setAttribute('y',y(Math.max(b.o,b.c)));rect.setAttribute('height',Math.max(1,Math.abs(y(b.o)-y(b.c))));rect.setAttribute('fill',color);svg.append(rect)});
-  const last=bars.at(-1),label=el('span','', 'Latest completed close: '+fmt(last.c,last.c<1?8:4)+' · '+bars.length+' candles');
+  const last=bars.at(-1),label=el('span','', 'Latest completed close: '+fmt(last.c,last.c<1?8:4)+' · '+new Date(bars[0].t).toLocaleString()+' → '+new Date(last.t).toLocaleString()+' · '+bars.length+' completed candles');
   $('detail-status').replaceChildren(label);$('detail-status').dataset.loaded='yes';
  }catch(e){if(token!==detailToken)return;$('detail-status').textContent=e.message||'Could not load candle history.'}
 }
