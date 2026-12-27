@@ -53,7 +53,8 @@ export async function onRequestGet({ request, env }) {
       },
       notes: {
         platformDatabase: databaseReady ? null : "Run supabase-platform.sql and verify table permissions.",
-        aiResearch: env.OPENAI_API_KEY ? null : "Add OPENAI_API_KEY as a Cloudflare Pages secret for the required environments."
+        aiResearch: env.OPENAI_API_KEY ? null : "Add OPENAI_API_KEY as a Cloudflare Pages secret for the required environments.",
+        cryptoMarketData: binanceResponse?.ok ? null : "The Binance public market-data ping failed; check network access or provider availability."
       }
     });
   } catch (error) {
