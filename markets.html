@@ -65,7 +65,8 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:ri
 const $=id=>document.getElementById(id),API='https://data-api.binance.vision/api/v3/',db=window.tradzyraSupabase;
 let cloudUserId=null,cloudReady=false,cloudSyncEnabled=false,cloudSaveQueue=Promise.resolve();
 let tickers=[],lastUpdate=0,account={cash:10000,holdings:{},trades:[],journal:[]};
-let priceAlerts=[];try{const savedAlerts=JSON.parse(localStorage.getItem('tz_price_alerts_v1'));if(Array.isArray(savedAlerts))priceAlerts=savedAlerts.filter(a=>a&&typeof a.id==='string'&&typeof a.symbol==='string'&&['above','below'].includes(a.direction)&&Number.isFinite(a.target)&&!a.triggered)}catch{}
+let priceAlerts=[],priceAlertStorageKey=null;
+function loadPriceAlerts(ownerId){priceAlertStorageKey=ownerId?'tz_price_alerts_user_'+ownerId:'tz_price_alerts_guest_v1';priceAlerts=[];try{const saved=JSON.parse(localStorage.getItem(priceAlertStorageKey)||'[]');if(Array.isArray(saved))priceAlerts=saved.filter(a=>a&&typeof a.id==='string'&&typeof a.symbol==='string'&&['above','below'].includes(a.direction)&&Number.isFinite(a.target)&&!a.triggered)}catch{}renderAlerts();$('add-alert').disabled=false}
 try{const saved=JSON.parse(localStorage.getItem('tz_paper_v1'));if(saved&&Number.isFinite(saved.cash)&&saved.holdings)account=saved}catch{}if(!Array.isArray(account.trades))account.trades=[];if(!Array.isArray(account.journal))account.journal=[];
 const money=v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:4});
 function widget(el,name,config){const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-'+name+'.js';s.async=true;s.textContent=JSON.stringify({colorTheme:'dark',theme:'dark',locale:'en',width:'100%',height:560,...config});el.replaceChildren();el.className='tradingview-widget-container';const mount=document.createElement('div');mount.className='tradingview-widget-container__widget';el.append(mount,s)}
@@ -78,11 +79,12 @@ $('save-chart-watchlist').onclick=async()=>{const button=$('save-chart-watchlist
 $('load-chart').onclick=drawChart;$('quick').onchange=()=>{if($('quick').value){$('symbol').value=$('quick').value;drawChart()}};drawChart();
 function save(){const snapshot=JSON.parse(JSON.stringify(account));if(cloudUserId){localStorage.setItem('tz_paper_user_'+cloudUserId,JSON.stringify(snapshot));localStorage.setItem('tz_paper_owner_v1',cloudUserId);localStorage.removeItem('tz_paper_v1')}else{localStorage.setItem('tz_paper_v1',JSON.stringify(snapshot))}if(cloudReady&&cloudSyncEnabled&&cloudUserId&&db){cloudSaveQueue=cloudSaveQueue.then(async()=>{const {error}=await db.from('tz_paper_accounts').upsert({user_id:cloudUserId,state:snapshot,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)$('paper-sync-status').textContent='Cloud sync failed; local backup is safe. '+error.message;else $('paper-sync-status').textContent='Cloud sync active · saved to your account.'}).catch(()=>{$('paper-sync-status').textContent='Cloud sync failed; local backup is safe.'})}}
 async function initPaperSync(){
-  if(!db){$('paper-sync-status').textContent='Browser-only practice account · sign in to enable cloud sync.';cloudReady=true;return}
+  if(!db){loadPriceAlerts(null);$('paper-sync-status').textContent='Browser-only practice account · sign in to enable cloud sync.';cloudReady=true;return}
   try{
     const {data:{session},error:sessionError}=await db.auth.getSession();
-    if(sessionError||!session){$('paper-sync-status').textContent='Browser-only practice account · sign in to enable cloud sync.';cloudReady=true;return}
+    if(sessionError||!session){loadPriceAlerts(null);$('paper-sync-status').textContent='Browser-only practice account · sign in to enable cloud sync.';cloudReady=true;return}
     cloudUserId=session.user.id;
+    loadPriceAlerts(cloudUserId);
     const userKey='tz_paper_user_'+cloudUserId,previousOwner=localStorage.getItem('tz_paper_owner_v1');
     let userLocal=null;try{userLocal=JSON.parse(localStorage.getItem(userKey)||'null')}catch{}
     if(userLocal&&Number.isFinite(userLocal.cash)&&userLocal.holdings){account={cash:userLocal.cash,holdings:userLocal.holdings,trades:Array.isArray(userLocal.trades)?userLocal.trades:[],journal:Array.isArray(userLocal.journal)?userLocal.journal:[]}}
@@ -100,12 +102,12 @@ async function initPaperSync(){
     }
     localStorage.setItem(userKey,JSON.stringify(account));localStorage.setItem('tz_paper_owner_v1',cloudUserId);localStorage.removeItem('tz_paper_v1');
     cloudReady=true;renderPaper();
-  }catch{$('paper-sync-status').textContent='Cloud sync unavailable; local practice remains available.';cloudSyncEnabled=false;cloudReady=true}
+  }catch{loadPriceAlerts(cloudUserId);$('paper-sync-status').textContent='Cloud sync unavailable; local practice remains available.';cloudSyncEnabled=false;cloudReady=true}
 }
 function renderPaper(){ $('cash').textContent=money(account.cash)+' USDT';const body=$('holdings');body.replaceChildren();const holdings=Object.entries(account.holdings);for(const [symbol,quantity] of holdings){const quote=tickers.find(item=>item.symbol===symbol),tr=document.createElement('tr');[symbol,money(quantity),quote?money(quantity*Number(quote.bidPrice)):'Quote unavailable'].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td)});body.append(tr)}if(!holdings.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent='No holdings yet.';tr.append(td);body.append(tr)}renderTradeHistory();renderJournal()}
 function renderTradeHistory(){const body=$('trade-history');if(!body)return;body.replaceChildren();account.trades.slice(-12).reverse().forEach(t=>{const tr=document.createElement('tr');[new Date(t.at).toLocaleString(),t.side.toUpperCase(),t.symbol,money(t.quantity),money(t.price)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});body.append(tr)});if(!body.children.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='No simulated trades recorded yet.';tr.append(td);body.append(tr)}}
 function renderJournal(){const body=$('journal-rows');if(!body)return;body.replaceChildren();account.journal.slice(-50).reverse().forEach(t=>{const tr=document.createElement('tr');[new Date(t.at).toLocaleString(),t.symbol,t.side,money(t.quantity),money(t.price),t.note||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});body.append(tr)});if(!body.children.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='No research notes yet.';tr.append(td);body.append(tr)}}
-function saveAlerts(){localStorage.setItem('tz_price_alerts_v1',JSON.stringify(priceAlerts))}
+function saveAlerts(){if(priceAlertStorageKey)localStorage.setItem(priceAlertStorageKey,JSON.stringify(priceAlerts))}
 function renderAlerts(){const root=$('alert-list');root.replaceChildren();if(!priceAlerts.length){root.textContent='No active alerts.';return}for(const a of priceAlerts){const row=document.createElement('div');row.className='row';const label=document.createElement('span');label.textContent=a.symbol+' · '+(a.direction==='above'?'above ':'below ')+money(a.target);const remove=document.createElement('button');remove.textContent='Remove';remove.onclick=()=>{priceAlerts=priceAlerts.filter(x=>x.id!==a.id);saveAlerts();renderAlerts()};row.append(label,remove);root.append(row)}}
 function checkPriceAlerts(){for(const a of [...priceAlerts]){const t=tickers.find(x=>x.symbol===a.symbol);if(!t)continue;const price=Number(t.lastPrice);if((a.direction==='above'&&price>=a.target)||(a.direction==='below'&&price<=a.target)){priceAlerts=priceAlerts.filter(x=>x.id!==a.id);saveAlerts();renderAlerts();$('alert-status').textContent='Price alert triggered: '+a.symbol+' reached '+money(price);if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification('TradZyra price alert',{body:a.symbol+' reached '+money(price)});}}}
 $('add-alert').onclick=async()=>{const symbol=$('alert-pair').value,direction=$('alert-direction').value,target=Number($('alert-price').value);if(!(target>0&&Number.isFinite(target))){$('alert-status').textContent='Enter a valid target price.';return}if(typeof Notification!=='undefined'&&Notification.permission==='default'){try{await Notification.requestPermission()}catch{}}priceAlerts.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),symbol,direction,target,triggered:false});saveAlerts();renderAlerts();$('alert-price').value='';$('alert-status').textContent='Alert saved in this browser. Keep this page open; browser notifications '+(typeof Notification!=='undefined'&&Notification.permission==='granted'?'are enabled.':'are not enabled.')};
@@ -214,8 +216,8 @@ async function scanZones(){const pair=$('zone-pair').value,interval=$('zone-time
 
 $('login').onclick=()=>{if(typeof window.tradzyraSignInWithGoogle==='function')window.tradzyraSignInWithGoogle();else alert('Login is not available right now.')}
 ['buy','sell','reset'].forEach(id=>$(id).disabled=true);
+$('add-alert').disabled=true;
 initPaperSync().finally(()=>['buy','sell','reset'].forEach(id=>$(id).disabled=false));
 renderPaper();
-renderAlerts();
 loadCoins();
 </script></body></html>
