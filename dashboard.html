@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script defer src="icons.js"></script>
 
 <style>
 :root {
@@ -269,24 +269,24 @@ td:last-child{text-align:right}
   <a class="logo" href="dashboard.html" aria-label="TradZyra dashboard">Trad<span>Zyra</span></a>
 
   <div class="nav-label">TRADE &amp; TRACK</div>
-  <a class="nav-link active" href="dashboard.html"><i data-lucide="layout-dashboard"></i> Overview</a>
-  <a class="nav-link chart-entry" href="#chart-desk"><i data-lucide="candlestick-chart"></i> Charts</a>
-  <a class="nav-link" href="markets.html" data-feature="markets"><i data-lucide="chart-no-axes-combined"></i> Markets</a>
-  <a class="nav-link" href="fno.html" data-feature="derivatives"><i data-lucide="calculator"></i> F&amp;O Studio</a>
-  <a class="nav-link" href="market-terminal.html" data-feature="markets"><i data-lucide="activity"></i> Market Terminal</a>
-  <a class="nav-link" href="market-flow.html" data-feature="markets"><i data-lucide="waves"></i> Market Flow</a>
-  <a class="nav-link" href="watchlist.html" data-feature="watchlist"><i data-lucide="bookmark"></i> Watchlist</a>
-  <a class="nav-link" href="portfolio.html" data-feature="paper_trading"><i data-lucide="briefcase-business"></i> Portfolio</a>
+  <a class="nav-link active" href="dashboard.html"><i data-icon="layout-dashboard"></i> Overview</a>
+  <a class="nav-link chart-entry" href="#chart-desk"><i data-icon="candlestick-chart"></i> Charts</a>
+  <a class="nav-link" href="markets.html" data-feature="markets"><i data-icon="chart-no-axes-combined"></i> Markets</a>
+  <a class="nav-link" href="fno.html" data-feature="derivatives"><i data-icon="calculator"></i> F&amp;O Studio</a>
+  <a class="nav-link" href="market-terminal.html" data-feature="markets"><i data-icon="activity"></i> Market Terminal</a>
+  <a class="nav-link" href="market-flow.html" data-feature="markets"><i data-icon="waves"></i> Market Flow</a>
+  <a class="nav-link" href="watchlist.html" data-feature="watchlist"><i data-icon="bookmark"></i> Watchlist</a>
+  <a class="nav-link" href="portfolio.html" data-feature="paper_trading"><i data-icon="briefcase-business"></i> Portfolio</a>
 
   <div class="nav-label">RESEARCH &amp; LEARN</div>
-  <a class="nav-link" href="markets.html#stocks" data-feature="markets"><i data-lucide="trending-up"></i> Market Movers</a>
-  <a class="nav-link" href="markets.html#lab" data-feature="markets"><i data-lucide="flask-conical"></i> Strategy Lab</a>
-  <a class="nav-link" href="learn.html" data-feature="learning"><i data-lucide="graduation-cap"></i> Learning</a>
-  <a class="nav-link" href="research.html" data-feature="research"><i data-lucide="sparkles"></i> Research</a>
+  <a class="nav-link" href="markets.html#stocks" data-feature="markets"><i data-icon="trending-up"></i> Market Movers</a>
+  <a class="nav-link" href="markets.html#lab" data-feature="markets"><i data-icon="flask-conical"></i> Strategy Lab</a>
+  <a class="nav-link" href="learn.html" data-feature="learning"><i data-icon="graduation-cap"></i> Learning</a>
+  <a class="nav-link" href="research.html" data-feature="research"><i data-icon="sparkles"></i> Research</a>
 
   <div class="nav-label">ACCOUNT</div>
-  <a class="nav-link" href="data-sources.html"><i data-lucide="database"></i> Data Sources</a>
-  <a class="nav-link" href="account.html"><i data-lucide="settings"></i> Settings</a>
+  <a class="nav-link" href="data-sources.html"><i data-icon="database"></i> Data Sources</a>
+  <a class="nav-link" href="account.html"><i data-icon="settings"></i> Settings</a>
 
   <div class="sidebar-bottom">
     <div class="profile" id="account">
@@ -302,8 +302,8 @@ td:last-child{text-align:right}
     <div class="breadcrumb">Workspace / <span>Overview</span></div>
     <div class="top-actions">
       <div class="market-status"><span class="dot"></span> Educational workspace</div>
-      <button class="icon-btn mobile-menu" id="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="dashboard-sidebar"><i data-lucide="menu"></i></button>
-      <button class="icon-btn" aria-label="Notifications"><i data-lucide="bell"></i></button>
+      <button class="icon-btn mobile-menu" id="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="dashboard-sidebar"><i data-icon="menu"></i></button>
+      <button class="icon-btn" aria-label="Notifications"><i data-icon="bell"></i></button>
     </div>
   </header>
 
@@ -316,10 +316,10 @@ td:last-child{text-align:right}
   </section>
 
   <nav class="workspace-launcher" aria-label="Trading workspace shortcuts">
-    <a class="workspace-link workspace-link-primary" href="#chart-desk"><i data-lucide="candlestick-chart"></i><span><strong>Open Charts</strong><small>Choose an instrument &amp; timeframe</small></span><b>→</b></a>
-    <a class="workspace-link" href="fno.html" data-feature="derivatives"><i data-lucide="calculator"></i><span><strong>F&amp;O Studio</strong><small>Index futures &amp; options tools</small></span><b>→</b></a>
-    <a class="workspace-link" href="market-terminal.html" data-feature="markets"><i data-lucide="activity"></i><span><strong>Market Terminal</strong><small>Crypto quotes, depth &amp; trades</small></span><b>→</b></a>
-    <a class="workspace-link" href="market-flow.html" data-feature="markets"><i data-lucide="waves"></i><span><strong>Market Flow</strong><small>Volume, breadth &amp; movers</small></span><b>→</b></a>
+    <a class="workspace-link workspace-link-primary" href="#chart-desk"><i data-icon="candlestick-chart"></i><span><strong>Open Charts</strong><small>Choose an instrument &amp; timeframe</small></span><b>→</b></a>
+    <a class="workspace-link" href="fno.html" data-feature="derivatives"><i data-icon="calculator"></i><span><strong>F&amp;O Studio</strong><small>Index futures &amp; options tools</small></span><b>→</b></a>
+    <a class="workspace-link" href="market-terminal.html" data-feature="markets"><i data-icon="activity"></i><span><strong>Market Terminal</strong><small>Crypto quotes, depth &amp; trades</small></span><b>→</b></a>
+    <a class="workspace-link" href="market-flow.html" data-feature="markets"><i data-icon="waves"></i><span><strong>Market Flow</strong><small>Volume, breadth &amp; movers</small></span><b>→</b></a>
   </nav>
 
   <section class="card chart-desk" id="chart-desk">
@@ -337,7 +337,7 @@ td:last-child{text-align:right}
       <label class="chart-field"><span>Timeframe</span><select id="dashboard-interval" class="select" aria-label="Select chart timeframe"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="60">1 hour</option><option value="240">4 hours</option><option value="D" selected>1 day</option><option value="W">1 week</option><option value="M">1 month</option></select></label>
       <button class="chart-action-btn" id="dashboard-apply-chart" type="button">Update chart</button>
     </div>
-    <div class="chart-hint"><i data-lucide="mouse-pointer-2"></i><span>Inside the chart: search symbols, switch candle intervals, add indicators, draw trendlines and compare instruments. Chart availability and delays depend on the provider.</span></div>
+    <div class="chart-hint"><i data-icon="mouse-pointer-2"></i><span>Inside the chart: search symbols, switch candle intervals, add indicators, draw trendlines and compare instruments. Chart availability and delays depend on the provider.</span></div>
     <div id="dashboard-chart" style="min-height:590px"></div>
   </section>
 
