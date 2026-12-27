@@ -13,7 +13,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 
 export async function onRequestGet({ request, env }) {
   const origin = request.headers.get("Origin");
-  if (!origin || !ALLOWED_ORIGIN.test(origin)) return json({ error: "Origin not allowed." }, 403);
+  if (origin && !ALLOWED_ORIGIN.test(origin)) return json({ error: "Origin not allowed." }, 403);
 
   const authorization = request.headers.get("Authorization") || "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
