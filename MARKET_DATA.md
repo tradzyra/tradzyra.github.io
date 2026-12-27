@@ -6,7 +6,7 @@ This document defines the source-of-truth rules for market data. A provider must
 
 | Asset class | Current source | What the platform can show | What is not currently available |
 |---|---|---|---|
-| Crypto spot | Binance public REST + WebSocket | Dashboard snapshot and tracked-pair movers; Market Terminal validates active USDT Spot symbols, then provides 24-hour ticker, recent trades, top-20 visible bid/ask depth, historical candles, live kline updates and volume | Full exchange-wide participant identities, private account data, execution |
+| Crypto spot | Binance public REST + WebSocket | Dashboard snapshot and tracked-pair movers; Market Flow aggregates the 60 highest-turnover eligible USDT pairs; Market Terminal validates active USDT Spot symbols, then provides 24-hour ticker, recent trades, top-20 visible bid/ask depth, historical candles, live kline updates and volume | Full exchange-wide participant identities, private account data, execution |
 | Global equities and indices | TradingView embeds | Provider-supported charts, screeners and embedded market widgets | A TradZyra-owned raw exchange feed, guaranteed real-time quotes or unrestricted redistribution |
 | Commodities and FX | TradingView embeds | Provider-supported chart widgets and symbols | TradZyra-owned raw depth, tick-by-tick trade tape or unrestricted redistribution |
 | NSE/BSE equities and F&O | No direct licensed feed configured | Embedded chart/widget coverage where the provider supports it | Authoritative live quote, Level 2 depth, order flow, option chain, OI and exchange volume APIs |
