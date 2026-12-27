@@ -113,7 +113,7 @@ for page in HTML_FILES:
         for route in ("/api/fno-feed-status", "/api/fno-quotes", "/api/fno-ticket", "/api/fno-stream"):
             if route not in page_text:
                 errors.append(f"fno.html: missing live-data integration route {route}")
-        for marker in ("TradingView could not load", "Retry chart", "did not create a chart frame"):
+        for marker in ("TradingView could not load", "Retry chart", "did not create a chart frame", "Open in Markets workspace"):
             if marker not in page_text:
                 errors.append(f"fno.html: missing chart failure/retry handling {marker}")
         for symbol in ("NSE:NIFTY1!", "NSE:BANKNIFTY1!", "NSE:FINNIFTY1!", "NSE:MIDCPNIFTY1!", "BSE:BSX1!"):
