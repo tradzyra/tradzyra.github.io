@@ -101,6 +101,8 @@ for page in HTML_FILES:
     if missing_ids:
         errors.append(f"{page.name}: missing required UI elements: {', '.join(missing_ids)}")
 
+    if page.name == "market-terminal.html" and "t.forEach(addTrade)" not in page_text:
+        errors.append("market-terminal.html: recent executions must be ingested chronologically so the rolling tape remains newest-first")
     if page.name == "markets.html":
         if "tz_price_alerts_v1" in page_text:
             errors.append("markets.html: shared price-alert storage key must not be used across accounts")
