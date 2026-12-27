@@ -139,6 +139,12 @@ for page in HTML_FILES:
     if page.name == "index.html":
         if 'id="account-actions"' not in page_text or "Open Dashboard" not in page_text:
             errors.append("index.html: signed-in visitors must be shown a direct dashboard action")
+    if page.name == "markets.html":
+        for marker in ("<th>Last price</th>", "<th>Bid qty</th>", "<th>Ask qty</th>", "<th>24h high</th>", "<th>24h low</th>", "<th>Base volume</th>", "<th>Quote turnover</th>", "<th>Trades</th>", "market-terminal.html?pair="):
+            if marker not in page_text:
+                errors.append(f"markets.html: missing complete crypto market-watch field or terminal action {marker}")
+        if "money(t.bidQty)" not in page_text or "money(t.askQty)" not in page_text or "money(t.volume)" not in page_text or "money(t.count,0)" not in page_text:
+            errors.append("markets.html: Market Watch must render exchange-supplied quantities, base volume and trade count")
     if page.name == "market-flow.html":
         for marker in ("baseVolume:Number(p.volume)", "tradeCount:Number(p.count)", "Trades (24h)", "Base volume", "Quote volume"):
             if marker not in page_text:
