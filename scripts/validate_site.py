@@ -133,6 +133,9 @@ for page in HTML_FILES:
                 errors.append(f"dashboard.html: missing native market-data functionality {marker}")
         if 'dashboardWidget("dashboard-overview"' in page_text or 'dashboardWidget("dashboard-screener"' in page_text:
             errors.append("dashboard.html: primary market panels must not depend on external widget embeds")
+        for marker in ("async function loadDashboardWatchlist()", "quoteMap=new Map", "market-terminal.html?pair=", "research.html?symbol=", "markets.html?symbol="):
+            if marker not in page_text:
+                errors.append(f"dashboard.html: missing actionable watchlist quote feature {marker}")
     if page.name == "index.html":
         if 'id="account-actions"' not in page_text or "Open Dashboard" not in page_text:
             errors.append("index.html: signed-in visitors must be shown a direct dashboard action")
