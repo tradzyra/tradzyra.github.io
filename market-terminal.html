@@ -90,7 +90,7 @@ async function refreshSnapshot(){
  const token=++snapshotToken,requestedPair=pair;set('connection','Refreshing '+requestedPair+' snapshot…');
  try{const [d,q,t]=await Promise.all([get('depth?symbol='+requestedPair+'&limit=20'),get('ticker/24hr?symbol='+requestedPair),get('trades?symbol='+requestedPair+'&limit=25')]);
  if(token!==snapshotToken||requestedPair!==pair)return;
- renderDepth(d.bids||[],d.asks||[]);renderQuote(q);const root=$('trades');root.replaceChildren();tapeTrades.clear();renderTapeTotals();t.slice().reverse().forEach(addTrade);
+ renderDepth(d.bids||[],d.asks||[]);renderQuote(q);const root=$('trades');root.replaceChildren();tapeTrades.clear();renderTapeTotals();t.forEach(addTrade);
  set('connection',socket&&socket.readyState===WebSocket.OPEN?'Live stream connected · snapshot refreshed':'Snapshot loaded · connecting live stream');
  }catch(e){if(token===snapshotToken)set('connection','Data update issue: '+e.message)}
 }
