@@ -68,7 +68,10 @@ for script_file in JS_FILES:
 
 for page in HTML_FILES:
     parser = SiteParser()
-    parser.feed(page.read_text(encoding="utf-8"))
+    page_text = page.read_text(encoding="utf-8")
+    parser.feed(page_text)
+    if "data-icon=" in page_text and "icons.js" not in parser.links:
+        errors.append(f"{page.name}: icon placeholders require the shared icons.js renderer")
 
     duplicate_ids = sorted({value for value in parser.ids if parser.ids.count(value) > 1})
     if duplicate_ids:
@@ -96,6 +99,15 @@ for page in HTML_FILES:
     missing_ids = sorted(set(required_ids.get(page.name, [])) - set(parser.ids))
     if missing_ids:
         errors.append(f"{page.name}: missing required UI elements: {', '.join(missing_ids)}")
+
+    if page.name == "markets.html":
+        if "tz_price_alerts_v1" in page_text:
+            errors.append("markets.html: shared price-alert storage key must not be used across accounts")
+        for key in ("tz_price_alerts_guest_v1", "tz_price_alerts_user_"):
+            if key not in page_text:
+                errors.append(f"markets.html: missing isolated price-alert storage key {key}")
+    if page.name == "account.html" and "tz_price_alerts_user_" not in page_text:
+        errors.append("account.html: price-alert export must use an account-specific local key")
 
     for feature in parser.features:
         if feature not in FEATURE_KEYS:
