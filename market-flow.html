@@ -62,7 +62,7 @@ tbody tr:hover{background:#8b7cff14}.up{color:var(--flow-up)}.down{color:var(--f
 const API='https://data-api.binance.vision/api/v3/';
 const $=id=>document.getElementById(id);
 const stable=/^(USDC|FDUSD|TUSD|USDP|DAI|EUR|USD1|RLUSD|USDE|XUSD|BFUSD)USDT$/;
-let pairs=[],selected='BTCUSDT',refreshing=false;
+let pairs=[],selected='BTCUSDT',refreshing=false,detailToken=0;
 const fmt=(v,d=2)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:d});
 const pct=v=>(Number(v)>0?'+':'')+fmt(v,2)+'%';
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
@@ -109,17 +109,17 @@ async function loadPairs(){
    .map(p=>({symbol:p.symbol,lastPrice:Number(p.lastPrice),priceChangePercent:Number(p.priceChangePercent),quoteVolume:Number(p.quoteVolume)}))
    .sort((a,b)=>b.quoteVolume-a.quoteVolume).slice(0,60);
   draw();$('updated').textContent='Updated '+new Date().toLocaleTimeString()+' · '+pairs.length+' pairs';
-  if(!pairs.some(p=>p.symbol===selected)&&pairs.length)selected=pairs[0].symbol;
-  if(!$('detail-status').dataset.loaded)loadDetail(selected);
+  const selectedMissing=!pairs.some(p=>p.symbol===selected);if(selectedMissing&&pairs.length){selected=pairs[0].symbol;loadDetail(selected)}else if(!$('detail-status').dataset.loaded)loadDetail(selected);
  }catch(e){$('updated').textContent=e.message||'Market data unavailable. Retry shortly.'}
  finally{refreshing=false}
 }
 async function loadDetail(symbol){
  if(!/^[A-Z0-9]{5,20}$/.test(symbol)||!symbol.endsWith('USDT'))return;
- selected=symbol;$('detail-title').textContent=symbol+' · Price structure';$('detail-subtitle').textContent='Recent completed '+$('timeframe').value+' candles from Binance.';
+ const token=++detailToken;selected=symbol;$('detail-title').textContent=symbol+' · Price structure';$('detail-subtitle').textContent='Recent completed '+$('timeframe').value+' candles from Binance.';
  $('detail-status').textContent='Loading candles…';$('detail-status').dataset.loaded='';
  try{
   const interval=$('timeframe').value,k=await getJSON(API+'klines?symbol='+encodeURIComponent(symbol)+'&interval='+interval+'&limit=80');
+  if(token!==detailToken)return;
   const bars=k.slice(0,-1).map(row=>({o:+row[1],h:+row[2],l:+row[3],c:+row[4],v:+row[5]})).filter(x=>[x.o,x.h,x.l,x.c,x.v].every(Number.isFinite));
   if(!bars.length)throw new Error('No completed candles returned.');
   const svg=$('price-chart');svg.replaceChildren();const ns='http://www.w3.org/2000/svg',lo=Math.min(...bars.map(x=>x.l)),hi=Math.max(...bars.map(x=>x.h)),span=hi-lo||1;
@@ -128,7 +128,7 @@ async function loadDetail(symbol){
   const maxVolume=Math.max(...bars.map(b=>b.v))||1;bars.forEach((b,i)=>{const x=42+i*(820/Math.max(1,bars.length-1)),color=b.c>=b.o?'#39d6a2':'#ff647c',volume=document.createElementNS(ns,'rect');volume.setAttribute('x',x-3.5);volume.setAttribute('width','7');volume.setAttribute('y',276-(b.v/maxVolume)*24);volume.setAttribute('height',Math.max(1,(b.v/maxVolume)*24));volume.setAttribute('fill',color);volume.setAttribute('opacity','.38');svg.append(volume);const wick=document.createElementNS(ns,'line');wick.setAttribute('x1',x);wick.setAttribute('x2',x);wick.setAttribute('y1',y(b.h));wick.setAttribute('y2',y(b.l));wick.setAttribute('stroke',color);wick.setAttribute('stroke-width','1.5');svg.append(wick);const rect=document.createElementNS(ns,'rect');rect.setAttribute('x',x-3.5);rect.setAttribute('width','7');rect.setAttribute('y',y(Math.max(b.o,b.c)));rect.setAttribute('height',Math.max(1,Math.abs(y(b.o)-y(b.c))));rect.setAttribute('fill',color);svg.append(rect)});
   const last=bars.at(-1),label=el('span','', 'Latest completed close: '+fmt(last.c,last.c<1?8:4)+' · '+bars.length+' candles');
   $('detail-status').replaceChildren(label);$('detail-status').dataset.loaded='yes';
- }catch(e){$('detail-status').textContent=e.message||'Could not load candle history.'}
+ }catch(e){if(token!==detailToken)return;$('detail-status').textContent=e.message||'Could not load candle history.'}
 }
 $('pairs').addEventListener('click',e=>{const b=e.target.closest('[data-pair]');if(b)loadDetail(b.dataset.pair)});
 $('leaders').addEventListener('click',e=>{const b=e.target.closest('[data-pair]');if(b)loadDetail(b.dataset.pair)});
