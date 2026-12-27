@@ -18,7 +18,7 @@ export async function onRequest({request,env}) {
  if(request.headers.get("Upgrade")?.toLowerCase()!=="websocket")return new Response("WebSocket upgrade required.",{status:426});
  const origin=request.headers.get("Origin");
  if(!origin||!ALLOWED_ORIGIN.test(origin))return new Response("Origin not allowed.",{status:403});
- if(env.GDF_WEB_DISPLAY_APPROVED!=="true"||!env.GDF_WS_URL||!env.GDF_ACCESS_KEY||!env.FNO_STREAM_SECRET)return new Response("Licensed NFO stream is not configured.",{status:503});
+ if(env.GDF_WEB_DISPLAY_APPROVED!=="true"||env.GDF_SIMULATION_APPROVED!=="true"||!env.GDF_WS_URL||!env.GDF_ACCESS_KEY||!env.FNO_STREAM_SECRET)return new Response("Licensed NFO stream and required display/simulation approvals are not configured.",{status:503});
  const url=new URL(request.url),ticket=await verifyTicket(url.searchParams.get("ticket"),env.FNO_STREAM_SECRET);
  if(!ticket)return new Response("Invalid or expired feed ticket.",{status:401});
  const product=url.searchParams.get("product"),expiry=url.searchParams.get("expiry")?.toUpperCase(),strike=Number(url.searchParams.get("strike")),depth=Number(url.searchParams.get("depth"));
