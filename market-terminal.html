@@ -43,7 +43,7 @@ function renderQuote(q){
  const left=[['Open',price(q.openPrice??q.o)],['Previous close',price(q.prevClosePrice??q.x)],['Absolute change',price(q.priceChange??q.p)],['Weighted average',price(q.weightedAvgPrice??q.w)],['First trade ID',q.firstId??q.F],['Last trade ID',q.lastId??q.L]];
  const right=[['Trade count',n(q.count??q.n,0)],['Best bid (ticker)',price(q.bidPrice??q.b)],['Best bid quantity',qty(q.bidQty??q.B)],['Best ask (ticker)',price(q.askPrice??q.a)],['Best ask quantity',qty(q.askQty??q.A)],['Price high/low range',price(low)+' — '+price(high)]];
  for(const [id,data] of [['stats-left',left],['stats-right',right]]){const root=$(id);root.replaceChildren();data.forEach(([k,v])=>{const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');a.textContent=k;b.textContent=v;tr.append(a,b);root.append(tr)})}
- set('timestamp','Last quote update: '+new Date().toLocaleTimeString()+' · 24-hour rolling statistics · live stream');
+ const sourceTime=Number(q.closeTime??q.C??q.E),sourceStamp=Number.isFinite(sourceTime)&&sourceTime>0?new Date(sourceTime).toLocaleTimeString():'not supplied';set('timestamp','Exchange event: '+sourceStamp+' · Received locally: '+new Date().toLocaleTimeString()+' · 24-hour rolling statistics');
 }
 function renderTapeTotals(){
  let buyQty=0,sellQty=0,buyValue=0,sellValue=0,buyCount=0,sellCount=0;
