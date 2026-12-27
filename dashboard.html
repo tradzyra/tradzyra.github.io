@@ -131,6 +131,7 @@ h1{font-family:Manrope,sans-serif;font-size:27px;letter-spacing:-.8px}
 .chart-action-btn:hover{filter:brightness(1.08)}
 .chart-hint{display:flex;align-items:center;gap:8px;padding:9px 11px;margin-bottom:9px;border:1px solid #263b4d;border-radius:8px;background:#0c1724;color:#9aabc0;font-size:10px;line-height:1.5}
 .chart-hint i{width:15px;height:15px;color:var(--green);flex-shrink:0}
+.widget-status{padding:12px 14px;margin:10px 0;color:var(--muted);font-size:12px;border:1px dashed var(--border);border-radius:8px;background:#0b1421;min-height:42px}
 .section-title{
   font-family:Manrope,sans-serif;font-size:14px;
   font-weight:700;margin-bottom:15px;
@@ -265,11 +266,11 @@ td:last-child{text-align:right}
 <div class="app">
 
 <aside class="sidebar" id="dashboard-sidebar">
-  <a class="logo" href="index.html">Trad<span>Zyra</span></a>
+  <a class="logo" href="dashboard.html" aria-label="TradZyra dashboard">Trad<span>Zyra</span></a>
 
   <div class="nav-label">TRADE &amp; TRACK</div>
   <a class="nav-link active" href="dashboard.html"><i data-lucide="layout-dashboard"></i> Overview</a>
-  <a class="nav-link chart-entry" href="markets.html?symbol=NSE%3ANIFTY#chart" data-feature="markets"><i data-lucide="candlestick-chart"></i> Charts</a>
+  <a class="nav-link chart-entry" href="#chart-desk"><i data-lucide="candlestick-chart"></i> Charts</a>
   <a class="nav-link" href="markets.html" data-feature="markets"><i data-lucide="chart-no-axes-combined"></i> Markets</a>
   <a class="nav-link" href="fno.html" data-feature="derivatives"><i data-lucide="calculator"></i> F&amp;O Studio</a>
   <a class="nav-link" href="market-terminal.html" data-feature="markets"><i data-lucide="activity"></i> Market Terminal</a>
@@ -321,10 +322,10 @@ td:last-child{text-align:right}
     <a class="workspace-link" href="market-flow.html" data-feature="markets"><i data-lucide="waves"></i><span><strong>Market Flow</strong><small>Volume, breadth &amp; movers</small></span><b>→</b></a>
   </nav>
 
-  <section class="card chart-desk" id="chart-desk" data-feature="markets">
+  <section class="card chart-desk" id="chart-desk">
     <div class="card-header chart-desk-header">
       <div><div class="card-title">Advanced Market Chart</div><div class="card-subtitle">Select the instrument and interval, then use the chart toolbar for indicators, drawing tools and comparisons.</div></div>
-      <a class="tag" id="dashboard-open-fullchart" href="markets.html?symbol=NSE%3ANIFTY#chart" data-feature="markets">Full chart workspace ↗</a>
+      <a class="tag" id="dashboard-open-fullchart" href="markets.html?symbol=NSE%3ANIFTY#chart">Full chart workspace ↗</a>
     </div>
     <div class="chart-toolbar">
       <label class="chart-field"><span>Instrument</span><select id="dashboard-symbol" class="select" aria-label="Select chart instrument">
@@ -429,7 +430,21 @@ window.tradzyraSupabase?.auth.getSession().then(({ data }) => {
 });
 
 const DASH_TV="https://s3.tradingview.com/external-embedding/embed-widget-";
-function dashboardWidget(id,name,config){const host=document.getElementById(id),script=document.createElement("script");script.src=DASH_TV+name+".js";script.async=true;script.textContent=JSON.stringify({colorTheme:"dark",isTransparent:true,locale:"en",width:"100%",...config});host.replaceChildren();host.classList.add("tradingview-widget-container");const mount=document.createElement("div");mount.className="tradingview-widget-container__widget";host.append(mount,script)}
+function dashboardWidget(id,name,config){
+ const host=document.getElementById(id),script=document.createElement("script"),mount=document.createElement("div"),status=document.createElement("p");
+ host.replaceChildren();host.classList.add("tradingview-widget-container");
+ mount.className="tradingview-widget-container__widget";status.className="widget-status";
+ status.textContent=id==="dashboard-chart"?"Connecting to the chart provider…":"Loading market widget…";
+ script.src=DASH_TV+name+".js";script.async=true;
+ script.textContent=JSON.stringify({colorTheme:"dark",isTransparent:true,locale:"en",width:"100%",...config});
+ let finished=false;
+ const hasFrame=()=>!!host.querySelector("iframe");
+ const clearStatus=()=>{if(hasFrame()){finished=true;status.remove();return true}return false};
+ script.addEventListener("error",()=>{if(!clearStatus()){finished=true;status.textContent=id==="dashboard-chart"?"The chart provider did not load. Check your connection or browser content-blocking settings, or open the full chart workspace.":"This market widget could not load. The main workspace remains available."; }});
+ script.addEventListener("load",()=>{let checks=0;const timer=window.setInterval(()=>{checks++;if(clearStatus()||checks>=24){window.clearInterval(timer);if(!finished&&!hasFrame()){finished=true;status.textContent=id==="dashboard-chart"?"The chart provider is taking too long. You can retry with Update chart or open the full chart workspace.":"The market widget is taking too long to respond.";}}},500)});
+ host.append(mount,status,script);
+ window.setTimeout(()=>{if(!finished&&!clearStatus()){finished=true;status.textContent=id==="dashboard-chart"?"Chart is still waiting for the provider. Check your connection or use the full chart workspace link above.":"Market widget is still waiting for its provider."; }},14000);
+}
 dashboardWidget("dashboard-overview","market-overview",{showChart:true,displayMode:"adaptive",height:390,tabs:[{title:"Global",symbols:[{s:"NSE:NIFTY",d:"NIFTY 50"},{s:"BSE:SENSEX",d:"SENSEX"},{s:"NASDAQ:NDX",d:"NASDAQ 100"},{s:"SP:SPX",d:"S&P 500"},{s:"TVC:GOLD",d:"Gold"},{s:"TVC:USOIL",d:"Crude Oil"},{s:"BINANCE:BTCUSDT",d:"Bitcoin"}]}]});
 const dashboardSymbol=document.getElementById("dashboard-symbol");
 const dashboardInterval=document.getElementById("dashboard-interval");
