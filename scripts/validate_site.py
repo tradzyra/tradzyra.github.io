@@ -69,7 +69,7 @@ for page in HTML_FILES:
         errors.append(f"{page.name}: duplicate HTML id values: {', '.join(duplicate_ids)}")
 
     required_ids = {
-        "market-terminal.html": ["pair", "bestbid", "bestask", "spread"],
+        "market-terminal.html": ["pair", "bestbid", "bestask", "bestbidqty", "bestaskqty", "spread", "bidnotional", "asknotional", "tape-buy-qty", "tape-sell-qty", "tape-count"],
         "market-flow.html": ["pairs", "leaders", "laggards", "river", "price-chart"],
         "markets.html": [
             "strategy-spot", "strategy-preset", "strategy-legs", "strategy-summary",
@@ -93,9 +93,6 @@ for page in HTML_FILES:
     for feature in parser.features:
         if feature not in FEATURE_KEYS:
             errors.append(f"{page.name}: unknown data-feature value {feature}")
-    if parser.features and "platform-settings.js" not in parser.links:
-        errors.append(f"{page.name}: data-feature controls require platform-settings.js")
-
     if parser.features and "platform-settings.js" not in parser.links:
         errors.append(f"{page.name}: data-feature controls require platform-settings.js")
     if parser.features and "supabase-config.js" not in parser.links:
