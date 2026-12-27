@@ -148,6 +148,11 @@ for page in HTML_FILES:
                 errors.append(f"markets.html: missing complete crypto market-watch field or terminal action {marker}")
         if "money(t.bidQty)" not in page_text or "money(t.askQty)" not in page_text or "money(t.volume)" not in page_text or "money(t.count,0)" not in page_text:
             errors.append("markets.html: Market Watch must render exchange-supplied quantities, base volume and trade count")
+        if "MARKET_PAIRS=" not in page_text or "ticker/24hr?symbols=" not in page_text:
+            errors.append("markets.html: the fixed instrument workspace must request only its tracked Binance symbols")
+        for market_symbol in ("ADAUSDT", "LTCUSDT", "SUIUSDT", "PEPEUSDT", "SHIBUSDT"):
+            if market_symbol not in page_text:
+                errors.append(f"markets.html: paper trading, alerts and zone scanner must include {market_symbol}")
     if page.name == "market-flow.html":
         for marker in ("baseVolume:Number(p.volume)", "tradeCount:Number(p.count)", "Trades (24h)", "Base volume", "Quote volume"):
             if marker not in page_text:
