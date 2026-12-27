@@ -7,7 +7,7 @@
 </style></head><body class="tz-visual">
 <header><nav><a class="brand" href="index.html">Trad<span>Zyra</span></a><a href="markets.html" data-feature="markets">Markets</a><a href="market-flow.html" data-feature="markets">Market Flow</a><a href="market-terminal.html" aria-current="page" data-feature="markets">Market Terminal</a><a href="watchlist.html" data-feature="watchlist">Watchlist</a><a href="portfolio.html" data-feature="paper_trading">Portfolio</a><a href="research.html" data-feature="research">Research</a><a href="learn.html" data-feature="learning">Learn</a><a href="data-sources.html">Data Sources</a><a href="dashboard.html">Dashboard</a></nav></header>
 <main data-feature="markets"><div class="eyebrow">Market microstructure workspace</div><h1>Market <span style="color:var(--up)">Terminal.</span></h1><p>Live quote snapshot, order book, bid/ask quantities and recent trade flow. Select a supported crypto pair to inspect the exchange's public order book.</p>
-<div class="toolbar"><label for="pair">Instrument</label><select id="pair"><option>BTCUSDT</option><option>ETHUSDT</option><option>BNBUSDT</option><option>SOLUSDT</option><option>XRPUSDT</option><option>ADAUSDT</option><option>DOGEUSDT</option><option>LINKUSDT</option><option>AVAXUSDT</option><option>TRXUSDT</option></select><a id="open-chart" data-feature="markets" href="markets.html?symbol=BINANCE%3ABTCUSDT#chart">Open advanced chart ↗</a><button id="save-watchlist">☆ Save to Watchlist</button><button id="refresh" class="primary">Refresh</button><span id="connection" class="status" role="status" aria-live="polite">Connecting to exchange…</span></div>
+<div class="toolbar"><label for="pair">Instrument</label><select id="pair"><option>BTCUSDT</option><option>ETHUSDT</option><option>BNBUSDT</option><option>SOLUSDT</option><option>XRPUSDT</option><option>ADAUSDT</option><option>DOGEUSDT</option><option>LINKUSDT</option><option>AVAXUSDT</option><option>TRXUSDT</option></select><a id="open-chart" data-feature="markets" href="markets.html?symbol=BINANCE%3ABTCUSDT#chart">Open advanced chart ↗</a><button id="save-watchlist">☆ Save to Watchlist</button><span id="watchlist-save-status" class="status" aria-live="polite"></span><button id="refresh" class="primary">Refresh</button><span id="connection" class="status" role="status" aria-live="polite">Connecting to exchange…</span></div>
 <div class="stats">
 <div class="panel stat"><small>Last traded price</small><strong id="last">—</strong></div><div class="panel stat"><small>24h change</small><strong id="change">—</strong></div><div class="panel stat"><small>24h high</small><strong id="high">—</strong></div><div class="panel stat"><small>24h low</small><strong id="low">—</strong></div><div class="panel stat"><small>24h base volume</small><strong id="basevol">—</strong></div><div class="panel stat"><small>24h quote volume</small><strong id="quotevol">—</strong></div>
 </div>
@@ -103,15 +103,15 @@ function scheduleReconnect(){if(manualClose||reconnectTimer)return;reconnectTime
 async function saveWatchlistSymbol(symbol){
  const button=$('save-watchlist');button.disabled=true;
  try{
-  const db=window.tradzyraSupabase;if(!db){set('connection','Sign-in service is unavailable.');return}
-  const {data:{session},error}=await db.auth.getSession();if(error||!session){set('connection','Sign in to save symbols to your personal watchlist.');return}
+  const db=window.tradzyraSupabase;if(!db){set('watchlist-save-status','Sign-in service is unavailable.');return}
+  const {data:{session},error}=await db.auth.getSession();if(error||!session){set('watchlist-save-status','Sign in to save symbols to your personal watchlist.');return}
   const {error:saveError}=await db.from('tz_watchlists').upsert({user_id:session.user.id,symbol,label:symbol},{onConflict:'user_id,symbol'});
-  if(!saveError){set('connection',symbol+' saved to your cloud watchlist.');return}
+  if(!saveError){set('watchlist-save-status',symbol+' saved to your cloud watchlist.');return}
   const key='tz_watchlist_fallback_'+session.user.id;let rows=[];try{rows=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
   if(!Array.isArray(rows))rows=[];const existing=rows.findIndex(row=>row.symbol===symbol);
   if(existing>=0)rows[existing]={...rows[existing],label:symbol};else rows.unshift({symbol,label:symbol,created_at:new Date().toISOString()});
-  localStorage.setItem(key,JSON.stringify(rows));set('connection',symbol+' saved in this browser. Apply the database migration to sync across devices.');
- }catch(error){set('connection','Could not save to watchlist: '+(error.message||'Try again.'))}
+  localStorage.setItem(key,JSON.stringify(rows));set('watchlist-save-status',symbol+' saved in this browser. Apply the database migration to sync across devices.');
+ }catch(error){set('watchlist-save-status','Could not save to watchlist: '+(error.message||'Try again.'))}
  finally{button.disabled=false}
 }
 $('save-watchlist').addEventListener('click',()=>saveWatchlistSymbol(pair));
