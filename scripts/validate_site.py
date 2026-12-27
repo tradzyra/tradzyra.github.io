@@ -152,6 +152,10 @@ for page in HTML_FILES:
         for marker in ("baseVolume:Number(p.volume)", "tradeCount:Number(p.count)", "Trades (24h)", "Base volume", "Quote volume"):
             if marker not in page_text:
                 errors.append(f"market-flow.html: missing mapped market metric {marker}")
+    if page.name == "portfolio.html":
+        for marker in ("ticker/bookTicker?symbols=", "setInterval(()=>{if(!document.hidden)load()},15000)", "quoteLoading"):
+            if marker not in page_text:
+                errors.append(f"portfolio.html: missing efficient automatic portfolio quote refresh {marker}")
     if page.name == "watchlist.html":
         if "market-terminal.html?pair=" not in page_text or "^[A-Z0-9]{5,20}USDT$" not in page_text:
             errors.append("watchlist.html: saved active USDT pairs must expose the dynamic Market Terminal action")
