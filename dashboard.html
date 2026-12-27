@@ -617,7 +617,45 @@ dashboardInterval.addEventListener("change",syncDashboardChartLink);
 dashboardSymbol.addEventListener("keydown",event=>{if(event.key==="Enter")drawDashboardChart()});
 drawDashboardChart();
 renderNativeMarketPanel(document.getElementById("dashboard-screener"),"screener");
-async function loadDashboardWatchlist(){const host=document.getElementById("dashboard-watchlist"),db=window.tradzyraSupabase;if(!db){host.textContent="Watchlist service unavailable. Open Watchlist to retry.";return}try{const {data:{session}}=await db.auth.getSession();if(!session){host.textContent="Sign in to view your saved watchlist.";return}const {data,error}=await db.from("tz_watchlists").select("symbol,label").order("created_at",{ascending:false}).limit(12);let rows=data||[];if(error){try{rows=JSON.parse(localStorage.getItem("tz_watchlist_fallback_"+session.user.id)||"[]")}catch{rows=[]}}host.replaceChildren();if(error){const note=document.createElement("small");note.className="portfolio-note";note.textContent="Browser-only watchlist · Apply the platform database migration to sync across devices.";host.append(note)}if(!rows.length){const empty=document.createElement("p");empty.textContent="No saved symbols yet. Add instruments in Watchlist.";host.append(empty);return}for(const row of rows){const item=document.createElement("div");item.className="watch-row";const name=document.createElement("strong");name.textContent=row.label||row.symbol;const link=document.createElement("a");link.className="tag";link.href="research.html?symbol="+encodeURIComponent(row.symbol);link.textContent=row.symbol+" · Research ↗";item.append(name,link);host.append(item)}}catch{host.textContent="Could not load your watchlist. Open Watchlist to retry."}}
+async function loadDashboardWatchlist(){
+ const host=document.getElementById("dashboard-watchlist"),db=window.tradzyraSupabase;
+ if(!db){host.textContent="Watchlist service unavailable. Open Watchlist to retry.";return}
+ try{
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError||!session){host.textContent="Sign in to view your saved watchlist.";return}
+  const {data,error}=await db.from("tz_watchlists").select("symbol,label").order("created_at",{ascending:false}).limit(12);
+  let rows=data||[];
+  if(error){try{rows=JSON.parse(localStorage.getItem("tz_watchlist_fallback_"+session.user.id)||"[]")}catch{rows=[]}}
+  if(!Array.isArray(rows))rows=[];
+  const supported=new Set(DASH_PAIRS),watchPairs=[...new Set(rows.map(row=>String(row.symbol||"").toUpperCase().replace(/^BINANCE:/,"")).filter(pair=>supported.has(pair)))];
+  let quoteMap=new Map();
+  if(watchPairs.length){
+   try{
+    const response=await fetch("https://data-api.binance.vision/api/v3/ticker/24hr?symbols="+encodeURIComponent(JSON.stringify(watchPairs)),{cache:"no-store"});
+    if(response.ok){const quotes=await response.json();quoteMap=new Map(quotes.map(quote=>[quote.symbol,quote]))}
+   }catch(error){console.warn("TradZyra watchlist quotes unavailable",error)}
+  }
+  host.replaceChildren();
+  if(error){const note=document.createElement("small");note.className="portfolio-note";note.textContent="Browser-only watchlist · Apply the platform database migration to sync across devices.";host.append(note)}
+  if(!rows.length){const empty=document.createElement("p");empty.textContent="No saved symbols yet. Add instruments in Watchlist.";host.append(empty);return}
+  rows.forEach(row=>{
+   const symbol=String(row.symbol||"").toUpperCase(),pair=symbol.replace(/^BINANCE:/,""),quote=quoteMap.get(pair);
+   const item=document.createElement("div");item.className="watch-row";
+   const info=document.createElement("div");info.style.cssText="min-width:0;display:grid;gap:4px";
+   const name=document.createElement("strong");name.textContent=row.label||symbol;name.style.cssText="font-size:11px;overflow-wrap:anywhere";
+   const meta=document.createElement("small");meta.className="portfolio-note";
+   if(quote){const pct=Number(quote.priceChangePercent);meta.textContent=dashFmt(quote.lastPrice)+" USDT · "+(pct>=0?"+":"")+pct.toFixed(2)+"% (24h)";meta.style.color=pct>=0?"#28d69b":"#ff647c"}
+   else meta.textContent=symbol+" · Provider quote unavailable in native dashboard";
+   info.append(name,meta);
+   const actions=document.createElement("div");actions.style.cssText="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end";
+   const chart=document.createElement("a");chart.className="tag";chart.href="markets.html?symbol="+encodeURIComponent(symbol.includes(":")?symbol:"BINANCE:"+symbol)+"#chart";chart.textContent="Chart";
+   const research=document.createElement("a");research.className="tag";research.href="research.html?symbol="+encodeURIComponent(symbol);research.textContent="Research";
+   actions.append(chart,research);
+   if(supported.has(pair)){const terminal=document.createElement("a");terminal.className="tag";terminal.href="market-terminal.html?pair="+encodeURIComponent(pair);terminal.textContent="Terminal";actions.append(terminal)}
+   item.append(info,actions);host.append(item);
+  });
+ }catch{host.textContent="Could not load your watchlist. Open Watchlist to retry."}
+}
 async function loadDashboardPortfolio(){
  const host=document.getElementById("dashboard-portfolio"),db=window.tradzyraSupabase;
  if(!db){host.textContent="Portfolio data is unavailable until your account session can be verified.";return}
