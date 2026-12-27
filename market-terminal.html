@@ -35,8 +35,8 @@ function renderDepthChart(bids,asks){
  const max=Math.max(bidTotal,askTotal,1),y=value=>150-(value/max)*112;
  const bidPoints=bidCum.map((v,i)=>({x:340-(i+1)*300/Math.max(1,bidCum.length),y:y(v.qty)}));
  const askPoints=askCum.map((v,i)=>({x:360+(i+1)*300/Math.max(1,askCum.length),y:y(v.qty)}));
- const draw=(points,start,end,color)=>{if(!points.length)return;const ordered=points.slice().reverse(),d='M '+start+' 150 L '+ordered.map(p=>p.x+' '+p.y).join(' L ')+' L '+end+' 150 Z',node=document.createElementNS(ns,'path');node.setAttribute('d',d);node.setAttribute('fill',color);node.setAttribute('fill-opacity','.18');node.setAttribute('stroke',color);node.setAttribute('stroke-width','2');svg.append(node)};
- draw(bidPoints,40,340,'#39d6a2');draw(askPoints,360,660,'#ff647c');
+ const draw=(points,start,end,color,reverse)=>{if(!points.length)return;const ordered=reverse?points.slice().reverse():points,d='M '+start+' 150 L '+ordered.map(p=>p.x+' '+p.y).join(' L ')+' L '+end+' 150 Z',node=document.createElementNS(ns,'path');node.setAttribute('d',d);node.setAttribute('fill',color);node.setAttribute('fill-opacity','.18');node.setAttribute('stroke',color);node.setAttribute('stroke-width','2');svg.append(node)};
+ draw(bidPoints,40,340,'#39d6a2',true);draw(askPoints,360,660,'#ff647c',false);
  const baseline=document.createElementNS(ns,'line');baseline.setAttribute('x1','30');baseline.setAttribute('x2','670');baseline.setAttribute('y1','150');baseline.setAttribute('y2','150');baseline.setAttribute('stroke','#40516a');svg.append(baseline);
  const mid=document.createElementNS(ns,'line');mid.setAttribute('x1','350');mid.setAttribute('x2','350');mid.setAttribute('y1','25');mid.setAttribute('y2','155');mid.setAttribute('stroke','#91a0b5');mid.setAttribute('stroke-dasharray','4 5');svg.append(mid);
  label('BIDS · '+qty(bidTotal),42,18,'#39d6a2');label('ASKS · '+qty(askTotal),555,18,'#ff647c');
