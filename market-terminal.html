@@ -101,7 +101,7 @@ function disconnect(){
 }
 function connect(){
  disconnect();manualClose=false;
- const s=pair.toLowerCase(),streams=[s+'@depth20@100ms',s+'@trade',s+'@bookTicker',s+'@ticker'];
+ const s=pair.toLowerCase(),streams=[s+'@depth20@100ms',s+'@trade',s+'@bookTicker',s+'@ticker',s+'@kline_'+$('chart-timeframe').value];
  try{socket=new WebSocket('wss://stream.binance.com:443/stream?streams='+streams.join('/'))}
  catch(e){scheduleReconnect();return}
  socket.onopen=()=>{reconnectDelay=1000;set('connection','Live exchange stream connected · '+pair)};
@@ -109,6 +109,14 @@ function connect(){
   try{const packet=JSON.parse(event.data),d=packet.data||packet,stream=packet.stream||'';
    if((stream&&!stream.startsWith(pair.toLowerCase()+'@'))||(d.s&&d.s!==pair))return;
    if(stream.includes('@depth20')&&d.bids&&d.asks)renderDepth(d.bids,d.asks);
+   else if(stream.includes('@kline_')&&d.k){
+    const k=d.k,bar={t:Number(k.t),o:Number(k.o),h:Number(k.h),l:Number(k.l),c:Number(k.c),v:Number(k.v),closed:Boolean(k.x)};
+    if([bar.t,bar.o,bar.h,bar.l,bar.c,bar.v].every(Number.isFinite)){
+     if(candleBars.length&&candleBars[candleBars.length-1].t===bar.t)candleBars[candleBars.length-1]=bar;else candleBars.push(bar);
+     if(candleBars.length>121)candleBars.shift();
+     renderCandles();set('candle-status',candleBars.filter(item=>item.closed).length+' completed candles'+(bar.closed?' · latest candle closed':' + live candle updating')+' · Binance kline stream');
+    }
+   }
    else if(stream.includes('@trade')||d.e==='trade')addTrade({price:d.p,qty:d.q,time:d.T,id:d.t,m:d.m});
    else if(stream.includes('@ticker')||d.e==='24hrTicker')renderQuote(d);
    else if(stream.includes('@bookTicker')){
@@ -150,10 +158,10 @@ async function loadCandles(){
  try{
   const data=await get('klines?symbol='+encodeURIComponent(requestedPair)+'&interval='+encodeURIComponent(interval)+'&limit=121');
   if(token!==candleRequestToken||requestedPair!==pair)return;
-  candleBars=data.slice(0,-1).map(row=>({t:Number(row[0]),o:Number(row[1]),h:Number(row[2]),l:Number(row[3]),c:Number(row[4]),v:Number(row[5])})).filter(b=>[b.t,b.o,b.h,b.l,b.c,b.v].every(Number.isFinite));
+  candleBars=data.map(row=>({t:Number(row[0]),o:Number(row[1]),h:Number(row[2]),l:Number(row[3]),c:Number(row[4]),v:Number(row[5]),closed:Number(row[6])<Date.now()})).filter(b=>[b.t,b.o,b.h,b.l,b.c,b.v].every(Number.isFinite));
   if(!candleBars.length)throw new Error('No completed candles were returned for this interval.');
   renderCandles();const first=candleBars[0],last=candleBars.at(-1);
-  $('candle-status').textContent=candleBars.length+' completed candles · '+new Date(first.t).toLocaleString()+' to '+new Date(last.t).toLocaleString()+' · Current forming candle excluded';
+  $('candle-status').textContent=candleBars.filter(bar=>bar.closed).length+' completed candles'+(last.closed?' · latest candle closed':' + live candle updating')+' · '+new Date(first.t).toLocaleString()+' to '+new Date(last.t).toLocaleString()+' · Binance public market data';
  }catch(error){if(token!==candleRequestToken)return;$('candle-status').textContent=error.message||'Candle history unavailable.'}
 }
 
@@ -172,7 +180,7 @@ async function saveWatchlistSymbol(symbol){
  finally{button.disabled=false}
 }
 $('save-watchlist').addEventListener('click',()=>saveWatchlistSymbol(pair));
-$('chart-timeframe').addEventListener('change',loadCandles);
+$('chart-timeframe').addEventListener('change',()=>{loadCandles();connect()});
 $('price-candles').addEventListener('pointerover',event=>{const point=event.target.closest('[data-candle-index]');if(point){const bar=candleBars[Number(point.getAttribute('data-candle-index'))];if(bar)showCandleReadout(bar)}});
 $('price-candles').addEventListener('pointerleave',()=>{if(candleBars.length)showCandleReadout(candleBars[candleBars.length-1])});
 $('price-candles').addEventListener('focusin',event=>{const point=event.target.closest('[data-candle-index]');if(point){const bar=candleBars[Number(point.getAttribute('data-candle-index'))];if(bar)showCandleReadout(bar)}});
