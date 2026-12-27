@@ -624,7 +624,7 @@ async function loadDashboardWatchlist(){
  try{
   const {data:{session},error:sessionError}=await db.auth.getSession();
   if(sessionError||!session){host.textContent="Sign in to view your saved watchlist.";return}
-  const {data,error}=await db.from("tz_watchlists").select("symbol,label").order("created_at",{ascending:false}).limit(12);
+  const {data,error}=await db.from("tz_watchlists").select("symbol,label").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(12);
   let rows=data||[];
   if(error){try{rows=JSON.parse(localStorage.getItem("tz_watchlist_fallback_"+session.user.id)||"[]")}catch{rows=[]}}
   if(!Array.isArray(rows))rows=[];
