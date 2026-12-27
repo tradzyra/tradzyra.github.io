@@ -11,8 +11,8 @@
 <div class="panel stat"><small>Last traded price</small><strong id="last">—</strong></div><div class="panel stat"><small>24h change</small><strong id="change">—</strong></div><div class="panel stat"><small>24h high</small><strong id="high">—</strong></div><div class="panel stat"><small>24h low</small><strong id="low">—</strong></div><div class="panel stat"><small>24h base volume</small><strong id="basevol">—</strong></div><div class="panel stat"><small>24h quote volume</small><strong id="quotevol">—</strong></div>
 </div>
 <div class="grid">
-<section class="panel"><h2>Market depth · 20 levels</h2><p class="muted">Displayed quantities are resting limit orders currently visible in the public Binance order book snapshot.</p><div class="spread"><span>Best bid <b id="bestbid" class="up">—</b></span><span>Spread <b id="spread">—</b></span><span>Best ask <b id="bestask" class="down">—</b></span></div><div class="bookgrid"><div><h3 class="up">Buyers · Bids</h3><div class="scroll"><table><thead><tr><th>Price</th><th>Quantity</th><th>Total</th></tr></thead><tbody id="bids"><tr><td colspan="3">Loading…</td></tr></tbody></table></div></div><div><h3 class="down">Sellers · Asks</h3><div class="scroll"><table><thead><tr><th>Price</th><th>Quantity</th><th>Total</th></tr></thead><tbody id="asks"><tr><td colspan="3">Loading…</td></tr></tbody></table></div></div></div><div class="spread"><span>Bid-side quantity <b id="bidqty" class="up">—</b></span><span>Ask-side quantity <b id="askqty" class="down">—</b></span><span>Book imbalance <b id="imbalance">—</b></span></div><div class="imbalance"><div id="buybar" class="buy" style="width:50%"></div><div id="sellbar" class="sell" style="width:50%"></div></div><p class="status">Cumulative quantity is the sum of displayed levels only, not the entire exchange book. Depth can change or cancel before execution.</p></section>
-<section class="panel"><h2>Recent trades · Time &amp; sales</h2><p class="muted">Exchange-reported recent executions. “Buyer initiated” and “Seller initiated” are inferred from the exchange maker flag, not participant identities.</p><div class="scroll"><table><thead><tr><th>Time</th><th>Aggressor</th><th>Price</th><th>Quantity</th><th>Quote value</th></tr></thead><tbody id="trades"><tr><td colspan="5">Loading…</td></tr></tbody></table></div></section>
+<section class="panel"><h2>Market depth · 20 levels</h2><p class="muted">Displayed quantities are resting limit orders currently visible in the public Binance order book snapshot.</p><div class="spread"><span>Best bid <b id="bestbid" class="up">—</b> · Qty <b id="bestbidqty">—</b></span><span>Spread <b id="spread">—</b></span><span>Best ask <b id="bestask" class="down">—</b> · Qty <b id="bestaskqty">—</b></span></div><div class="bookgrid"><div><h3 class="up">Buyers · Bids</h3><div class="scroll"><table><thead><tr><th>Price</th><th>Quantity</th><th>Total</th></tr></thead><tbody id="bids"><tr><td colspan="3">Loading…</td></tr></tbody></table></div></div><div><h3 class="down">Sellers · Asks</h3><div class="scroll"><table><thead><tr><th>Price</th><th>Quantity</th><th>Total</th></tr></thead><tbody id="asks"><tr><td colspan="3">Loading…</td></tr></tbody></table></div></div></div><div class="spread"><span>Bid-side quantity <b id="bidqty" class="up">—</b></span><span>Ask-side quantity <b id="askqty" class="down">—</b></span><span>Book imbalance <b id="imbalance">—</b></span></div><div class="imbalance"><div id="buybar" class="buy" style="width:50%"></div><div id="sellbar" class="sell" style="width:50%"></div></div><p class="status">Cumulative quantity is the sum of displayed levels only, not the entire exchange book. Depth can change or cancel before execution.</p></section>
+<section class="panel"><h2>Recent trades · Time &amp; sales</h2><p class="muted">Exchange-reported recent executions. “Buyer initiated” and “Seller initiated” are inferred from the exchange maker flag, not participant identities.</p><div class="spread"><span>Buyer-initiated qty <b id="tape-buy-qty" class="up">—</b></span><span>Seller-initiated qty <b id="tape-sell-qty" class="down">—</b></span><span>Buyer / seller trade count <b id="tape-count">—</b></span></div><div class="spread"><span>Buyer-initiated quote value <b id="tape-buy-value" class="up">—</b></span><span>Seller-initiated quote value <b id="tape-sell-value" class="down">—</b></span></div><div class="scroll"><table><thead><tr><th>Time</th><th>Aggressor</th><th>Price</th><th>Quantity</th><th>Quote value</th></tr></thead><tbody id="trades"><tr><td colspan="5">Loading…</td></tr></tbody></table></div></section>
 </div>
 <div class="panel" style="margin-top:14px"><h2>Instrument statistics</h2><div class="grid"><div><table><tbody id="stats-left"></tbody></table></div><div><table><tbody id="stats-right"></tbody></table></div></div><p class="status" id="timestamp">Waiting for first update.</p></div>
 <div class="note"><b>Coverage and data integrity:</b> This terminal currently provides live public order-book and trade data for supported Binance crypto pairs. Indian equities, NSE/BSE F&amp;O, commodities and currencies need an authorised market-data vendor or broker API for genuine exchange depth, delivery statistics and quote fields. Those values are not fabricated or substituted with crypto data. TradZyra is an educational/research platform; this page does not place orders.</div>
@@ -20,14 +20,14 @@
 <script>
 (()=>{'use strict';
 const API='https://data-api.binance.vision/api/v3/',$=id=>document.getElementById(id);
-let pair='BTCUSDT',socket=null,reconnectTimer=null,reconnectDelay=1000,manualClose=false,snapshotToken=0;
+let pair='BTCUSDT',socket=null,reconnectTimer=null,reconnectDelay=1000,manualClose=false,snapshotToken=0;const tapeTrades=new Map();
 const n=(v,d=2)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:d}),price=v=>{const x=Number(v);return n(x,x<0.01?8:x<1?6:2)},qty=v=>n(v,5),usd=v=>'$'+n(v,2);
 async function get(path){const r=await fetch(API+path,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Exchange response '+r.status);return r.json()}
 function set(id,value,cls){const e=$(id);e.textContent=value;if(cls)e.className=cls}
 function renderDepth(b,a){
  rows('bids',b,'bid');rows('asks',a,'ask');
  const bq=b.reduce((s,x)=>s+Number(x[1]),0),aq=a.reduce((s,x)=>s+Number(x[1]),0),sum=bq+aq,ratio=sum?bq/sum:0;
- set('bestbid',b[0]?price(b[0][0]):'—');set('bestask',a[0]?price(a[0][0]):'—');
+ set('bestbid',b[0]?price(b[0][0]):'—');set('bestask',a[0]?price(a[0][0]):'—');set('bestbidqty',b[0]?qty(b[0][1]):'—');set('bestaskqty',a[0]?qty(a[0][1]):'—');
  set('spread',b[0]&&a[0]?price(Number(a[0][0])-Number(b[0][0]))+' ('+n((Number(a[0][0])-Number(b[0][0]))/Number(a[0][0])*100,4)+'%)':'—');
  set('bidqty',qty(bq));set('askqty',qty(aq));set('imbalance',n(ratio*100,1)+'% bid-side');
  $('buybar').style.width=(ratio*100)+'%';$('sellbar').style.width=((1-ratio)*100)+'%';
@@ -44,17 +44,26 @@ function renderQuote(q){
  for(const [id,data] of [['stats-left',left],['stats-right',right]]){const root=$(id);root.replaceChildren();data.forEach(([k,v])=>{const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');a.textContent=k;b.textContent=v;tr.append(a,b);root.append(tr)})}
  set('timestamp','Last quote update: '+new Date().toLocaleTimeString()+' · 24-hour rolling statistics · live stream');
 }
+function renderTapeTotals(){
+ let buyQty=0,sellQty=0,buyValue=0,sellValue=0,buyCount=0,sellCount=0;
+ for(const trade of tapeTrades.values()){if(trade.buyerMaker){sellQty+=trade.qty;sellValue+=trade.value;sellCount++}else{buyQty+=trade.qty;buyValue+=trade.value;buyCount++}}
+ set('tape-buy-qty',qty(buyQty));set('tape-sell-qty',qty(sellQty));set('tape-count',buyCount+' / '+sellCount);set('tape-buy-value',usd(buyValue));set('tape-sell-value',usd(sellValue));
+}
 function addTrade(t){
- const root=$('trades'),buyerMaker=Boolean(t.isBuyerMaker??t.m),vals=[new Date(t.time??t.T).toLocaleTimeString(),buyerMaker?'Seller initiated':'Buyer initiated',price(t.price??t.p),qty(t.qty??t.q),usd(Number(t.price??t.p)*Number(t.qty??t.q))];
+ const root=$('trades'),id=String(t.id??t.t??((t.time??t.T)+'-'+(t.price??t.p)+'-'+(t.qty??t.q)));
+ if(tapeTrades.has(id))return;
+ const buyerMaker=Boolean(t.isBuyerMaker??t.m),tradePrice=Number(t.price??t.p),tradeQty=Number(t.qty??t.q),time=Number(t.time??t.T),value=tradePrice*tradeQty;
+ tapeTrades.set(id,{buyerMaker,qty:tradeQty,value});
+ while(tapeTrades.size>25)tapeTrades.delete(tapeTrades.keys().next().value);
+ const vals=[new Date(time).toLocaleTimeString(),buyerMaker?'Seller initiated':'Buyer initiated',price(tradePrice),qty(tradeQty),usd(value)];
  const tr=document.createElement('tr');vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===1)td.className=buyerMaker?'down':'up';tr.append(td)});
- if(root.firstChild?.dataset?.tradeId===String(t.id??t.t))return;
- tr.dataset.tradeId=String(t.id??t.t);root.prepend(tr);while(root.children.length>25)root.lastChild.remove();
+ tr.dataset.tradeId=id;root.prepend(tr);while(root.children.length>25)root.lastChild.remove();renderTapeTotals();
 }
 async function refreshSnapshot(){
  const token=++snapshotToken,requestedPair=pair;set('connection','Refreshing '+requestedPair+' snapshot…');
  try{const [d,q,t]=await Promise.all([get('depth?symbol='+requestedPair+'&limit=20'),get('ticker/24hr?symbol='+requestedPair),get('trades?symbol='+requestedPair+'&limit=25')]);
  if(token!==snapshotToken||requestedPair!==pair)return;
- renderDepth(d.bids||[],d.asks||[]);renderQuote(q);const root=$('trades');root.replaceChildren();t.slice().reverse().forEach(addTrade);
+ renderDepth(d.bids||[],d.asks||[]);renderQuote(q);const root=$('trades');root.replaceChildren();tapeTrades.clear();renderTapeTotals();t.slice().reverse().forEach(addTrade);
  set('connection',socket&&socket.readyState===WebSocket.OPEN?'Live stream connected · snapshot refreshed':'Snapshot loaded · connecting live stream');
  }catch(e){if(token===snapshotToken)set('connection','Data update issue: '+e.message)}
 }
@@ -74,7 +83,7 @@ function connect(){
    else if(stream.includes('@trade')||d.e==='trade')addTrade({price:d.p,qty:d.q,time:d.T,id:d.t,m:d.m});
    else if(stream.includes('@ticker')||d.e==='24hrTicker')renderQuote(d);
    else if(stream.includes('@bookTicker')){
-    set('bestbid',price(d.b));set('bestask',price(d.a));set('spread',price(Number(d.a)-Number(d.b))+' ('+n((Number(d.a)-Number(d.b))/Number(d.a)*100,4)+'%)');
+    set('bestbid',price(d.b));set('bestask',price(d.a));set('bestbidqty',qty(d.B));set('bestaskqty',qty(d.A));set('spread',price(Number(d.a)-Number(d.b))+' ('+n((Number(d.a)-Number(d.b))/Number(d.a)*100,4)+'%)');
    }
   }catch(_){}
  };
