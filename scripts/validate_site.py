@@ -84,7 +84,7 @@ for page in HTML_FILES:
         "index.html": ["menu-toggle", "primary-nav"],
         "dashboard.html": ["dashboard-sidebar", "mobile-menu-toggle", "sidebar-backdrop"],
         "fno.html": ["future-select", "future-interval", "future-chart", "toggle-chart-size", "chain-product", "chain-expiry", "chain-strike", "chain-depth", "connect-chain", "disconnect-chain", "chain-status", "chain-rows", "futures-quotes", "bs-spot", "bs-strike", "bs-iv", "bs-rate", "bs-days", "calculate-greeks", "greek-results", "fut-entry", "fut-mark", "fut-contracts", "fut-lot", "calculate-futures", "fut-results"],
-        "market-terminal.html": ["pair", "depth-chart", "price-candles", "chart-timeframe", "candle-readout", "candle-status", "bestbid", "bestask", "bestbidqty", "bestaskqty", "spread", "bidnotional", "asknotional", "tape-buy-qty", "tape-sell-qty", "tape-count", "save-watchlist", "watchlist-save-status"],
+        "market-terminal.html": ["pair", "pair-search", "load-pair", "pair-search-status", "depth-chart", "price-candles", "chart-timeframe", "candle-readout", "candle-status", "bestbid", "bestask", "bestbidqty", "bestaskqty", "spread", "bidnotional", "asknotional", "tape-buy-qty", "tape-sell-qty", "tape-count", "save-watchlist", "watchlist-save-status"],
         "market-flow.html": ["pairs", "leaders", "laggards", "river", "price-chart", "total-turnover", "total-trades", "save-detail-watchlist", "detail-watchlist-status"],
         "markets.html": [
             "strategy-spot", "strategy-preset", "strategy-legs", "strategy-summary",
@@ -146,6 +146,8 @@ for page in HTML_FILES:
             errors.append("market-terminal.html: live exchange kline events must update the active candlestick")
         if "live candle updating" not in page_text:
             errors.append("market-terminal.html: active candle status must be disclosed in the chart")
+        if "exchangeInfo?symbol=" not in page_text or "quoteAsset!=='USDT'" not in page_text:
+            errors.append("market-terminal.html: dynamic pair loading must validate active Binance USDT Spot instruments")
     if page.name == "dashboard.html" and 'localStorage.getItem("tz_paper_v1")' in page_text:
         errors.append("dashboard.html: signed-in portfolio loader must not read shared guest paper storage")
     if page.name == "markets.html":
