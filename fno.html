@@ -125,9 +125,10 @@ function renderChart(){
  let completed=false;
  const showFailure=message=>{
   if(request!==chartRequest||completed)return;completed=true;
-  status.textContent=message;
+  status.textContent=message+' ';
+  const fallback=document.createElement('a');fallback.href='markets.html?symbol='+encodeURIComponent(symbol)+'#chart';fallback.textContent='Open in Markets workspace';fallback.style.cssText='display:inline-block;margin:7px 10px 0 0;color:var(--green)';
   const retry=document.createElement('button');retry.type='button';retry.className='btn';retry.textContent='Retry chart';
-  retry.addEventListener('click',renderChart);status.append(' ',retry);
+  retry.addEventListener('click',renderChart);status.append(fallback,retry);
  };
  const checkFrame=()=>{
   if(request!==chartRequest||completed)return false;
