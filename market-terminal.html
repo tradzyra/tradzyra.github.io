@@ -207,6 +207,24 @@ $('price-candles').addEventListener('focusout',event=>{if(!event.relatedTarget||
 document.querySelectorAll('[data-chart-mode]').forEach(button=>button.addEventListener('click',()=>{candleMode=button.dataset.chartMode;document.querySelectorAll('[data-chart-mode]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));renderCandles()}));
 $('pair').addEventListener('change',()=>{pair=$('pair').value;syncChartLink();disconnect();resetInstrumentView();refreshSnapshot().finally(connect);loadCandles()});
 $('refresh').addEventListener('click',()=>{disconnect();refreshSnapshot().finally(connect);loadCandles()});
-const requestedPair=new URLSearchParams(location.search).get('pair')?.toUpperCase();if(requestedPair&&Array.from($('pair').options).some(option=>option.value===requestedPair)){$('pair').value=requestedPair;pair=requestedPair}syncChartLink();refreshSnapshot().finally(connect);loadCandles();setInterval(()=>{if(!document.hidden)loadCandles()},60000);
+async function initialiseTerminal(){
+ let requestedPair=new URLSearchParams(location.search).get('pair')?.toUpperCase();
+ if(requestedPair?.startsWith('BINANCE:'))requestedPair=requestedPair.slice(8);
+ if(requestedPair&&/^[A-Z0-9]{5,20}$/.test(requestedPair)){
+  const select=$('pair');
+  if(!Array.from(select.options).some(option=>option.value===requestedPair)){
+   try{
+    set('connection','Validating requested Binance Spot pair…');
+    const info=await get('exchangeInfo?symbol='+encodeURIComponent(requestedPair)),instrument=info.symbols?.find(item=>item.symbol===requestedPair);
+    if(instrument&&instrument.status==='TRADING'&&instrument.quoteAsset==='USDT'&&instrument.isSpotTradingAllowed!==false){
+     const option=document.createElement('option');option.value=requestedPair;option.textContent=requestedPair+' · Binance Spot';select.add(option);
+    }
+   }catch(error){console.warn('TradZyra requested pair validation failed',error)}
+  }
+  if(Array.from(select.options).some(option=>option.value===requestedPair))select.value=requestedPair;
+ }
+ pair=$('pair').value;syncChartLink();refreshSnapshot().finally(connect);loadCandles();
+}
+initialiseTerminal();setInterval(()=>{if(!document.hidden)loadCandles()},60000);
 })();
 </script></body></html>
