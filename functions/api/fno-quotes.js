@@ -7,8 +7,8 @@ const json = (body,status=200) => new Response(JSON.stringify(body),{status,head
 export async function onRequestGet({request,env}) {
   const origin = request.headers.get("Origin");
   if (origin && !ALLOWED_ORIGIN.test(origin)) return json({message:"Origin not allowed."},403);
-  if (env.GDF_WEB_DISPLAY_APPROVED !== "true") {
-    return json({code:"DISPLAY_ENTITLEMENT_REQUIRED",message:"The licensed vendor must approve display in this website before NFO data can be served."},403);
+  if ((env.GDF_WEB_DISPLAY_APPROVED !== "true" || env.GDF_SIMULATION_APPROVED !== "true")) {
+    return json({code:"DISPLAY_ENTITLEMENT_REQUIRED",message:"Written multi-user web display approval and the required exchange approval for simulation use must both be configured before NFO data can be served."},403);
   }
   if (!env.GDF_REST_BASE_URL || !env.GDF_ACCESS_KEY) {
     return json({code:"FEED_NOT_CONFIGURED",message:"Configure GDF_REST_BASE_URL and GDF_ACCESS_KEY as encrypted Cloudflare Pages secrets."},503);
