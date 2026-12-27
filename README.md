@@ -16,7 +16,7 @@ TradZyra is an educational financial-markets platform. The development branch in
 - `research.html` — company fundamentals, technical summaries, India-equity and crypto heatmaps, economic calendar, market timeline and authenticated AI research with web search and source links.
 - `learn.html` — financial-market learning content, an interactive knowledge check and position-sizing, risk/reward and compound-growth calculators.
 - `watchlist.html` — authenticated personal watchlists.
-- `portfolio.html` — paper portfolio valuation from the signed-in cloud account or browser-local fallback.
+- `portfolio.html` — signed-in cloud or browser-local paper portfolio, with 15-second refreshes using only held USDT pair quotes and an explicit partial-equity label when quotes are unavailable.
 - `admin.html` — owner-only content editor, platform feature controls and service health dashboard, enforced by Supabase Row Level Security.
 - `platform-settings.js` — applies owner-managed module visibility settings stored in Supabase.
 - `theme.css` — shared responsive visual polish, keyboard focus states and reduced-motion support.
