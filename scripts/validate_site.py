@@ -75,6 +75,7 @@ for page in HTML_FILES:
         errors.append(f"{page.name}: duplicate HTML id values: {', '.join(duplicate_ids)}")
 
     required_ids = {
+        "index.html": ["menu-toggle", "primary-nav"],
         "market-terminal.html": ["pair", "bestbid", "bestask", "bestbidqty", "bestaskqty", "spread", "bidnotional", "asknotional", "tape-buy-qty", "tape-sell-qty", "tape-count"],
         "market-flow.html": ["pairs", "leaders", "laggards", "river", "price-chart"],
         "markets.html": [
