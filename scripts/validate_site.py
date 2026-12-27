@@ -116,8 +116,17 @@ for page in HTML_FILES:
         if 'href="markets.html?symbol=NSE%3ANIFTY#chart"' not in page_text or 'href="fno.html"' not in page_text:
             errors.append("index.html: homepage must expose direct Charts and F&O destinations")
     if page.name == "dashboard.html":
-        if 'href="markets.html?symbol=NSE%3ANIFTY#chart"' not in page_text or 'href="fno.html"' not in page_text:
-            errors.append("dashboard.html: sidebar must expose direct Charts and F&O destinations")
+        if 'href="#chart-desk"' not in page_text or 'id="chart-desk"' not in page_text:
+            errors.append("dashboard.html: the primary Charts navigation must target a visible chart workspace")
+        if '<a class="logo" href="dashboard.html"' not in page_text:
+            errors.append("dashboard.html: the TradZyra brand must keep workspace navigation inside the signed-in dashboard")
+        if '<section class="card chart-desk" id="chart-desk" data-feature=' in page_text:
+            errors.append("dashboard.html: the primary chart must not be hidden by an optional feature flag")
+        if 'id="dashboard-interval"' not in page_text or 'id="dashboard-apply-chart"' not in page_text:
+            errors.append("dashboard.html: visible chart instrument/timeframe controls are required")
+    if page.name == "index.html":
+        if 'id="account-actions"' not in page_text or "Open Dashboard" not in page_text:
+            errors.append("index.html: signed-in visitors must be shown a direct dashboard action")
     if page.name == "market-terminal.html" and "t.forEach(addTrade)" not in page_text:
         errors.append("market-terminal.html: recent executions must be ingested chronologically so the rolling tape remains newest-first")
     if page.name == "dashboard.html" and 'localStorage.getItem("tz_paper_v1")' in page_text:
@@ -232,6 +241,16 @@ if supabase_config_file.exists():
     for auth_option in ('flowType: "pkce"', "autoRefreshToken: true", "persistSession: true", "detectSessionInUrl: true"):
         if auth_option not in supabase_source:
             errors.append(f"supabase-config.js: required session option is missing: {auth_option}")
+
+settings_loader_file = ROOT / "platform-settings.js"
+admin_page_file = ROOT / "admin.html"
+if settings_loader_file.exists() and admin_page_file.exists():
+    settings_loader = settings_loader_file.read_text(encoding="utf-8")
+    admin_page = admin_page_file.read_text(encoding="utf-8")
+    if "value.owner_confirmed === true" not in settings_loader:
+        errors.append("platform-settings.js: legacy feature records must fail open until explicitly confirmed")
+    if "owner_confirmed:true" not in admin_page:
+        errors.append("admin.html: saved feature changes must record explicit owner confirmation")
 
 # F&O data remains disabled until the vendor display and exchange simulation approvals exist.
 for endpoint in ("fno-quotes.js", "fno-ticket.js", "fno-stream.js"):
