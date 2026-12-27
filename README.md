@@ -5,7 +5,7 @@ TradZyra is an educational financial-markets platform. The development branch in
 ## Project structure
 
 - `index.html` — public landing page.
-- `dashboard.html` — signed-in overview with a native Binance Spot snapshot and market-movers table, a multi-asset chart with a native candlestick/volume fallback and reconnecting live kline stream, account-scoped watchlist and paper-portfolio summary.
+- `dashboard.html` — signed-in overview with a native Binance Spot snapshot and market-movers table, a multi-asset chart with a native candlestick/volume fallback and reconnecting live kline stream, account-scoped watchlist with live quotes for saved USDT pairs and direct Chart/Research/Terminal actions, plus a paper-portfolio summary.
 - `account.html` — account session, analytics consent controls and a self-service JSON export of available account/browser data.
 - `login.html` — Google sign-in entry and phone OTP verification flow.
 - `markets.html` — TradingView widgets, Binance public crypto quotes, cloud-synced paper trading, browser price alerts, exportable practice backups, historical strategy testing with an equity-curve comparison against buy-and-hold, single-leg and multi-leg options payoff analysis, and futures P&L calculators.
