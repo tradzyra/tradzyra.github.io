@@ -72,9 +72,10 @@ function connect(){
   try{const packet=JSON.parse(event.data),d=packet.data||packet,stream=packet.stream||'';
    if(stream.includes('@depth20')&&d.bids&&d.asks)renderDepth(d.bids,d.asks);
    else if(stream.includes('@trade')||d.e==='trade')addTrade({price:d.p,qty:d.q,time:d.T,id:d.t,m:d.m});
-   else if(stream.includes('@bookTicker')||('b'in d&&'B'in d&&'a'in d&&'A'in d)){
+   else if(stream.includes('@ticker')||d.e==='24hrTicker')renderQuote(d);
+   else if(stream.includes('@bookTicker')){
     set('bestbid',price(d.b));set('bestask',price(d.a));set('spread',price(Number(d.a)-Number(d.b))+' ('+n((Number(d.a)-Number(d.b))/Number(d.a)*100,4)+'%)');
-   }else if(stream.includes('@ticker')||d.e==='24hrTicker')renderQuote(d);
+   }
   }catch(_){}
  };
  socket.onerror=()=>{set('connection','Stream interrupted · reconnecting…')};
