@@ -5,13 +5,13 @@ TradZyra is an educational financial-markets platform. The development branch in
 ## Project structure
 
 - `index.html` — public landing page.
-- `dashboard.html` — signed-in overview.
+- `dashboard.html` — signed-in overview with a native Binance Spot snapshot and market-movers table, a multi-asset chart with a native candlestick/volume fallback and reconnecting live kline stream, account-scoped watchlist and paper-portfolio summary.
 - `account.html` — account session, analytics consent controls and a self-service JSON export of available account/browser data.
 - `login.html` — Google sign-in entry and phone OTP verification flow.
 - `markets.html` — TradingView widgets, Binance public crypto quotes, cloud-synced paper trading, browser price alerts, exportable practice backups, historical strategy testing with an equity-curve comparison against buy-and-hold, single-leg and multi-leg options payoff analysis, and futures P&L calculators.
 - `market-flow.html` — crypto market breadth, base/quote-volume leaders and laggards, 24-hour trade counts, aggregate turnover, filters, sorting, completed-candle price/volume structure and one-click watchlist saving.
 - `fno.html` — dedicated F&O workspace with TradingView continuous index-futures charts, a server-side NFO option-chain connector, Greeks modelling and futures risk/P&L tools. The option-chain and NFO quote feed remain disabled until the provider credentials and explicit web-display/exchange approvals are configured.
-- `market-terminal.html` — Binance Spot quotes, completed OHLC candlesticks (5m/15m/1h/4h/1d) with aligned base-volume bars and a line view, 20-level bid/ask depth, cumulative depth profile, best bid/ask prices and quantities, spread, visible bid/ask notional, book imbalance, recent trade tape, buyer-/seller-initiated summaries for the 25 most recent executions and one-click watchlist saving.
+- `market-terminal.html` — Binance Spot quotes, completed historical OHLC candlesticks plus a live updating kline, (5m/15m/1h/4h/1d) with aligned base-volume bars and a line view, 20-level bid/ask depth, cumulative depth profile, best bid/ask prices and quantities, spread, visible bid/ask notional, book imbalance, recent trade tape, buyer-/seller-initiated summaries for the 25 most recent executions and one-click watchlist saving.
 - `data-sources.html` — public market-data coverage, source freshness and definitions for order-book and trade-flow metrics.
 - `research.html` — company fundamentals, technical summaries, India-equity and crypto heatmaps, economic calendar, market timeline and authenticated AI research with web search and source links.
 - `learn.html` — financial-market learning content, an interactive knowledge check and position-sizing, risk/reward and compound-growth calculators.
