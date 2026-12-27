@@ -19,6 +19,7 @@ TradZyra is an educational financial-markets platform. The development branch in
 - `platform-settings.js` — applies owner-managed module visibility settings stored in Supabase.
 - `theme.css` — shared responsive visual polish, keyboard focus states and reduced-motion support.
 - `supabase-platform.sql` — database policies and tables for watchlists, paper accounts, managed content, feature settings and AI usage limits.
+- `MARKET_DATA.md` — current provider coverage, data-integrity rules, adapter contract and licensed-feed integration sequence.
 - `privacy.html` — analytics and third-party service notice.
 - `terms.html` — preliminary terms-of-use draft requiring legal review.
 - `functions/api/track.js` and `track.js` — existing consent-gated analytics implementation.
