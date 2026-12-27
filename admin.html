@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>TradZyra admin</title>
+<style>body{background:#07090d;color:#f1f4fa;font:14px system-ui;padding:16px}div{overflow:auto}table{border-collapse:collapse;white-space:nowrap}td,th{border-bottom:1px solid #222a38;padding:6px 10px;text-align:left}</style></head><body>
+<h1>Visitors and logins</h1><p id="s">Sign in on the home page first.</p><div><table id="t"></table></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script>
+(async () => {
+  const db = supabase.createClient(PZ.url, PZ.key, { auth: { flowType: "pkce" } });
+  const { data, error } = await db.from("tz_visits").select("*").order("at", { ascending: false }).limit(500);
+  if (error || !data?.length) { s.textContent = "No records, or this account is not the owner."; return; }
+  s.textContent = "Latest " + data.length + " records";
+  const cols = ["at","event","name","email","phone","ip","city","country","path","device"];
+  const add = (vals, tag) => { const tr = t.insertRow(); vals.forEach(v => { const c = document.createElement(tag); c.textContent = v ?? ""; tr.append(c); }); };
+  add(cols, "th");
+  data.forEach(r => add(cols.map(k => k === "at" ? new Date(r.at).toLocaleString("en-IN") : r[k]), "td"));
+})();
+</script></body></html>

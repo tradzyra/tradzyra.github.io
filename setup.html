@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Setup check</title>
+<body style="font:16px/2 system-ui;background:#060a13;color:#eee;padding:20px"><h1>Setup check</h1><div id="o"></div><script src="config.js"></script><script>
+const say=(ok,t,fix)=>{const p=document.createElement("p");p.textContent=(ok?"✅ ":"❌ ")+t+(ok?"":" — "+fix);o.append(p)};
+(async()=>{const set=!PZ.url.includes("YOUR-")&&!PZ.key.includes("YOUR-");say(set,"config.js filled","Put your Supabase URL and publishable key in config.js");
+if(set){try{const h={apikey:PZ.key},r=await fetch(PZ.url+"/auth/v1/settings",{headers:h}),j=await r.json();say(r.ok,"Supabase reachable","Check URL and key");say(j.external?.google,"Google login enabled","Supabase > Authentication > Providers > Google");
+const t=await fetch(PZ.url+"/rest/v1/tz_visits?limit=1",{headers:h});say(t.status!==404,"Database table exists","Run supabase.sql")}catch(e){say(false,"Supabase reachable","Check the URL in config.js")}}
+const t=await fetch("/api/track",{method:"POST",body:JSON.stringify({event:"setup_check"})});say(t.status===204,"Tracking works (status "+t.status+")","Check functions folder, Cloudflare variables and SQL");
+let ai=false;try{ai=(await (await fetch("/api/ask")).json()).ai}catch(e){}say(ai,"AI assistant connected","Cloudflare > Settings > Bindings > add Workers AI, name it AI, then redeploy")})();
+</script>

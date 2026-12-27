@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradZyra live markets</title>
+<style>
+:root{--bg:#080d16;--card:#0e1623;--ink:#f1f4fa;--mute:#939db0;--line:#222a38;--up:#2fd08a;--dn:#ff5d6c;--gold:#39d6a2;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header,main{max-width:1150px;margin:auto;padding:12px}main{padding-bottom:90px}
+nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}nav b{margin-right:auto;font-size:20px}
+a{color:var(--ink);text-decoration:none}nav a{padding:6px 12px;border-radius:8px}nav a.on{background:var(--gold);color:#17120a}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}button{cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0;overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+.up{color:var(--up)}.dn{color:var(--dn)}.m{color:var(--mute)}h1{font-size:clamp(30px,6vw,52px);line-height:1.1}
+#fab{position:fixed;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;font-size:26px;background:var(--gold);padding:0}
+#chat{position:fixed;right:12px;bottom:82px;width:min(340px,calc(100vw - 24px));margin:0}[hidden]{display:none!important}
+</style><link rel="stylesheet" href="theme.css">
+</head><body>
+<header><nav><b>TradZyra</b><a href="/">Website</a><a href="#home">Home</a><a href="#stocks">Stocks</a><a href="#chart">Chart</a><a href="#crypto">Crypto</a><a href="#paper">Paper trade</a><a href="#news">News</a><a href="#learn">Learn</a></nav></header>
+<main id="app"></main>
+<button id="fab" aria-label="Open helper">🤖</button>
+<div id="chat" class="card" hidden><b>TradZyra helper</b><p id="ans" class="m" aria-live="polite">Type a term: stop-loss, bid, ask, order block, futures, option, leverage.</p><input id="q" aria-label="Term" placeholder="Type and press Enter" style="width:100%"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script>
+const $=i=>document.getElementById(i),API='https://data-api.binance.vision/api/v3/';
+let sym='BSE:SBIN',mkt='india',coins=[],coin='BTCUSDT',S={cash:10000,h:{},log:[]};
+try{const x=JSON.parse(localStorage.getItem('pzl'));if(x&&x.h&&x.log)S=x}catch(e){}
+const save=()=>{try{localStorage.setItem('pzl',JSON.stringify(S))}catch(e){}};
+const n=v=>Number(v).toLocaleString('en-IN',{maximumFractionDigits:+v<1?8:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function widget(el,name,cfg){const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-'+name+'.js';s.async=true;s.textContent=JSON.stringify({colorTheme:'dark',theme:'dark',locale:'en',width:'100%',height:600,...cfg});el.innerHTML='<div class="tradingview-widget-container__widget"></div>';el.className='card tradingview-widget-container';el.append(s)}
+const opt=(o,v)=>Object.entries(o).map(([k,t])=>'<option value="'+k+'"'+(k==v?' selected':'')+'>'+t+'</option>').join('');
+const V={
+home:()=>'<h1>Real markets.<br>Zero-risk practice.</h1><p class="m">Stock data is supplied by TradingView and may be delayed. Crypto quotes come from Binance.</p><div id="w"></div>',
+stocks:()=>'<div class="row"><select id="mk" aria-label="Market">'+opt({india:'India',america:'US',uk:'UK',japan:'Japan',china:'China',singapore:'Singapore'},mkt)+'</select><span class="m">If a market does not load, the free widget may not cover it.</span></div><div id="w"></div>',
+chart:()=>'<div class="row"><input id="sy" aria-label="Symbol" value="'+esc(sym)+'"><button id="go">Show chart</button><select id="quick" aria-label="Quick pick"><option value="">Quick pick</option>'+opt({'BSE:SBIN':'SBI','BSE:RELIANCE':'Reliance','NASDAQ:AAPL':'Apple','LSE:HSBA':'HSBC','SGX:D05':'DBS','SSE:600519':'Moutai','TSE:7203':'Toyota','TVC:GOLD':'Gold','TVC:USOIL':'Crude oil','BINANCE:BTCUSDT':'Bitcoin'})+'</select></div><div id="w"></div><p class="m">Some exchanges do not allow their symbols in free widgets.</p>',
+crypto:()=>'<div class="row"><input id="find" aria-label="Search coin" placeholder="Search coin"><span id="st" class="m">Loading...</span></div><div id="zone" class="card">Tap a coin to see its zone.</div><div class="card" style="max-height:65vh;overflow:auto"><table><thead><tr><th>Pair</th><th>Sell at (bid)</th><th>Bid qty</th><th>Buy at (ask)</th><th>Ask qty</th><th>24h %</th></tr></thead><tbody id="tb"></tbody></table></div>',
+paper:()=>'<div class="card"><h2>Crypto practice: '+n(S.cash)+' USDT cash</h2><div class="row"><select id="pc" aria-label="Coin">'+coins.map(c=>'<option'+(c.symbol==coin?' selected':'')+'>'+c.symbol+'</option>').join('')+'</select><input id="qty" type="number" min="0" step="any" placeholder="Quantity" aria-label="Quantity"><button id="buy">Buy at ask</button><button id="sell">Sell at bid</button></div><p id="quote"></p><p id="msg" class="dn" aria-live="polite"></p><table><tr><th>Holding</th><th>Quantity</th><th>Value now</th></tr>'+Object.entries(S.h).map(([s,q])=>{const c=coins.find(c=>c.symbol==s);return '<tr><td>'+esc(s)+'</td><td>'+n(q)+'</td><td>'+(c?n(q*c.bidPrice):'-')+'</td></tr>'}).join('')+'</table></div><div class="card"><h2>Stock journal</h2><p class="m">Enter the price you see on the chart.</p><div class="row"><input id="js" placeholder="Symbol" aria-label="Symbol"><select id="side" aria-label="Side"><option>Buy</option><option>Sell</option></select><input id="jq" type="number" placeholder="Quantity" aria-label="Quantity"><input id="jp" type="number" placeholder="Price" aria-label="Price"><button id="add">Record</button></div>'+S.log.slice(-10).reverse().map(l=>'<p>'+esc(l)+'</p>').join('')+'</div>',
+news:()=>'<div class="row"><select id="nm" aria-label="News type">'+opt({stock:'Stocks',crypto:'Crypto',forex:'Forex'},'stock')+'</select></div><div id="w"></div>',
+learn:()=>[['Bid and ask','You sell at the bid and buy at the ask. The gap is called the spread.'],['Stop-loss','A planned exit if the trade goes against you.'],['Position size','How much you put into one trade. Keep it small.'],['Order block','A zone before a strong move. It is a guess and often fails.'],['Futures and options','Contracts based on another price. Losses can be fast, so practise first.']].map(x=>'<div class="card"><h2>'+x[0]+'</h2><p>'+x[1]+'</p></div>').join('')};
+const page=()=>V[location.hash.slice(1)]?location.hash.slice(1):'home';
+function render(){const p=page();$('app').innerHTML=V[p]()+'<p class="m">Educational practice only. Not investment advice. No real orders are placed.</p>';document.querySelectorAll('nav a').forEach(a=>a.className=a.hash=='#'+p?'on':'');
+const w=$('w');if(p=='home')widget(w,'market-overview',{showChart:true,tabs:[{title:'World',symbols:['BSE:SENSEX','FOREXCOM:SPXUSD','FOREXCOM:UKXGBP','INDEX:NKY','SSE:000001','TVC:STI','TVC:GOLD','BINANCE:BTCUSDT'].map(s=>({s}))}]});
+if(p=='stocks')widget(w,'screener',{market:mkt,defaultColumn:'overview',defaultScreen:'most_capitalized',showToolbar:true});
+if(p=='chart')widget(w,'advanced-chart',{symbol:sym,interval:'D',allow_symbol_change:true,hide_side_toolbar:false,withdateranges:true,details:true,studies:['STD;RSI']});
+if(p=='news')widget(w,'timeline',{feedMode:'market',market:'stock'});
+rows();quote()}
+function rows(){if(!$('tb'))return;const f=$('find').value.toUpperCase();$('tb').innerHTML=coins.filter(c=>c.symbol.includes(f)).map(c=>'<tr><td><button data-c="'+c.symbol+'">'+c.symbol+'</button></td><td class="dn">'+n(c.bidPrice)+'</td><td>'+n(c.bidQty)+'</td><td class="up">'+n(c.askPrice)+'</td><td>'+n(c.askQty)+'</td><td class="'+(c.priceChangePercent<0?'dn':'up')+'">'+n(c.priceChangePercent)+'%</td></tr>').join('')}
+function quote(){const c=coins.find(c=>c.symbol==coin);if($('quote')&&c)$('quote').textContent=coin+': buy '+n(c.askPrice)+', sell '+n(c.bidPrice)}
+let ok=0;
+async function load(){try{const r=await fetch(API+'ticker/24hr');if(!r.ok)throw 0;coins=(await r.json()).filter(c=>/^[A-Z0-9]+USDT$/.test(c.symbol)&&+c.bidPrice>0&&+c.askPrice>0).sort((a,b)=>b.quoteVolume-a.quoteVolume);ok=Date.now();if($('st'))$('st').textContent=coins.length+' USDT pairs, updated '+new Date().toLocaleTimeString();rows();quote();if($('pc')&&!$('pc').options.length)render()}catch(e){if($('st'))$('st').textContent='Crypto feed unavailable. Retrying.'}setTimeout(load,10000)}
+async function zone(s){$('zone').textContent='Loading '+s+'...';try{const k=(await (await fetch(API+'klines?interval=1h&limit=100&symbol='+s)).json()).map(a=>a.slice(1,5).map(Number));let z,best=0;for(let i=0;i<k.length-4;i++){const mv=k[i+3][3]/k[i][3]-1;if(k[i][3]<k[i][0]&&mv>best){best=mv;z=k[i]}}$('zone').textContent=s+' (1 hour): '+(z?'order block candidate '+n(z[2])+' to '+n(z[1]):'no clear zone')+'. Lowest of last 20 hours: '+n(Math.min(...k.slice(-20).map(c=>c[2])))+'. This is not a signal.'}catch(e){$('zone').textContent='Could not load the zone. Tap again.'}}
+$('app').oninput=e=>{if(e.target.id=='find')rows()};
+$('app').onchange=e=>{const t=e.target;if(t.id=='mk'){mkt=t.value;render()}if(t.id=='quick'&&t.value){sym=t.value;render()}if(t.id=='pc'){coin=t.value;quote()}if(t.id=='nm')widget($('w'),'timeline',{feedMode:'market',market:t.value})};
+$('app').onclick=e=>{const t=e.target;if(t.dataset.c){coin=t.dataset.c;zone(coin)}
+if(t.id=='go'){sym=$('sy').value.trim().toUpperCase()||sym;render()}
+if(t.id=='buy'||t.id=='sell'){const c=coins.find(c=>c.symbol==coin),q=+$('qty').value,m=x=>$('msg').textContent=x;if(!c||Date.now()-ok>30000)return m('No fresh price. Wait a moment.');if(!(q>0))return m('Enter a quantity.');
+if(t.id=='buy'){const cost=q*c.askPrice;if(cost>S.cash)return m('Not enough practice cash.');S.cash-=cost;S.h[coin]=(S.h[coin]||0)+q}else{if(!(q<=S.h[coin]))return m('You do not hold that much.');S.cash+=q*c.bidPrice;S.h[coin]-=q;if(S.h[coin]<1e-9)delete S.h[coin]}save();render()}
+if(t.id=='add'){const s=$('js').value.trim(),q=+$('jq').value,p=+$('jp').value;if(s&&q>0&&p>0){S.log.push(new Date().toLocaleDateString()+': '+$('side').value+' '+q+' '+s.toUpperCase()+' at '+p);save();render()}}};
+const G={'stop-loss':'A planned exit price that limits loss. Price gaps can pass it.',bid:'The highest price a buyer is offering.',ask:'The lowest price a seller will accept.','order block':'A zone before a strong move that some traders watch.',futures:'A contract to trade at a price on a later date.',option:'A right, not a duty, to buy or sell at a set price.',leverage:'Borrowed exposure. It magnifies gains and losses.'};
+$('fab').onclick=()=>$('chat').hidden=!$('chat').hidden;
+$('q').onkeydown=e=>{if(e.key!='Enter')return;const q=e.target.value.toLowerCase(),k=Object.keys(G).find(k=>q.includes(k));$('ans').textContent=k?G[k]:'I only know the listed terms in this version.'};
+onhashchange=render;render();load();
+</script><script src="lab.js"></script>
+<script src="pro.js"></script>
+<script src="flow.js"></script>
+</body></html>
