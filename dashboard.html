@@ -645,7 +645,7 @@ async function loadDashboardWatchlist(){
    const info=document.createElement("div");info.style.cssText="min-width:0;display:grid;gap:4px";
    const name=document.createElement("strong");name.textContent=row.label||symbol;name.style.cssText="font-size:11px;overflow-wrap:anywhere";
    const meta=document.createElement("small");meta.className="portfolio-note";
-   if(quote){const pct=Number(quote.priceChangePercent);meta.dataset.watchPair=pair;meta.textContent=dashFmt(quote.lastPrice)+" USDT · "+(pct>=0?"+":"")+pct.toFixed(2)+"% (24h)";meta.style.color=pct>=0?"#28d69b":"#ff647c"}
+   if(supported.has(pair))meta.dataset.watchPair=pair;if(quote){const pct=Number(quote.priceChangePercent);meta.textContent=dashFmt(quote.lastPrice)+" USDT · "+(pct>=0?"+":"")+pct.toFixed(2)+"% (24h)";meta.style.color=pct>=0?"#28d69b":"#ff647c"}
    else meta.textContent=symbol+" · Provider quote unavailable in native dashboard";
    info.append(name,meta);
    const actions=document.createElement("div");actions.style.cssText="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end";
