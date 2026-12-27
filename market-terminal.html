@@ -39,7 +39,7 @@ function renderDepthChart(bids,asks){
  draw(bidPoints,40,340,'#39d6a2',true);draw(askPoints,360,660,'#ff647c',false);
  const baseline=document.createElementNS(ns,'line');baseline.setAttribute('x1','30');baseline.setAttribute('x2','670');baseline.setAttribute('y1','150');baseline.setAttribute('y2','150');baseline.setAttribute('stroke','#40516a');svg.append(baseline);
  const mid=document.createElementNS(ns,'line');mid.setAttribute('x1','350');mid.setAttribute('x2','350');mid.setAttribute('y1','25');mid.setAttribute('y2','155');mid.setAttribute('stroke','#91a0b5');mid.setAttribute('stroke-dasharray','4 5');svg.append(mid);
- label('BIDS · '+qty(bidTotal),42,18,'#39d6a2');label('ASKS · '+qty(askTotal),555,18,'#ff647c');
+ label('BIDS · '+qty(bidTotal),42,18,'#39d6a2');label('ASKS · '+qty(askTotal),555,18,'#ff647c');if(bids[0])label('Best bid '+price(bids[0][0]),235,174,'#39d6a2');if(asks[0])label('Best ask '+price(asks[0][0]),385,174,'#ff647c');
 }
 function renderDepth(b,a){renderDepthChart(b,a);
  rows('bids',b,'bid');rows('asks',a,'ask');
