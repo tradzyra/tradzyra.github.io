@@ -20,9 +20,15 @@ class SiteParser(HTMLParser):
         self.links = []
         self.features = []
         self.ids = []
+        self.external_scripts = []
+        self.body_started = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "body":
+            self.body_started = True
+        if tag == "script" and attrs.get("src"):
+            self.external_scripts.append((attrs["src"], "defer" in attrs, self.body_started))
         if tag == "script":
             self.current_script = [] if not attrs.get("src") else None
         element_id = attrs.get("id")
@@ -98,6 +104,14 @@ for page in HTML_FILES:
     if parser.features and "supabase-config.js" not in parser.links:
         errors.append(f"{page.name}: data-feature controls require the Supabase client configuration")
     if parser.features:
+        script_sources = [item[0] for item in parser.external_scripts]
+        cdn_index = next((i for i, src in enumerate(script_sources) if "supabase-js" in src), -1)
+        config_index = next((i for i, src in enumerate(script_sources) if src == "supabase-config.js"), -1)
+        settings_index = next((i for i, src in enumerate(script_sources) if src == "platform-settings.js"), -1)
+        if not (0 <= cdn_index < config_index < settings_index):
+            errors.append(f"{page.name}: Supabase CDN, configuration and feature settings scripts must load in order")
+        elif not parser.external_scripts[settings_index][1] and not parser.external_scripts[settings_index][2]:
+            errors.append(f"{page.name}: platform-settings.js must be deferred or loaded after the body")
         settings_script = (ROOT / "platform-settings.js").read_text(encoding="utf-8")
         if 'db.from("tz_site_settings")' not in settings_script or '"feature_" + element.dataset.feature' not in settings_script:
             errors.append(f"{page.name}: platform feature settings loader is missing or malformed")
