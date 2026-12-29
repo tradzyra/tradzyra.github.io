@@ -15,7 +15,7 @@
       const { error } = await client.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: appUrl("/dashboard.html")
+          redirectTo: appUrl("/index.html")
         }
       });
       if (error) {
