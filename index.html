@@ -374,9 +374,14 @@
     if (session?.user) {
       const dashboardLink = document.createElement("a");
       dashboardLink.className = "btn btn-primary";
-      dashboardLink.href = "dashboard.html";
-      dashboardLink.textContent = "Open Dashboard";
+      dashboardLink.href = "markets.html";
+      dashboardLink.textContent = "Open Workspace";
       accountActions.append(dashboardLink);
+      const accountLink = document.createElement("a");
+      accountLink.className = "btn";
+      accountLink.href = "account.html";
+      accountLink.textContent = "Account";
+      accountActions.append(accountLink);
       return;
     }
     const loginLink = document.createElement("a");
