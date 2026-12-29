@@ -11,7 +11,8 @@
     if(!host) return;
     host._tzNativeDispose?.();
     let pair=safePair(options.symbol), interval=intervals.includes(options.interval)?options.interval:"1d";
-    let candles=[], socket=null, reconnect=null, retry=1200, disposed=false, loading=false;
+    let candles=[], socket=null, reconnect=null, retry=1200, disposed=false, loading=false, activeIndex=null;
+    const visibleEma=new Set();
     host.replaceChildren();
     const shell=document.createElement("section");
     shell.className="tz-native-chart";
@@ -51,7 +52,26 @@
       c.font="10px system-ui";c.textBaseline="middle";
       for(let i=0;i<5;i++){const yy=topY+i*(priceBottom-topY)/4,price=max-i*range/4;c.strokeStyle="#253348";c.setLineDash([3,5]);c.beginPath();c.moveTo(left,yy);c.lineTo(w-right,yy);c.stroke();c.setLineDash([]);c.fillStyle="#8290a5";c.fillText(fmt(price,price<1?6:2),w-right+7,yy)}
       const maxVol=Math.max(1,...candles.map(x=>x.volume)),step=(w-left-right)/candles.length,bw=Math.max(2,Math.min(11,step*.66));
-      candles.forEach((v,i)=>{const xx=x(i),up=v.close>=v.open,col=up?"#28d69b":"#ff647c";c.strokeStyle=col;c.lineWidth=1;c.beginPath();c.moveTo(xx,y(v.high));c.lineTo(xx,y(v.low));c.stroke();c.fillStyle=col;const yy=Math.min(y(v.open),y(v.close)),bh=Math.max(1.4,Math.abs(y(v.close)-y(v.open)));c.fillRect(xx-bw/2,yy,bw,bh);const vh=v.volume/maxVol*(volBottom-volTop);c.globalAlpha=.65;c.fillRect(xx-bw/2,volBottom-vh,bw,vh);c.globalAlpha=1});
+      candles.forEach((v,i)=>{const xx=x(i),up=v.close>=v.open,col=up?"#28d69b":"#ff647c";c.strokeStyle=col;c.lineWidth=1;c.beginPath();c.moveTo(xx,y(v.high));c.lineTo(xx,y(v.low));c.stroke();c.fillStyle=col;const yy=Math.min(y(v.open),y(v.close)),bh=Math.max(1.4,Math.abs(y(v.open)-y(v.close)));c.fillRect(xx-bw/2,yy,bw,bh);const vh=v.volume/maxVol*(volBottom-volTop);c.globalAlpha=.65;c.fillRect(xx-bw/2,volBottom-vh,bw,vh);c.globalAlpha=1});
+      function movingAverage(period){
+        if(candles.length<period)return [];
+        const alpha=2/(period+1);let value=candles[0].close;const values=[value];
+        for(let i=1;i<candles.length;i++){value=candles[i].close*alpha+value*(1-alpha);values.push(value)}
+        return values;
+      }
+      function drawAverage(period,color){
+        const values=movingAverage(period);if(!values.length)return;
+        c.beginPath();c.strokeStyle=color;c.lineWidth=1.7;c.lineJoin="round";
+        values.forEach((value,index)=>{const xx=x(index),yy=y(value);if(index===0)c.moveTo(xx,yy);else c.lineTo(xx,yy)});
+        c.stroke();
+      }
+      if(visibleEma.has(20))drawAverage(20,"#f1c46a");
+      if(visibleEma.has(50))drawAverage(50,"#8db6ff");
+      if(activeIndex!==null&&candles[activeIndex]){
+        const selected=candles[activeIndex],xx=x(activeIndex),yy=y(selected.close);
+        c.strokeStyle="#9fb0c4";c.lineWidth=1;c.setLineDash([3,4]);c.beginPath();c.moveTo(xx,topY);c.lineTo(xx,volBottom);c.moveTo(left,yy);c.lineTo(w-right,yy);c.stroke();c.setLineDash([]);
+        c.fillStyle="#dce8f7";c.beginPath();c.arc(xx,yy,3,0,Math.PI*2);c.fill();
+      }
       const last=candles[candles.length-1],prev=candles[Math.max(0,candles.length-2)];
       c.strokeStyle=last.close>=last.open?"#28d69b":"#ff647c";c.setLineDash([4,4]);c.beginPath();c.moveTo(left,y(last.close));c.lineTo(w-right,y(last.close));c.stroke();c.setLineDash([]);
       const change=last.close-prev.close,pct=prev.close?change/prev.close*100:0;
@@ -82,8 +102,12 @@
       }catch(error){setStatus("Chart data unavailable: "+error.message,"#ff647c")}
       finally{loading=false}
     }
-    for(const value of intervals){const b=document.createElement("button");b.type="button";b.textContent=value;b.setAttribute("aria-pressed",String(value===interval));b.style.cssText="border:1px solid #2b3a50;background:"+(value===interval?"#173329":"#111d2c")+";color:"+(value===interval?"#8ff0c7":"#aab8ca")+";border-radius:6px;padding:7px 9px;font:600 10px system-ui;cursor:pointer";b.onclick=()=>{interval=value;[...tools.children].forEach(x=>{x.style.background=x===b?"#173329":"#111d2c";x.style.color=x===b?"#8ff0c7":"#aab8ca";x.setAttribute("aria-pressed",String(x===b))});load()};tools.append(b)}
-    canvas.addEventListener("pointermove",event=>{if(!candles.length)return;const rect=canvas.getBoundingClientRect(),index=Math.max(0,Math.min(candles.length-1,Math.floor((event.clientX-rect.left)/rect.width*candles.length))),v=candles[index];readout.textContent=new Date(v.time).toLocaleString()+" · O "+fmt(v.open,4)+" · H "+fmt(v.high,4)+" · L "+fmt(v.low,4)+" · C "+fmt(v.close,4)+" · Vol "+fmt(v.volume,2)});
+    function styleToggle(button,active){button.style.background=active?"#173329":"#111d2c";button.style.color=active?"#8ff0c7":"#aab8ca";button.style.borderColor=active?"#4b8b6f":"#2b3a50";button.setAttribute("aria-pressed",String(active))}
+    for(const value of intervals){const b=document.createElement("button");b.type="button";b.textContent=value;b.setAttribute("aria-pressed",String(value===interval));b.style.cssText="border:1px solid #2b3a50;background:"+(value===interval?"#173329":"#111d2c")+";color:"+(value===interval?"#8ff0c7":"#aab8ca")+";border-radius:6px;padding:7px 9px;font:600 10px system-ui;cursor:pointer";b.onclick=()=>{interval=value;[...tools.children].filter(x=>intervals.includes(x.textContent)).forEach(x=>styleToggle(x,x===b));load()};tools.append(b)}
+    const separator=document.createElement("span");separator.textContent="Indicators";separator.style.cssText="align-self:center;color:#8290a5;font:10px system-ui;margin:0 3px 0 7px";tools.append(separator);
+    [[20,"EMA 20","#f1c46a"],[50,"EMA 50","#8db6ff"]].forEach(([period,label,color])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.setAttribute("aria-label","Toggle "+label);b.setAttribute("aria-pressed","false");b.style.cssText="border:1px solid #2b3a50;background:#111d2c;color:"+color+";border-radius:6px;padding:7px 9px;font:600 10px system-ui;cursor:pointer";b.addEventListener("click",()=>{if(visibleEma.has(period))visibleEma.delete(period);else visibleEma.add(period);styleToggle(b,visibleEma.has(period));draw()});tools.append(b)});
+    canvas.addEventListener("pointermove",event=>{if(!candles.length)return;const rect=canvas.getBoundingClientRect(),index=Math.max(0,Math.min(candles.length-1,Math.floor((event.clientX-rect.left)/rect.width*candles.length))),v=candles[index];activeIndex=index;readout.textContent=new Date(v.time).toLocaleString()+" · O "+fmt(v.open,4)+" · H "+fmt(v.high,4)+" · L "+fmt(v.low,4)+" · C "+fmt(v.close,4)+" · Vol "+fmt(v.volume,2);draw()});
+    canvas.addEventListener("pointerleave",()=>{activeIndex=null;draw()});
     const resize=()=>draw();window.addEventListener("resize",resize);
     host._tzNativeDispose=()=>{disposed=true;stopStream();window.removeEventListener("resize",resize)};
     load();
