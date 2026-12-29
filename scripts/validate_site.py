@@ -113,7 +113,7 @@ for page in HTML_FILES:
         for route in ("/api/fno-feed-status", "/api/fno-quotes", "/api/fno-ticket", "/api/fno-stream"):
             if route not in page_text:
                 errors.append(f"fno.html: missing live-data integration route {route}")
-        for marker in ("TradingView could not load", "Retry chart", "did not create a chart frame", "Open in Markets workspace"):
+        for marker in ("native-chart.js", "TradZyra native chart engine", "awaiting authorised NSE/BSE derivatives feed"):
             if marker not in page_text:
                 errors.append(f"fno.html: missing chart failure/retry handling {marker}")
         for symbol in ("NSE:NIFTY1!", "NSE:BANKNIFTY1!", "NSE:FINNIFTY1!", "NSE:MIDCPNIFTY1!", "BSE:BSX1!"):
@@ -135,7 +135,7 @@ for page in HTML_FILES:
             errors.append("dashboard.html: the primary market snapshot must render from the native data panel")
         if 'renderNativeMarketPanel(document.getElementById("dashboard-screener"),"screener")' not in page_text:
             errors.append("dashboard.html: the market movers panel must render from the native data panel")
-        for marker in ("DASH_PAIRS=", "ticker/24hr?symbols=", "setInterval(load,15000)", "renderNativeCryptoFallback(host)", "@kline_"):
+        for marker in ("DASH_PAIRS=", "ticker/24hr?symbols=", "setInterval(load,15000)", "TradZyraNativeChart?.mount", "native-chart.js"):
             if marker not in page_text:
                 errors.append(f"dashboard.html: missing native market-data functionality {marker}")
         if 'dashboardWidget("dashboard-overview"' in page_text or 'dashboardWidget("dashboard-screener"' in page_text:
@@ -294,7 +294,7 @@ auth_file = ROOT / "auth.js"
 supabase_config_file = ROOT / "supabase-config.js"
 if auth_file.exists():
     auth_source = auth_file.read_text(encoding="utf-8")
-    if 'redirectTo: appUrl("/dashboard.html")' not in auth_source or "window.location.origin" not in auth_source:
+    if 'redirectTo: appUrl("/index.html")' not in auth_source or "window.location.origin" not in auth_source:
         errors.append("auth.js: OAuth callback must use the origin that started sign-in")
     if "https://tradzyra.pages.dev/dashboard.html" in auth_source or "https://tradzyra.pages.dev/" in auth_source:
         errors.append("auth.js: production-host redirects can lose sessions on preview domains")
