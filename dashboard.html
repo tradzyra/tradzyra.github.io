@@ -337,7 +337,7 @@ td:last-child{text-align:right}
       <label class="chart-field"><span>Timeframe</span><select id="dashboard-interval" class="select" aria-label="Select chart timeframe"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="60">1 hour</option><option value="240">4 hours</option><option value="D" selected>1 day</option><option value="W">1 week</option><option value="M">1 month</option></select></label>
       <button class="chart-action-btn" id="dashboard-apply-chart" type="button">Update chart</button>
     </div>
-    <div class="chart-hint"><i data-icon="mouse-pointer-2"></i><span>Inside the chart: search symbols, switch candle intervals, add indicators, draw trendlines and compare instruments. Chart availability and delays depend on the provider.</span></div>
+    <div class="chart-hint"><i data-icon="mouse-pointer-2"></i><span>TradZyra native candlestick engine · live Binance Spot candles and volume. NSE/BSE/F&O will activate after an authorised exchange feed is configured.</span></div>
     <div id="dashboard-chart" style="min-height:590px"></div>
   </section>
 
@@ -404,7 +404,7 @@ td:last-child{text-align:right}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="platform-settings.js"></script>
-<script src="auth.js"></script>
+<script src="auth.js"></script><script src="native-chart.js"></script>
 <script src="track.js"></script>
 
 <script>
@@ -610,7 +610,7 @@ const dashboardSymbol=document.getElementById("dashboard-symbol");
 const dashboardInterval=document.getElementById("dashboard-interval");
 const dashboardFullChart=document.getElementById("dashboard-open-fullchart");
 function syncDashboardChartLink(){dashboardFullChart.href="markets.html?symbol="+encodeURIComponent(dashboardSymbol.value)+"#chart"}
-function drawDashboardChart(){syncDashboardChartLink();dashboardWidget("dashboard-chart","advanced-chart",{symbol:dashboardSymbol.value,interval:dashboardInterval.value,allow_symbol_change:true,hide_side_toolbar:false,withdateranges:true,details:true,studies:["STD;RSI"],height:590})}
+function drawDashboardChart(){syncDashboardChartLink();const map={"1":"1m","5":"5m","15":"15m","60":"1h","240":"4h","D":"1d","W":"1w","M":"1M"};window.TradZyraNativeChart?.mount(document.getElementById("dashboard-chart"),{symbol:dashboardSymbol.value,interval:map[dashboardInterval.value]||"1d"});}
 document.getElementById("dashboard-apply-chart").addEventListener("click",drawDashboardChart);
 dashboardSymbol.addEventListener("change",syncDashboardChartLink);
 dashboardInterval.addEventListener("change",syncDashboardChartLink);
