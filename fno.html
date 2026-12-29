@@ -30,9 +30,9 @@
  <div><div class="eyebrow">Derivatives workspace</div><h1>Futures &amp; Options Studio</h1><p>Index futures charts, option-chain streaming, Greeks and contract risk tools in one place.</p></div>
  <div class="hero-actions"><a class="btn primary" href="markets.html#multi-leg-options">Open strategy builder ↗</a><a class="btn" href="markets.html#chart">All charts ↗</a></div>
 </section>
-<div class="row" style="margin:8px 0 14px"><span class="badge live">Futures charts · TradingView</span><span class="badge warn" id="feed-badge">NFO option feed · checking</span><span class="badge">No order execution</span></div>
+<div class="row" style="margin:8px 0 14px"><span class="badge live">Native TradZyra chart · feed required</span><span class="badge warn" id="feed-badge">NFO option feed · checking</span><span class="badge">No order execution</span></div>
 <section class="panel">
- <div class="panel-head"><div><h2><span class="tz-icon" data-icon="candles" aria-hidden="true"></span>Index futures</h2><p class="muted">Verified TradingView continuous contracts. The quote delay/live status is controlled by TradingView and the exchange plan.</p></div><div class="chart-controls"><label class="field" style="min-width:150px"><span>Instrument</span><select id="future-select"><option value="NSE:NIFTY1!">NIFTY futures</option><option value="NSE:BANKNIFTY1!">BANKNIFTY futures</option><option value="NSE:FINNIFTY1!">FINNIFTY futures</option><option value="NSE:MIDCPNIFTY1!">MIDCPNIFTY futures</option><option value="BSE:BSX1!">SENSEX futures</option></select></label><label class="field" style="min-width:105px"><span>Interval</span><select id="future-interval"><option value="1">1m</option><option value="5" selected>5m</option><option value="15">15m</option><option value="60">1h</option><option value="D">1D</option><option value="W">1W</option></select></label></div></div>
+ <div class="panel-head"><div><h2><span class="tz-icon" data-icon="candles" aria-hidden="true"></span>Index futures</h2><p class="muted">TradZyra chart interface. Native NIFTY/BANKNIFTY futures candles will activate when an authorised NSE/BSE derivatives feed is configured.</p></div><div class="chart-controls"><label class="field" style="min-width:150px"><span>Instrument</span><select id="future-select"><option value="NSE:NIFTY1!">NIFTY futures</option><option value="NSE:BANKNIFTY1!">BANKNIFTY futures</option><option value="NSE:FINNIFTY1!">FINNIFTY futures</option><option value="NSE:MIDCPNIFTY1!">MIDCPNIFTY futures</option><option value="BSE:BSX1!">SENSEX futures</option></select></label><label class="field" style="min-width:105px"><span>Interval</span><select id="future-interval"><option value="1">1m</option><option value="5" selected>5m</option><option value="15">15m</option><option value="60">1h</option><option value="D">1D</option><option value="W">1W</option></select></label></div></div>
  <div class="futures-grid" id="future-cards">
   <button class="future-card active" data-symbol="NSE:NIFTY1!"><strong>NIFTY</strong><span>Index futures</span><small>NSE:NIFTY1!</small></button>
   <button class="future-card" data-symbol="NSE:BANKNIFTY1!"><strong>BANKNIFTY</strong><span>Index futures</span><small>NSE:BANKNIFTY1!</small></button>
@@ -61,7 +61,7 @@
  <div class="panel">
   <div class="panel-head"><div><h2>Futures market snapshot</h2><p class="muted">Authenticated REST snapshots from the configured NFO feed.</p></div><span class="badge" id="quote-status-badge">Awaiting feed</span></div>
   <div class="table-wrap"><table><thead><tr><th>Contract</th><th>LTP</th><th>Bid</th><th>Ask</th><th>Prev close</th><th>Time</th></tr></thead><tbody id="futures-quotes"><tr><td colspan="6" class="muted">Connect a licensed NFO data feed to load exchange quotes.</td></tr></tbody></table></div>
-  <p class="footnote" style="margin-top:10px">Continuous futures charts are provided by TradingView. This table stays unavailable until server-side feed credentials and display entitlements are configured.</p>
+  <p class="footnote" style="margin-top:10px">Native chart rendering is built into TradZyra. Futures candles and quotes stay unavailable until server-side feed credentials and display entitlements are configured.</p>
   <div class="status" style="margin-top:10px"><strong>Feed setup:</strong> Global Datafeeds REST endpoint + access key and WebSocket URL are stored as Cloudflare Pages secrets, never in browser JavaScript.</div>
  </div>
 </section>
@@ -105,7 +105,7 @@
 </section>
 <p class="footnote">TradZyra is an educational research workspace. It does not execute orders, provide trade signals or recommend a position. Real-time exchange-chain display is enabled only with a correctly licensed vendor feed.</p>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="platform-settings.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="platform-settings.js"></script><script src="native-chart.js"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),symbols={
@@ -114,43 +114,9 @@ const $=id=>document.getElementById(id),symbols={
 let chartScript=null,chartRequest=0,chartTimeout=null,chainSocket=null,quoteRefreshTimer=null,session=null;
 const fmt=(value,dp=2)=>Number(value).toLocaleString('en-IN',{minimumFractionDigits:dp,maximumFractionDigits:dp});
 function renderChart(){
- const request=++chartRequest,symbol=$('future-select').value,interval=$('future-interval').value,host=$('future-chart'),status=$('future-chart-status');
- if(chartTimeout)clearTimeout(chartTimeout);
- chartScript=null;
- host.replaceChildren();host.classList.add('tradingview-widget-container');
- const mount=document.createElement('div');mount.className='tradingview-widget-container__widget';host.append(mount);
- const script=document.createElement('script');script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';script.async=true;
- script.textContent=JSON.stringify({autosize:true,symbol,interval,timezone:'Asia/Kolkata',theme:'dark',style:'1',locale:'en',allow_symbol_change:true,calendar:false,hide_side_toolbar:false,withdateranges:true,details:true,hotlist:false,show_popup_button:true});
- chartScript=script;
- let completed=false;
- const showFailure=message=>{
-  if(request!==chartRequest||completed)return;completed=true;
-  status.textContent=message+' ';
-  const fallback=document.createElement('a');fallback.href='markets.html?symbol='+encodeURIComponent(symbol)+'#chart';fallback.textContent='Open in Markets workspace';fallback.style.cssText='display:inline-block;margin:7px 10px 0 0;color:var(--green)';
-  const retry=document.createElement('button');retry.type='button';retry.className='btn';retry.textContent='Retry chart';
-  retry.addEventListener('click',renderChart);status.append(fallback,retry);
- };
- const checkFrame=()=>{
-  if(request!==chartRequest||completed)return false;
-  const frame=host.querySelector('iframe');
-  if(!frame)return false;
-  completed=true;
-  status.textContent=symbol+' · Chart loaded. Live/delayed status depends on TradingView and exchange entitlements.';
-  return true;
- };
- script.addEventListener('error',()=>showFailure('TradingView could not load the '+symbol+' chart. Check connectivity or provider access; no substitute prices are shown.'));
- script.addEventListener('load',()=>{
-  let checks=0;
-  const poll=window.setInterval(()=>{
-   if(request!==chartRequest||checkFrame()||++checks>=16){
-    window.clearInterval(poll);
-    if(request===chartRequest&&!completed)showFailure('TradingView responded but did not create a chart frame. The provider may not support this contract or access may be blocked.');
-   }
-  },500);
- });
- host.append(script);
- status.textContent=symbol+' · Connecting to TradingView. Availability and delays depend on provider and exchange entitlements.';
- chartTimeout=window.setTimeout(()=>showFailure('Chart is taking too long to load. Retry after checking connectivity or the selected contract.'),12000);
+ const symbol=$('future-select').value,intervalMap={'1':'1m','5':'5m','15':'15m','60':'1h','D':'1d','W':'1w'},host=$('future-chart'),status=$('future-chart-status');
+ window.TradZyraNativeChart?.mount(host,{symbol,interval:intervalMap[$('future-interval').value]||'5m'});
+ status.textContent='TradZyra native chart engine · awaiting authorised NSE/BSE derivatives feed. No third-party chart is loaded.';
  document.querySelectorAll('[data-symbol]').forEach(button=>button.classList.toggle('active',button.dataset.symbol===symbol));
 }
 $('future-select').addEventListener('change',renderChart);$('future-interval').addEventListener('change',renderChart);
