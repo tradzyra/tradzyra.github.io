@@ -102,9 +102,11 @@ for page in HTML_FILES:
         "research.html": ["symbol", "symbol-status", "load", "save-research-watchlist", "research-watchlist-status", "fundamental", "technical", "equity-heatmap", "crypto-heatmap", "calendar", "timeline", "ai-question", "ask-ai", "ai-status", "ai-answer", "ai-sources"],
     }
     if page.name == "research.html":
-        for marker in ("const fail=()=>", "Retry widget", "Open native Market Flow", "12000"):
+        for marker in ("native-chart.js", "TradZyraNativeChart?.mount", "renderCryptoMovers", "renderCryptoMovers();"):
             if marker not in page_text:
-                errors.append(f"research.html: missing widget failure/retry handling {marker}")
+                errors.append(f"research.html: missing native research functionality {marker}")
+        if "embed-widget" in page_text or "tradingview.com" in page_text.lower():
+            errors.append("research.html: research charts and market panels must not load external TradingView embeds")
     missing_ids = sorted(set(required_ids.get(page.name, [])) - set(parser.ids))
     if missing_ids:
         errors.append(f"{page.name}: missing required UI elements: {', '.join(missing_ids)}")
@@ -159,9 +161,11 @@ for page in HTML_FILES:
             errors.append("markets.html: Market Watch must render exchange-supplied quantities, base volume and trade count")
         if "MARKET_PAIRS=" not in page_text or "ticker/24hr?symbols=" not in page_text:
             errors.append("markets.html: the fixed instrument workspace must request only its tracked Binance symbols")
-        for marker in ("const showUnavailable=()=>", "Open native Market Terminal", "Open native Market Flow", "12000"):
+        for marker in ("async function renderNativeScreener()", "renderNativeScreener();", "Native crypto screener unavailable", "market!=='crypto'"):
             if marker not in page_text:
-                errors.append(f"markets.html: missing chart/widget failure handling {marker}")
+                errors.append(f"markets.html: missing native screener functionality {marker}")
+        if "embed-widget" in page_text or "tradingview.com" in page_text.lower():
+            errors.append("markets.html: market workspace must not load external TradingView widgets")
         for market_symbol in ("ADAUSDT", "LTCUSDT", "SUIUSDT", "PEPEUSDT", "SHIBUSDT"):
             if market_symbol not in page_text:
                 errors.append(f"markets.html: paper trading, alerts and zone scanner must include {market_symbol}")
@@ -299,8 +303,16 @@ auth_file = ROOT / "auth.js"
 supabase_config_file = ROOT / "supabase-config.js"
 if auth_file.exists():
     auth_source = auth_file.read_text(encoding="utf-8")
-    if 'redirectTo: appUrl("/index.html")' not in auth_source or "window.location.origin" not in auth_source:
-        errors.append("auth.js: OAuth callback must use the origin that started sign-in")
+    login_source = (ROOT / "login.html").read_text(encoding="utf-8")
+    dashboard_source = (ROOT / "dashboard.html").read_text(encoding="utf-8")
+    if "oauth_description" not in login_source or "location.replace('dashboard.html')" not in login_source:
+        errors.append("login.html: OAuth failures must be explained and successful sign-ins must open the dashboard")
+    if 'href="research.html#ai-research"' not in dashboard_source:
+        errors.append("dashboard.html: AI Research must have a direct signed-in navigation entry")
+    if 'redirectTo: appUrl("/dashboard.html")' not in auth_source or "window.location.origin" not in auth_source:
+        errors.append("auth.js: OAuth callback must use the origin that started sign-in and return to dashboard")
+    if "forwardOAuthError()" not in auth_source:
+        errors.append("auth.js: OAuth provider errors must be preserved for the user")
     if "https://tradzyra.pages.dev/dashboard.html" in auth_source or "https://tradzyra.pages.dev/" in auth_source:
         errors.append("auth.js: production-host redirects can lose sessions on preview domains")
 if supabase_config_file.exists():
