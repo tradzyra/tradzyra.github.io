@@ -8,7 +8,7 @@ TradZyra is an educational financial-markets platform. The development branch in
 - `dashboard.html` — signed-in overview with a native Binance Spot snapshot and market-movers table, a multi-asset chart with a native candlestick/volume fallback and reconnecting live kline stream, account-scoped watchlist with live quotes for saved USDT pairs and direct Chart/Research/Terminal actions, plus a paper-portfolio summary.
 - `account.html` — account session, analytics consent controls and a self-service JSON export of available account/browser data.
 - `login.html` — Google sign-in entry and phone OTP verification flow.
-- `markets.html` — TradingView widgets, a 25-pair Binance Spot market watch with last/bid/ask prices and quantities, 24-hour high/low/change, base/quote volume and trade count, direct Terminal links, cloud-synced paper trading, browser price alerts, exportable practice backups, historical strategy testing with an equity-curve comparison against buy-and-hold, single-leg and multi-leg options payoff analysis, and futures P&L calculators.
+- `markets.html` — TradZyra native candlestick charts for Binance Spot (with live WebSocket updates), a 25-pair Binance Spot market watch with last/bid/ask prices and quantities, 24-hour high/low/change, base/quote volume and trade count, direct Terminal links, cloud-synced paper trading, browser price alerts, exportable practice backups, historical strategy testing with an equity-curve comparison against buy-and-hold, single-leg and multi-leg options payoff analysis, and futures P&L calculators.
 - `market-flow.html` — crypto market breadth, base/quote-volume leaders and laggards, 24-hour trade counts, aggregate turnover, filters, sorting, completed-candle price/volume structure and one-click watchlist saving.
 - `fno.html` — dedicated F&O workspace with TradingView continuous index-futures charts, a server-side NFO option-chain connector, Greeks modelling and futures risk/P&L tools. The option-chain and NFO quote feed remain disabled until the provider credentials and explicit web-display/exchange approvals are configured.
 - `market-terminal.html` — Binance Spot quotes, historical OHLC candlesticks with a live updating kline (5m/15m/1h/4h/1d) with aligned base-volume bars and a line view, 20-level bid/ask depth, cumulative depth profile, best bid/ask prices and quantities, spread, visible bid/ask notional, book imbalance, recent trade tape, buyer-/seller-initiated summaries for the 25 most recent executions and one-click watchlist saving.
@@ -32,7 +32,7 @@ TradZyra is an educational financial-markets platform. The development branch in
 
 - Hosting: Cloudflare Pages.
 - Authentication and database: Supabase.
-- Charts, screeners, heatmaps, technical summaries, economic calendar and news widgets: TradingView embeds.
+- Native candlestick charts: TradZyra-owned SVG/canvas renderer with Binance Spot REST history and WebSocket updates. Research heatmaps, screeners, technical summaries, economic calendar and news widgets: third-party TradingView embeds.
 - Selected crypto market quotes and historical candles: Binance public market-data API.
 - Indian derivatives: TradingView continuous index-futures chart embeds. A Global Datafeeds NFO REST/WebSocket adapter is implemented server-side but remains approval-gated; see the F&O setup section below.
 - AI explanations: OpenAI Responses API, once the server-side key and database migration are configured.
