@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const API = "https://data-api.binance.vision/api/v3";
-  const intervals = ["1m","5m","15m","1h","4h","1d","1w"];
+  const intervals = ["1m","5m","15m","1h","4h","1d","1w","1M"];
   const fmt = (n, d=2) => Number(n).toLocaleString("en-US",{maximumFractionDigits:d});
   const safePair = value => {
     const raw=String(value||"").trim().toUpperCase().replace(/^BINANCE:/,"");
