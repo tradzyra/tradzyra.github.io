@@ -28,7 +28,7 @@
     }
   };
 
-  const isDashboard = window.location.pathname.endsWith("/dashboard.html");
+  const isDashboard = /\/dashboard(?:\.html)?\/?$/.test(window.location.pathname);
   if (!isDashboard) return;
 
   // Preserve provider callback errors and return the user to this same host.
