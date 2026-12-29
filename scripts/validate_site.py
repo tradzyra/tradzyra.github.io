@@ -120,7 +120,7 @@ for page in HTML_FILES:
             if symbol not in page_text:
                 errors.append(f"fno.html: missing verified continuous-futures chart symbol {symbol}")
     if page.name == "index.html":
-        if 'href="markets.html?symbol=NSE%3ANIFTY#chart"' not in page_text or 'href="fno.html"' not in page_text:
+        if 'href="markets.html?symbol=BINANCE%3ABTCUSDT#chart"' not in page_text or 'href="fno.html"' not in page_text:
             errors.append("index.html: homepage must expose direct Charts and F&O destinations")
     if page.name == "dashboard.html":
         if 'href="#chart-desk"' not in page_text or 'id="chart-desk"' not in page_text:
@@ -146,6 +146,11 @@ for page in HTML_FILES:
     if page.name == "index.html":
         if 'id="account-actions"' not in page_text or "Open Dashboard" not in page_text:
             errors.append("index.html: signed-in visitors must be shown a direct dashboard action")
+    if page.name in ("markets.html", "dashboard.html", "fno.html"):
+        if "native-chart.js" not in page_text or "TradZyraNativeChart?.mount" not in page_text:
+            errors.append(f"{page.name}: native TradZyra chart engine is not connected")
+        if "embed-widget-advanced-chart.js" in page_text:
+            errors.append(f"{page.name}: primary chart must not load a TradingView advanced-chart embed")
     if page.name == "markets.html":
         for marker in ("<th>Last price</th>", "<th>Bid qty</th>", "<th>Ask qty</th>", "<th>24h high</th>", "<th>24h low</th>", "<th>Base volume</th>", "<th>Quote turnover</th>", "<th>Trades</th>", "market-terminal.html?pair="):
             if marker not in page_text:
