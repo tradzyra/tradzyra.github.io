@@ -144,7 +144,7 @@ for page in HTML_FILES:
             if marker not in page_text:
                 errors.append(f"dashboard.html: missing actionable watchlist quote feature {marker}")
     if page.name == "index.html":
-        if 'id="account-actions"' not in page_text or "Open Dashboard" not in page_text:
+        if 'id="account-actions"' not in page_text or "Open Workspace" not in page_text:
             errors.append("index.html: signed-in visitors must be shown a direct dashboard action")
     if page.name in ("markets.html", "dashboard.html", "fno.html"):
         if "native-chart.js" not in page_text or "TradZyraNativeChart?.mount" not in page_text:
