@@ -24,12 +24,12 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:ri
 @media(max-width:760px){nav{gap:5px}nav a{font-size:12px;padding:7px}.grid{grid-template-columns:1fr}.panel{padding:13px}#tv{min-height:420px}}
 </style><link rel="stylesheet" href="theme.css"><script defer src="icons.js"></script></head><body class="tz-visual">
 <header><nav><a class="brand" href="dashboard.html" style="border:0;background:none;padding-left:0">Trad<span>Zyra</span></a>
-<a href="#overview" data-feature="markets">Overview</a><a href="markets.html?symbol=NSE%3ANIFTY#chart" data-feature="markets">Charts</a><a href="fno.html" data-feature="derivatives">F&amp;O Studio</a><a href="market-flow.html" data-feature="markets">Market Flow</a><a href="market-terminal.html" data-feature="markets">Terminal</a><a href="watchlist.html" data-feature="watchlist">Watchlist</a><a href="dashboard.html">Dashboard</a></nav></header>
+<a href="#overview" data-feature="markets">Overview</a><a href="markets.html?symbol=BINANCE%3ABTCUSDT#chart" data-feature="markets">Charts</a><a href="fno.html" data-feature="derivatives">F&amp;O Studio</a><a href="market-flow.html" data-feature="markets">Market Flow</a><a href="market-terminal.html" data-feature="markets">Terminal</a><a href="watchlist.html" data-feature="watchlist">Watchlist</a><a href="dashboard.html">Dashboard</a></nav></header>
 <main>
 <div class="eyebrow">TradZyra markets workspace</div><h1>Explore markets.<br><span style="color:var(--green)">Test your thinking.</span></h1>
 <p>Market exploration, charting and risk-free practice in one workspace. Data availability depends on the provider and exchange.</p>
 <section id="overview" data-feature="markets"><div class="panel"><h2><span class="tz-icon" data-icon="globe" aria-hidden="true"></span>Native crypto market overview</h2><p class="muted">TradZyra market snapshot · Binance Spot public feed · refreshes automatically.</p><div id="overview-widget"></div></div></section>
-<section id="stocks" data-feature="markets"><div class="panel"><h2><span class="tz-icon" data-icon="scan" aria-hidden="true"></span>Stock screener</h2><div class="row"><select id="market"><option value="india">India</option><option value="america">United States</option><option value="uk">United Kingdom</option><option value="japan">Japan</option><option value="china">China</option><option value="singapore">Singapore</option></select><span class="muted">TradingView screener coverage varies by market.</span></div><div id="screener"></div></div></section>
+<section id="stocks" data-feature="markets"><div class="panel"><h2><span class="tz-icon" data-icon="scan" aria-hidden="true"></span>Native Market Screener</h2><div class="row"><select id="market"><option value="crypto" selected>Crypto · Binance Spot (live)</option><option value="india">India equities · feed required</option><option value="america">United States · feed required</option><option value="uk">United Kingdom · feed required</option><option value="japan">Japan · feed required</option><option value="china">China · feed required</option><option value="singapore">Singapore · feed required</option></select><span class="muted">Native Binance Spot screener is live. Exchange equity screens stay disabled until authorised feeds are configured.</span></div><div id="screener"></div></div></section>
 <section id="chart" data-feature="markets"><div class="panel"><h2><span class="tz-icon" data-icon="candles" aria-hidden="true"></span>TradZyra Native Chart</h2><p class="muted">Built-in candlestick and volume chart · Binance Spot live data. Indian equities, indices and F&amp;O will appear here after an authorised exchange feed is connected.</p><div class="row"><input id="symbol" value="BINANCE:BTCUSDT" list="symbol-suggestions" maxlength="40" pattern="[A-Za-z0-9:._-]{1,40}" aria-label="Chart symbol"><datalist id="symbol-suggestions"><option value="BINANCE:BTCUSDT"></option><option value="BINANCE:ETHUSDT"></option><option value="BINANCE:BNBUSDT"></option><option value="BINANCE:SOLUSDT"></option><option value="BINANCE:XRPUSDT"></option><option value="NSE:NIFTY"></option><option value="BSE:SENSEX"></option><option value="NSE:RELIANCE"></option></datalist><button class="primary" id="load-chart">Load chart</button><button id="save-chart-watchlist">☆ Save to Watchlist</button><span id="chart-watchlist-status" class="muted" aria-live="polite"></span><select id="quick"><option value="">Quick symbol</option><optgroup label="Crypto · live native charts"><option value="BINANCE:BTCUSDT">Bitcoin</option><option value="BINANCE:ETHUSDT">Ethereum</option><option value="BINANCE:BNBUSDT">BNB</option><option value="BINANCE:SOLUSDT">Solana</option><option value="BINANCE:XRPUSDT">XRP</option></optgroup><optgroup label="India · feed required"><option value="NSE:NIFTY">NIFTY 50</option><option value="BSE:SENSEX">SENSEX</option><option value="NSE:RELIANCE">Reliance</option><option value="NSE:HDFCBANK">HDFC Bank</option></optgroup></select></div><div id="chart-widget"></div></div></section>
 <section id="crypto" data-feature="markets"><div class="panel"><h2><span class="tz-icon" data-icon="activity" aria-hidden="true"></span>Crypto market watch</h2><p class="muted">Public Binance market feed. Refreshes periodically; not an execution price guarantee.</p><div class="row"><input id="coin-filter" placeholder="Filter pairs, e.g. BTC" aria-label="Filter crypto pairs"><span id="feed-status" class="muted">Connecting…</span></div><div class="panel"><h3>Price alerts (this browser)</h3><p class="muted">Create browser-local alerts for selected USDT pairs. Signed-in alerts are isolated to your account on this device; guest alerts stay separate. Keep this page open to receive an on-screen alert.</p><div class="row"><select id="alert-pair"><option selected>BTCUSDT</option><option>ETHUSDT</option><option>BNBUSDT</option><option>SOLUSDT</option><option>XRPUSDT</option><option>ADAUSDT</option><option>DOGEUSDT</option><option>TRXUSDT</option><option>DOTUSDT</option><option>LINKUSDT</option><option>AVAXUSDT</option><option>LTCUSDT</option><option>BCHUSDT</option><option>TONUSDT</option><option>ATOMUSDT</option><option>NEARUSDT</option><option>ETCUSDT</option><option>UNIUSDT</option><option>APTUSDT</option><option>FILUSDT</option><option>ARBUSDT</option><option>OPUSDT</option><option>SUIUSDT</option><option>PEPEUSDT</option><option>SHIBUSDT</option></select><select id="alert-direction"><option value="above">Price rises above</option><option value="below">Price falls below</option></select><input id="alert-price" type="number" min="0" step="any" placeholder="Target price"><button class="primary" id="add-alert">Add alert</button></div><p id="alert-status" class="muted" aria-live="polite"></p><div id="alert-list" class="muted">No active alerts.</div></div><div class="scroll"><table><thead><tr><th>Pair</th><th>Last price</th><th>Bid</th><th>Bid qty</th><th>Ask</th><th>Ask qty</th><th>24h change</th><th>24h high</th><th>24h low</th><th>Base volume</th><th>Quote turnover</th><th>Trades</th></tr></thead><tbody id="coins"></tbody></table></div></div></section>
 <section id="zones" data-feature="markets"><div class="panel"><h2><span class="tz-icon" data-icon="layers" aria-hidden="true"></span>Order Block Candidate Explorer</h2><p class="muted">A rule-based candle study: highlights a bearish candle before a strong upward move (demand candidate) or a bullish candle before a strong downward move (supply candidate). It does not identify institutional orders or predict price.</p><div class="row"><select id="zone-pair"><option selected>BTCUSDT</option><option>ETHUSDT</option><option>BNBUSDT</option><option>SOLUSDT</option><option>XRPUSDT</option><option>ADAUSDT</option><option>DOGEUSDT</option><option>TRXUSDT</option><option>DOTUSDT</option><option>LINKUSDT</option><option>AVAXUSDT</option><option>LTCUSDT</option><option>BCHUSDT</option><option>TONUSDT</option><option>ATOMUSDT</option><option>NEARUSDT</option><option>ETCUSDT</option><option>UNIUSDT</option><option>APTUSDT</option><option>FILUSDT</option><option>ARBUSDT</option><option>OPUSDT</option><option>SUIUSDT</option><option>PEPEUSDT</option><option>SHIBUSDT</option></select><select id="zone-timeframe"><option value="1h">1 hour</option><option value="4h">4 hours</option><option value="1d">1 day</option></select><button class="primary" id="scan-zones">Scan candles</button></div><div id="zone-status" class="muted" aria-live="polite">Run a scan to inspect historical candidate zones.</div><div class="scroll"><table><thead><tr><th>Type</th><th>Candidate candle range</th><th>Impulse after candle</th><th>Latest close vs zone</th></tr></thead><tbody id="zone-results"><tr><td colspan="4">No scan yet.</td></tr></tbody></table></div><p class="muted">Illustrative heuristic only. The 2% displacement threshold is a configurable design assumption in this prototype, not a market standard. Zones can fail and should not be treated as entry or exit instructions.</p></div></section>
@@ -71,35 +71,38 @@ function loadPriceAlerts(ownerId){priceAlertStorageKey=ownerId?'tz_price_alerts_
 function lockPriceAlerts(message){priceAlertStorageKey=null;priceAlerts=[];renderAlerts();$('add-alert').disabled=true;$('alert-status').textContent=message}
 function loadGuestPaper(){let saved=null;try{saved=JSON.parse(localStorage.getItem('tz_paper_v1')||'null')}catch{}if(saved&&Number.isFinite(saved.cash)&&saved.holdings&&typeof saved.holdings==='object')account={cash:saved.cash,holdings:saved.holdings,trades:Array.isArray(saved.trades)?saved.trades:[],journal:Array.isArray(saved.journal)?saved.journal:[]};}
 const money=v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:4});
-function widget(el,name,config){
- const request=(el._tzWidgetRequest||0)+1;el._tzWidgetRequest=request;
- if(el._tzWidgetTimer)clearTimeout(el._tzWidgetTimer);
- el.replaceChildren();el.className='tradingview-widget-container';
- const mount=document.createElement('div');mount.className='tradingview-widget-container__widget';
- const status=document.createElement('p');status.className='muted';status.style.cssText='padding:12px 0;font-size:12px';status.textContent='Connecting to TradingView '+name.replaceAll('-',' ')+'…';
- const script=document.createElement('script');script.src='https://s3.tradingview.com/external-embedding/embed-widget-'+name+'.js';script.async=true;
- script.textContent=JSON.stringify({colorTheme:'dark',theme:'dark',locale:'en',width:'100%',height:560,...config});
- let done=false;
- const showUnavailable=()=>{
-  if(done||el._tzWidgetRequest!==request)return;done=true;
-  status.replaceChildren(document.createTextNode('TradingView '+name.replaceAll('-',' ')+' did not load. Provider coverage, network access or content-blocking may be responsible. '));
-  let href=null,label=null;
-  if(el.id==='chart-widget'&&String(config.symbol||'').startsWith('BINANCE:')){
-   const pair=String(config.symbol).slice(8).toUpperCase();
-   if(/^[A-Z0-9]{5,20}USDT$/.test(pair)){href='market-terminal.html?pair='+encodeURIComponent(pair);label='Open native Market Terminal';}
-  }else if(el.id==='screener'){href='market-flow.html';label='Open native Market Flow';}
-  else if(el.id==='overview-widget'){href='dashboard.html#markets';label='Open dashboard market snapshot';}
-  if(href){const link=document.createElement('a');link.href=href;link.textContent=label;link.style.cssText='display:inline-block;margin-top:8px;color:var(--green)';status.append(link)}
- };
- const checkFrame=()=>{if(el._tzWidgetRequest!==request||done)return false;if(el.querySelector('iframe')){done=true;status.remove();return true}return false};
- script.addEventListener('error',showUnavailable);
- script.addEventListener('load',()=>{
-  let tries=0;const poll=window.setInterval(()=>{
-   if(el._tzWidgetRequest!==request||checkFrame()||++tries>=16){window.clearInterval(poll);if(el._tzWidgetRequest===request&&!done&&!el.querySelector('iframe'))showUnavailable()}
-  },500);
- });
- el.append(mount,status,script);
- el._tzWidgetTimer=setTimeout(()=>{if(!checkFrame())showUnavailable()},12000);
+async function renderNativeScreener(){
+ const host=$('screener'),market=$('market').value;
+ if(host._tzTimer)clearInterval(host._tzTimer);
+ host._tzTimer=null;host.replaceChildren();
+ if(market!=='crypto'){
+  const note=document.createElement('p');note.className='muted';note.textContent='The '+market+' equity screener is not connected to an authorised exchange-data feed yet. TradZyra will not show sample or simulated stock prices here.';
+  const link=document.createElement('a');link.href='data-sources.html';link.textContent='View data-source requirements';link.style.cssText='display:inline-block;margin-top:8px;color:var(--green)';
+  host.append(note,link);return;
+ }
+ const status=document.createElement('p');status.className='muted';status.textContent='Connecting to Binance Spot…';
+ const scroll=document.createElement('div');scroll.className='scroll';
+ const table=document.createElement('table');table.innerHTML='<thead><tr><th>Pair</th><th>Last price</th><th>24h change</th><th>24h high</th><th>24h low</th><th>Base volume</th><th>Quote turnover</th><th>Trades</th></tr></thead><tbody></tbody>';
+ scroll.append(table);host.append(status,scroll);
+ const body=table.querySelector('tbody');
+ const number=value=>Number(value).toLocaleString('en-US',{maximumFractionDigits:4});
+ async function load(){
+  try{
+   const response=await fetch(API+'ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(MARKET_PAIRS)),{cache:'no-store'});
+   if(!response.ok)throw Error('Binance returned '+response.status);
+   const rows=(await response.json()).sort((a,b)=>Number(b.quoteVolume)-Number(a.quoteVolume));
+   body.replaceChildren();
+   rows.forEach(row=>{
+    const tr=document.createElement('tr');tr.style.cursor='pointer';
+    const values=[row.symbol.replace('USDT',' / USDT'),number(row.lastPrice),((Number(row.priceChangePercent)>=0?'+':'')+Number(row.priceChangePercent).toFixed(2)+'%'),number(row.highPrice),number(row.lowPrice),number(row.volume),number(row.quoteVolume),Number(row.count).toLocaleString('en-US')];
+    values.forEach((value,index)=>{const td=document.createElement('td');td.textContent=value;if(index===0)td.style.fontWeight='750';if(index===2)td.style.color=Number(row.priceChangePercent)>=0?'var(--green)':'var(--red)';tr.append(td)});
+    tr.addEventListener('click',()=>{location.href='market-terminal.html?pair='+encodeURIComponent(row.symbol)});
+    body.append(tr);
+   });
+   status.textContent='TradZyra native screener · Binance Spot · '+rows.length+' USDT pairs · refreshed '+new Date().toLocaleTimeString();
+  }catch(error){status.textContent='Native crypto screener unavailable: '+error.message}
+ }
+ await load();host._tzTimer=setInterval(()=>{if(!document.hidden)load()},15000);
 }
 async function loadNativeOverview(){
  const host=$('overview-widget'),pairs=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','LINKUSDT'];
@@ -111,8 +114,8 @@ async function loadNativeOverview(){
 const requestedSymbol=new URLSearchParams(location.search).get('symbol');if(requestedSymbol&&/^[A-Z0-9:._-]{1,40}$/i.test(requestedSymbol))$('symbol').value=requestedSymbol.toUpperCase();
 function drawChart(){const symbol=$('symbol').value.trim().toUpperCase();if(!/^[A-Z0-9:._-]{1,40}$/.test(symbol)){$('chart-widget').textContent='Enter a valid instrument symbol.';return}$('symbol').value=symbol;window.TradZyraNativeChart?.mount($('chart-widget'),{symbol,interval:'1d'});}
 loadNativeOverview();
-widget($('screener'),'screener',{market:'india',defaultColumn:'overview',defaultScreen:'most_capitalized',showToolbar:true});
-$('market').onchange=()=>widget($('screener'),'screener',{market:$('market').value,defaultColumn:'overview',defaultScreen:'most_capitalized',showToolbar:true});
+renderNativeScreener();
+$('market').onchange=renderNativeScreener;
 $('save-chart-watchlist').onclick=async()=>{const button=$('save-chart-watchlist'),symbol=$('symbol').value.trim().toUpperCase(),status=$('chart-watchlist-status');button.disabled=true;try{if(!/^[A-Z0-9:._-]{1,40}$/.test(symbol))throw new Error('Enter a valid exchange:symbol first.');if(!db)throw new Error('Sign-in service is unavailable.');const {data:{session},error}=await db.auth.getSession();if(error||!session)throw new Error('Sign in to save symbols to your personal watchlist.');const {error:saveError}=await db.from('tz_watchlists').upsert({user_id:session.user.id,symbol,label:symbol},{onConflict:'user_id,symbol'});if(!saveError){status.textContent=symbol+' saved to your cloud watchlist.';return}const key='tz_watchlist_fallback_'+session.user.id;let rows=[];try{rows=JSON.parse(localStorage.getItem(key)||'[]')}catch{}if(!Array.isArray(rows))rows=[];const index=rows.findIndex(row=>row.symbol===symbol);if(index>=0)rows[index]={...rows[index],label:symbol};else rows.unshift({symbol,label:symbol,created_at:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(rows));status.textContent=symbol+' saved in this browser. Apply the database migration to sync across devices.'}catch(error){status.textContent=error.message||'Could not save to watchlist.'}finally{button.disabled=false}};
 $('load-chart').onclick=drawChart;$('quick').onchange=()=>{if($('quick').value){$('symbol').value=$('quick').value;drawChart()}};drawChart();
 function save(){const snapshot=JSON.parse(JSON.stringify(account));if(cloudUserId){localStorage.setItem('tz_paper_user_'+cloudUserId,JSON.stringify(snapshot));localStorage.setItem('tz_paper_owner_v1',cloudUserId);localStorage.removeItem('tz_paper_v1')}else{localStorage.setItem('tz_paper_v1',JSON.stringify(snapshot))}if(cloudReady&&cloudSyncEnabled&&cloudUserId&&db){cloudSaveQueue=cloudSaveQueue.then(async()=>{const {error}=await db.from('tz_paper_accounts').upsert({user_id:cloudUserId,state:snapshot,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)$('paper-sync-status').textContent='Cloud sync failed; local backup is safe. '+error.message;else $('paper-sync-status').textContent='Cloud sync active · saved to your account.'}).catch(()=>{$('paper-sync-status').textContent='Cloud sync failed; local backup is safe.'})}}
