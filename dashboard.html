@@ -435,97 +435,8 @@ window.tradzyraSupabase?.auth.getSession().then(({ data }) => {
   }
 });
 
-const DASH_TV="https://s3.tradingview.com/external-embedding/embed-widget-";
 const DASH_PAIRS=["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","LINKUSDT","AVAXUSDT","TRXUSDT"];
-const DASH_INTERVALS={"1":"1m","5":"5m","15":"15m","60":"1h","240":"4h","D":"1d","W":"1w","M":"1M"};
 const dashFmt=(n,d=4)=>Number(n).toLocaleString("en-US",{maximumFractionDigits:d});
-function renderNativeCryptoFallback(host){
- const requestId=host._tzRequestId;
- const symbol=document.getElementById("dashboard-symbol")?.value||"BINANCE:BTCUSDT";
- const interval=document.getElementById("dashboard-interval")?.value||"D";
- const pair=symbol.startsWith("BINANCE:")?symbol.slice(8).toUpperCase():"";
- const status=host.querySelector(".widget-status");
- if(!pair||!/^[A-Z0-9]{5,20}$/.test(pair)){
-  if(status)status.textContent="TradingView is unavailable. Choose a supported Binance Spot crypto pair for TradZyra's built-in live chart.";
-  return;
- }
- const apiInterval=DASH_INTERVALS[interval]||"1d";
- host._tzSocket?.close();
- if(status)status.textContent="Loading "+pair+" candles from Binance public market data…";
- const endpoint="https://data-api.binance.vision/api/v3/klines?symbol="+encodeURIComponent(pair)+"&interval="+apiInterval+"&limit=90";
- fetch(endpoint,{cache:"no-store"})
-  .then(response=>{if(!response.ok)throw new Error("Market data request failed ("+response.status+")");return response.json()})
-  .then(rows=>{
-   if(host._tzDisposed||host._tzRequestId!==requestId)return;
-   if(!Array.isArray(rows)||rows.length<2)throw new Error("Not enough candle history is available.");
-   let candles=rows.map(row=>({time:Number(row[0]),open:Number(row[1]),high:Number(row[2]),low:Number(row[3]),close:Number(row[4]),volume:Number(row[5]),closed:Number(row[6])<Date.now()})).filter(c=>[c.time,c.open,c.high,c.low,c.close,c.volume].every(Number.isFinite));
-   if(candles.length<2)throw new Error("The provider returned invalid candle data.");
-   const wrap=document.createElement("div");
-   wrap.style.cssText="background:#0b1421;border:1px solid #243247;border-radius:10px;padding:14px;color:#edf3fb";
-   const heading=document.createElement("div");
-   heading.style.cssText="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:7px;font:600 13px system-ui";
-   const priceLine=document.createElement("span");
-   const stats=document.createElement("div");
-   stats.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0 12px";
-   const statNodes=["Open","High","Low","Volume"].map(label=>{const box=document.createElement("div");box.style.cssText="background:#111d2c;border:1px solid #243247;border-radius:7px;padding:8px;min-width:0";const caption=document.createElement("small");caption.style.cssText="display:block;color:#8290a5;font:10px system-ui;margin-bottom:4px";caption.textContent=label;const value=document.createElement("strong");value.style.cssText="font:600 11px system-ui;overflow-wrap:anywhere";box.append(caption,value);stats.append(box);return value});
-   const note=document.createElement("div");
-   note.style.cssText="font:11px system-ui;color:#91a0b5;margin:0 0 10px";
-   const readout=document.createElement("div");
-   readout.style.cssText="font:11px ui-monospace,monospace;color:#c9d5e5;padding:8px 0 10px;min-height:29px";
-   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
-   const width=1100,height=430,left=12,right=88,top=18,priceBottom=308,volTop=334,volBottom=408;
-   svg.setAttribute("viewBox","0 0 "+width+" "+height);
-   svg.setAttribute("role","img");
-   svg.setAttribute("aria-label",pair+" candlestick chart with volume");
-   svg.style.cssText="display:block;width:100%;height:auto;min-height:240px;touch-action:pan-y;overflow:visible";
-   function draw(){
-    const min=Math.min(...candles.map(c=>c.low)),max=Math.max(...candles.map(c=>c.high)),range=max-min||1;
-    const plotW=width-left-right,step=plotW/candles.length,bodyW=Math.max(2,Math.min(10,step*.62));
-    const x=i=>left+(i+.5)*step,y=p=>top+(max-p)*(priceBottom-top)/range;
-    const maxVol=Math.max(...candles.map(c=>c.volume),1);
-    const grid=[0,1,2,3,4].map(i=>{const yy=top+i*(priceBottom-top)/4,price=max-i*range/4;return '<line x1="'+left+'" y1="'+yy.toFixed(1)+'" x2="'+(width-right)+'" y2="'+yy.toFixed(1)+'" stroke="#253348" stroke-dasharray="4 6"/><text x="'+(width-right+8)+'" y="'+(yy+4).toFixed(1)+'" fill="#8290a5" font-size="12">'+dashFmt(price,2)+'</text>'}).join("");
-    const marks=candles.map((c,i)=>{const up=c.close>=c.open,color=up?"#28d69b":"#ff647c",cx=x(i),yo=y(c.open),yc=y(c.close),bodyY=Math.min(yo,yc),bodyH=Math.max(1.3,Math.abs(yc-yo)),volH=Math.max(1,c.volume/maxVol*(volBottom-volTop));return '<line x1="'+cx.toFixed(1)+'" y1="'+y(c.high).toFixed(1)+'" x2="'+cx.toFixed(1)+'" y2="'+y(c.low).toFixed(1)+'" stroke="'+color+'" stroke-width="1.2"/><rect x="'+(cx-bodyW/2).toFixed(1)+'" y="'+bodyY.toFixed(1)+'" width="'+bodyW.toFixed(1)+'" height="'+bodyH.toFixed(1)+'" rx=".6" fill="'+color+'"/><rect x="'+(cx-bodyW/2).toFixed(1)+'" y="'+(volBottom-volH).toFixed(1)+'" width="'+bodyW.toFixed(1)+'" height="'+volH.toFixed(1)+'" fill="'+color+'" opacity=".72"/>'}).join("");
-    const last=candles[candles.length-1],first=candles[0],change=last.close-first.open,pct=first.open?change/first.open*100:0;
-    const date=new Date(last.time);
-    priceLine.textContent=pair+"  "+dashFmt(last.close)+" USDT   "+(change>=0?"+":"")+dashFmt(change)+" ("+(pct>=0?"+":"")+pct.toFixed(2)+"%)";
-    heading.append(priceLine);
-    statNodes[0].textContent=dashFmt(last.open);statNodes[1].textContent=dashFmt(last.high);statNodes[2].textContent=dashFmt(last.low);statNodes[3].textContent=dashFmt(last.volume,2);
-    note.textContent="TradZyra native chart · Binance Spot · "+candles.length+" candles · "+apiInterval+" · "+(last.closed?"Latest candle closed":"Latest candle updating");
-    svg.innerHTML=grid+marks+'<text x="'+left+'" y="425" fill="#8290a5" font-size="11">Volume (base asset)</text>';
-    readout.textContent="Latest candle · "+date.toLocaleString()+" · O "+dashFmt(last.open)+" · H "+dashFmt(last.high)+" · L "+dashFmt(last.low)+" · C "+dashFmt(last.close);
-   }
-   svg.addEventListener("pointermove",event=>{
-    const rect=svg.getBoundingClientRect(),ratio=(event.clientX-rect.left)/rect.width,idx=Math.max(0,Math.min(candles.length-1,Math.floor(ratio*candles.length)));
-    const c=candles[idx];if(!c)return;
-    readout.textContent=new Date(c.time).toLocaleString()+" · O "+dashFmt(c.open)+" · H "+dashFmt(c.high)+" · L "+dashFmt(c.low)+" · C "+dashFmt(c.close)+" · Vol "+dashFmt(c.volume,2);
-   });
-   wrap.append(heading,stats,note,readout,svg);
-   host.replaceChildren(wrap);
-   draw();
-   let retryDelay=1500;
-   function connectChartStream(){
-    if(host._tzDisposed||host._tzRequestId!==requestId)return;
-    let socket;
-    try{socket=new WebSocket("wss://stream.binance.com:9443/ws/"+pair.toLowerCase()+"@kline_"+apiInterval)}catch(error){scheduleChartReconnect();return}
-    host._tzSocket=socket;
-    socket.addEventListener("message",event=>{
-     if(host._tzDisposed||host._tzRequestId!==requestId)return;
-     try{const msg=JSON.parse(event.data),k=msg.k;if(!k)return;const candle={time:Number(k.t),open:Number(k.o),high:Number(k.h),low:Number(k.l),close:Number(k.c),volume:Number(k.v),closed:Boolean(k.x)};if(candles.length&&candles[candles.length-1].time===candle.time)candles[candles.length-1]=candle;else candles.push(candle);if(candles.length>90)candles.shift();draw()}catch(error){console.warn("TradZyra chart stream message error",error)}
-    });
-    socket.addEventListener("open",()=>{retryDelay=1500;note.textContent="TradZyra native chart · Binance Spot WebSocket live · "+apiInterval;});
-    socket.addEventListener("close",scheduleChartReconnect);
-    socket.addEventListener("error",()=>{if(!host._tzDisposed&&host._tzRequestId===requestId)note.textContent="Live stream interrupted · reconnecting automatically…";});
-   }
-   function scheduleChartReconnect(){
-    if(host._tzDisposed||host._tzRequestId!==requestId||host._tzReconnectTimer)return;
-    note.textContent="Live stream disconnected · reconnecting automatically…";
-    host._tzReconnectTimer=setTimeout(()=>{host._tzReconnectTimer=null;connectChartStream()},retryDelay);
-    retryDelay=Math.min(retryDelay*2,30000);
-   }
-   connectChartStream();
-  })
-  .catch(error=>{if(status&&!host._tzDisposed&&host._tzRequestId===requestId)status.textContent="Chart unavailable: "+error.message+". Market Terminal remains available in the workspace navigation.";});
-}
 async function renderNativeMarketPanel(host,mode){
  host._tzDisposed=false;
  host._tzSocket?.close();
@@ -577,39 +488,6 @@ async function renderNativeMarketPanel(host,mode){
  }
  refresh.addEventListener("click",load);await load();
  host._tzTimer=setInterval(load,15000);
-}
-function dashboardWidget(id,name,config){
- const host=document.getElementById(id);
- host._tzDispose?.();host._tzDispose=null;if(host._tzReconnectTimer)clearTimeout(host._tzReconnectTimer);host._tzReconnectTimer=null;host._tzSocket?.close();host._tzDisposed=false;
- const requestId=(host._tzRequestId||0)+1;host._tzRequestId=requestId;
- const script=document.createElement("script"),mount=document.createElement("div"),status=document.createElement("p");
- host.replaceChildren();host.classList.add("tradingview-widget-container");
- mount.className="tradingview-widget-container__widget";status.className="widget-status";
- status.textContent=id==="dashboard-chart"?"Connecting to the chart provider…":"Loading market widget…";
- script.src=DASH_TV+name+".js";script.async=true;
- script.textContent=JSON.stringify({colorTheme:"dark",isTransparent:true,locale:"en",width:"100%",...config});
- let finished=false;
- const current=()=>host._tzRequestId===requestId;
- const hasFrame=()=>!!host.querySelector("iframe");
- const fallback=()=>{
-  if(!current()||finished)return;finished=true;
-  if(id==="dashboard-chart")renderNativeCryptoFallback(host);
-  else if(id==="dashboard-overview"||id==="dashboard-screener")renderNativeMarketPanel(host,id==="dashboard-overview"?"overview":"screener");
-  else status.textContent="The market widget could not load. The rest of the workspace remains available.";
- };
- const clearStatus=()=>{if(hasFrame()){finished=true;status.remove();return true}return false};
- script.addEventListener("error",()=>{if(current()&&!clearStatus())fallback()});
- script.addEventListener("load",()=>{
-  let checks=0;
-  const timer=window.setInterval(()=>{
-   if(!current()||clearStatus()||++checks>=24){
-    window.clearInterval(timer);
-    if(current()&&!finished&&!hasFrame())fallback();
-   }
-  },500);
- });
- host.append(mount,status,script);
- window.setTimeout(()=>{if(current()&&!finished&&!clearStatus())fallback()},14000);
 }
 renderNativeMarketPanel(document.getElementById("dashboard-overview"),"overview");
 const dashboardSymbol=document.getElementById("dashboard-symbol");
