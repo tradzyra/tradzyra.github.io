@@ -29,9 +29,16 @@ a{color:var(--green);text-decoration:none}.card{width:min(460px,100%);background
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="auth.js"></script>
 <script>
 const $=id=>document.getElementById(id),db=window.tradzyraSupabase;let pendingPhone='';
+const loginParams=new URLSearchParams(location.search);
+const oauthError=loginParams.get('oauth_error')||loginParams.get('error_code')||loginParams.get('error');
+const oauthDescription=loginParams.get('oauth_description')||loginParams.get('error_description')||'';
+if(oauthError||oauthDescription){
+ const detail=(oauthDescription||'').replace(/\\+/g,' ');
+ $('status').textContent='Google sign-in failed ('+(oauthError||'OAuth error')+'): '+(detail||'The authentication provider did not complete sign-in.')+' Check Supabase Authentication → Providers → Google and confirm the OAuth Client ID, Client Secret and provider callback URI. This error is not caused by the charts or market pages.';
+}
 $('google').onclick=()=>{if(typeof window.tradzyraSignInWithGoogle==='function')window.tradzyraSignInWithGoogle();else $('status').textContent='Google sign-in is unavailable.'};
 async function sendCode(){if(!db){$('status').textContent='Authentication service is unavailable.';return}const phone=$('phone').value.trim();if(!/^\+[1-9]\d{7,14}$/.test(phone)){$('status').textContent='Enter a valid international number, for example +919876543210.';return}const b=$('send');b.disabled=true;$('status').textContent='Sending verification code…';try{const {error}=await db.auth.signInWithOtp({phone,options:{channel:'sms',shouldCreateUser:true}});if(error)throw error;pendingPhone=phone;$('otp-area').hidden=false;$('status').textContent='Code sent. Check your SMS messages.';$('otp').focus()}catch(e){$('status').textContent=e.message||'Could not send the code. Check phone authentication setup.'}finally{b.disabled=false}}
 $('send').onclick=sendCode;$('resend').onclick=sendCode;
-$('verify').onclick=async()=>{const token=$('otp').value.trim();if(!pendingPhone){$('status').textContent='Send a code first.';return}if(!/^\d{6}$/.test(token)){$('status').textContent='Enter the 6-digit code.';return}const b=$('verify');b.disabled=true;$('status').textContent='Verifying…';try{const {data,error}=await db.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});if(error)throw error;if(!data.session)throw Error('Verification succeeded but no session was returned.');location.href='index.html'}catch(e){$('status').textContent=e.message||'Verification failed. Request a new code and try again.'}finally{b.disabled=false}};
-db?.auth.getSession().then(({data})=>{if(data.session)location.replace('index.html')});
+$('verify').onclick=async()=>{const token=$('otp').value.trim();if(!pendingPhone){$('status').textContent='Send a code first.';return}if(!/^\d{6}$/.test(token)){$('status').textContent='Enter the 6-digit code.';return}const b=$('verify');b.disabled=true;$('status').textContent='Verifying…';try{const {data,error}=await db.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});if(error)throw error;if(!data.session)throw Error('Verification succeeded but no session was returned.');location.replace('dashboard.html')}catch(e){$('status').textContent=e.message||'Verification failed. Request a new code and try again.'}finally{b.disabled=false}};
+db?.auth.getSession().then(({data})=>{if(data.session)location.replace('dashboard.html')});
 </script></body></html>
