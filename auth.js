@@ -15,7 +15,7 @@
       const { error } = await client.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: appUrl("/index.html")
+          redirectTo: appUrl("/dashboard.html")
         }
       });
       if (error) {
@@ -30,6 +30,22 @@
 
   const isDashboard = window.location.pathname.endsWith("/dashboard.html");
   if (!isDashboard) return;
+
+  // Preserve provider callback errors and return the user to this same host.
+  // A rejected Google code exchange is a provider/configuration error, not a lost session.
+  function forwardOAuthError() {
+    const query = new URLSearchParams(window.location.search);
+    const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const code = query.get("error_code") || query.get("error") || fragment.get("error_code") || fragment.get("error");
+    const description = query.get("error_description") || fragment.get("error_description");
+    if (!code && !description) return false;
+    const target = new URL(appUrl("/login.html"));
+    target.searchParams.set("oauth_error", code || "oauth_failed");
+    if (description) target.searchParams.set("oauth_description", description);
+    window.location.replace(target.toString());
+    return true;
+  }
+  if (forwardOAuthError()) return;
 
   function showRecoverableAuthError(message) {
     const profile = document.querySelector(".profile");
