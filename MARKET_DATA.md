@@ -7,8 +7,8 @@ This document defines the source-of-truth rules for market data. A provider must
 | Asset class | Current source | What the platform can show | What is not currently available |
 |---|---|---|---|
 | Crypto spot | Binance public REST + WebSocket | Markets market watch tracks 25 selected Binance USDT Spot pairs and displays last/best bid/best ask prices and quantities, 24-hour high/low/change, base/quote volume and trade count; Dashboard snapshot and tracked-pair movers; Market Flow aggregates the 60 highest-turnover eligible USDT pairs; Market Terminal validates active USDT Spot symbols, then provides 24-hour ticker, recent trades, top-20 visible bid/ask depth, historical candles, live kline updates and volume | Full exchange-wide participant identities, private account data, execution |
-| Global equities and indices | TradingView embeds | Provider-supported charts, screeners and embedded market widgets | A TradZyra-owned raw exchange feed, guaranteed real-time quotes or unrestricted redistribution |
-| Commodities and FX | TradingView embeds | Provider-supported chart widgets and symbols | TradZyra-owned raw depth, tick-by-tick trade tape or unrestricted redistribution |
+| Global equities and indices | No native quote/chart feed configured; selected Research widgets only | Research summaries and widgets where provider coverage permits | TradZyra native candlesticks, guaranteed real-time quotes, Level 2 depth or unrestricted redistribution |
+| Commodities and FX | No native quote/chart feed configured; selected Research widgets only | Research widgets where provider coverage permits | TradZyra native candlesticks, raw depth, tick-by-tick trade tape or unrestricted redistribution |
 | NSE/BSE equities and F&O | No direct licensed feed configured | Embedded chart/widget coverage where the provider supports it | Authoritative live quote, Level 2 depth, order flow, option chain, OI and exchange volume APIs |
 
 ## Required capabilities for a full exchange terminal
