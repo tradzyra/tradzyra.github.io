@@ -61,7 +61,27 @@
     profile.append(status, retry);
   }
 
+  async function performLogout(button) {
+    if (button) { button.disabled = true; button.textContent = "Logging out…"; }
+    try {
+      const { error } = await client.auth.signOut();
+      if (error) throw error;
+      window.location.replace(appUrl("/login.html?reason=signed-out"));
+    } catch (error) {
+      console.error("Logout error:", error);
+      if (button) { button.disabled = false; button.textContent = "Log out"; }
+      alert("Unable to log out. Please try again.");
+    }
+  }
+
+  const topLogout = document.getElementById("dashboard-logout");
+  if (topLogout) {
+    topLogout.hidden = true;
+    topLogout.addEventListener("click", () => performLogout(topLogout));
+  }
+
   function updateProfile(user) {
+    if (topLogout) topLogout.hidden = false;
     const profile = document.querySelector(".profile");
     if (!profile) return;
     const metadata = user.user_metadata || {};
@@ -80,25 +100,7 @@
     accountElement.textContent = user.email || user.phone || "Signed in";
     details.append(nameElement, accountElement);
 
-    const logoutButton = document.createElement("button");
-    logoutButton.type = "button";
-    logoutButton.textContent = "Log out";
-    logoutButton.style.cssText = "margin-left:auto;padding:7px 10px;border:1px solid #344054;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-size:12px";
-    logoutButton.addEventListener("click", async () => {
-      logoutButton.disabled = true;
-      logoutButton.textContent = "Logging out…";
-      try {
-        const { error } = await client.auth.signOut();
-        if (error) throw error;
-        window.location.replace(appUrl("/login.html?reason=signed-out"));
-      } catch (error) {
-        console.error("Logout error:", error);
-        logoutButton.disabled = false;
-        logoutButton.textContent = "Log out";
-        alert("Unable to log out. Please try again.");
-      }
-    });
-    profile.append(avatar, details, logoutButton);
+    profile.append(avatar, details);
   }
 
   // Wait for Supabase's INITIAL_SESSION event. It is emitted only after
