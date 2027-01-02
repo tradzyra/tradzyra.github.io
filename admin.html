@@ -26,4 +26,5 @@ async function load(){const {data,error}=await db.from('tz_content').select('slu
 $('save').onclick=async()=>{const slug=$('slug').value.trim(),title=$('title').value.trim(),body=$('body').value;if(!/^[a-z0-9-]{1,80}$/.test(slug)||!title){status.textContent='Enter a valid slug and title.';return}const row={slug,title,body,published:$('published').checked,updated_at:new Date().toISOString(),updated_by:user.id};const {error}=await db.from('tz_content').upsert(row,{onConflict:'slug'});status.textContent=error?'Save failed: '+error.message:'Content saved.';if(!error){$('slug').disabled=false;$('slug').value='';$('title').value='';$('body').value='';$('published').checked=false;load()}};
 $('clear').onclick=()=>{$('slug').disabled=false;$('slug').value='';$('title').value='';$('body').value='';$('published').checked=false};await load();await loadFeatures();
 })();
-</script></main></body></html>
+</script></main><script defer src="session-shell.js?v=2"></script>
+</body></html>
