@@ -382,6 +382,22 @@
       accountLink.href = "account.html";
       accountLink.textContent = "Account";
       accountActions.append(accountLink);
+      const logoutButton = document.createElement("button");
+      logoutButton.type = "button";
+      logoutButton.className = "btn";
+      logoutButton.textContent = "Log out";
+      logoutButton.addEventListener("click", async () => {
+        logoutButton.disabled = true;
+        logoutButton.textContent = "Logging out…";
+        const { error } = await window.tradzyraSupabase.auth.signOut();
+        if (error) {
+          logoutButton.disabled = false;
+          logoutButton.textContent = "Log out";
+          alert("Unable to log out. Please try again.");
+          console.error("TradZyra sign-out failed:", error);
+        }
+      });
+      accountActions.append(logoutButton);
       return;
     }
     const loginLink = document.createElement("a");
