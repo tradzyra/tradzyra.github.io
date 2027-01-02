@@ -95,6 +95,7 @@ a{color:inherit;text-decoration:none}
 .app-nav a:hover{color:#edf3fb;background:#152235;border-color:#26384e}
 @media(max-width:1100px){.app-nav{gap:2px;margin-right:8px}.app-nav a{padding:7px 6px;font-size:10px}}
 @media(max-width:760px){.app-nav{display:none}}
+.session-logout{padding:8px 12px;border:1px solid #34465d;border-radius:8px;background:#101927;color:#edf3fb;font-size:11px;font-weight:700;white-space:nowrap}.session-logout:hover{border-color:#28d69b;color:#28d69b}.session-logout[hidden]{display:none}
 .market-status{
   display:flex;align-items:center;gap:7px;
   color:var(--green);font-size:11px;
@@ -309,6 +310,7 @@ td:last-child{text-align:right}
     <nav class="app-nav" aria-label="Main workspace"><a href="markets.html#overview">Live Markets</a><a href="markets.html#chart">Charts</a><a href="fno.html">F&amp;O</a><a href="research.html">Research</a><a href="research.html#ai-research">AI Research</a><a href="watchlist.html">Watchlist</a></nav>
     <div class="top-actions">
       <div class="market-status"><span class="dot"></span> Educational workspace</div>
+      <button class="session-logout" id="dashboard-logout" type="button" hidden>Log out</button>
       <button class="icon-btn mobile-menu" id="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="dashboard-sidebar"><i data-icon="menu"></i></button>
       <button class="icon-btn" aria-label="Notifications"><i data-icon="bell"></i></button>
     </div>
