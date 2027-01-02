@@ -8,7 +8,7 @@
 
   const style = document.createElement("style");
   style.textContent = `
-    .tz-session-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;flex:0 0 auto;max-width:100%}
+    .tz-session-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:10px 0;border-bottom:1px solid #243247}\n    .tz-session-nav .tz-session-brand{margin-right:auto;color:#edf3fb;font-weight:850;font-size:18px;text-decoration:none}\n    .tz-session-nav .tz-session-brand span{color:#39d6a2}\n    .tz-session-nav .tz-session-route{padding:7px 9px;border:1px solid #243247;border-radius:8px;color:#aebbd0;text-decoration:none;font-size:11px}\n    .tz-session-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;flex:0 0 auto;max-width:100%}
     .tz-session-status{display:inline-flex;align-items:center;gap:7px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 10px;border:1px solid #243247;border-radius:8px;background:#101927;color:#91a0b5;font:600 11px/1.3 Inter,system-ui,sans-serif}
     .tz-session-status:before{content:"";width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#39d6a2}
     .tz-session-action{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 11px;border:1px solid #2c4055!important;border-radius:8px!important;background:#101927!important;color:#edf3fb!important;text-decoration:none!important;font:700 11px/1.3 Inter,system-ui,sans-serif!important;cursor:pointer}
