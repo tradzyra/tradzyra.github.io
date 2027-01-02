@@ -17,6 +17,7 @@
         flowType: "pkce",
         autoRefreshToken: true,
         persistSession: true,
+        storage: window.localStorage,
         detectSessionInUrl: true
       }
     }

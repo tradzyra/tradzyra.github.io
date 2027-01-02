@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d16">
+<meta name="description" content="Explore crypto market breadth, leading movers and recent price structure with TradZyra Market Flow.">
+<title>Market Flow — TradZyra</title>
+<link rel="canonical" href="https://tradzyra.pages.dev/market-flow.html">
+<link rel="stylesheet" href="theme.css"><script defer src="icons.js"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="supabase-config.js"></script><script defer src="platform-settings.js"></script>
+<style>
+:root{color-scheme:dark;--flow-bg:#080d16;--flow-panel:#101927;--flow-line:#243247;--flow-text:#edf3fb;--flow-muted:#91a0b5;--flow-up:#39d6a2;--flow-down:#ff647c}
+*{box-sizing:border-box}body{margin:0;background:var(--flow-bg);color:var(--flow-text);font:14px/1.55 Inter,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1320ed;border-bottom:1px solid var(--flow-line);backdrop-filter:blur(14px)}
+nav,.wrap{width:min(1200px,92%);margin:auto}nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:14px 0}
+.brand{font-size:21px;font-weight:800;margin-right:auto;color:var(--flow-text);text-decoration:none}.brand span{color:var(--flow-up)}
+nav a:not(.brand){color:var(--flow-text);text-decoration:none;border:1px solid var(--flow-line);background:var(--flow-panel);padding:7px 11px;border-radius:99px}
+nav a.active{background:linear-gradient(100deg,#39d6a2,#62c8ff);color:#06150f;border-color:transparent;font-weight:700}
+main{width:min(1200px,92%);margin:30px auto 70px}.eyebrow{color:var(--flow-up);font-size:11px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.1;margin:8px 0}h2{font-size:19px;margin:0 0 10px}p,.muted,small{color:var(--flow-muted)}
+.panel{background:var(--flow-panel);border:1px solid var(--flow-line);border-radius:16px;padding:17px;margin:14px 0;min-width:0;box-shadow:0 12px 34px #0004}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.metric strong{display:block;font-size:25px;font-variant-numeric:tabular-nums}.metric small{font-size:11px}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:14px;align-items:start}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:14px 0}
+input,select,button,.toolbar a{font:inherit;color:var(--flow-text);background:#0b1421;border:1px solid var(--flow-line);padding:9px 11px;border-radius:9px}.toolbar a{text-decoration:none}
+button{cursor:pointer}button.primary{background:linear-gradient(100deg,#39d6a2,#62c8ff);color:#06150f;border:0;font-weight:750}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--flow-up);outline-offset:3px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--flow-line)}th:first-child,td:first-child{text-align:left}
+tbody tr:hover{background:#8b7cff14}.up{color:var(--flow-up)}.down{color:var(--flow-down)}
+.scroll{overflow:auto;max-height:470px}.mover{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--flow-line);width:100%;text-align:left;background:none;border-width:0 0 1px;border-radius:0}.mover:last-child{border:0}.mover b{display:block}.mover span{color:var(--flow-muted);font-size:12px}
+#price-chart{width:100%;height:auto;display:block;min-height:220px}.status{font-size:12px;color:var(--flow-muted)}footer{border-top:1px solid var(--flow-line);padding:24px 0;color:var(--flow-muted);font-size:12px}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}nav{gap:5px}nav a:not(.brand){font-size:12px;padding:6px 9px}}
+@media(max-width:520px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body class="tz-visual">
+<header><nav><a class="brand" href="dashboard.html">Trad<span>Zyra</span></a><a href="dashboard.html">Dashboard</a><a href="markets.html" data-feature="markets">Markets</a><a href="fno.html" data-feature="derivatives">F&amp;O</a><a class="active" href="market-flow.html" aria-current="page" data-feature="markets">Market Flow</a><a href="market-terminal.html" data-feature="markets">Market Terminal</a><a href="watchlist.html" data-feature="watchlist">Watchlist</a><a href="portfolio.html" data-feature="paper_trading">Portfolio</a><a href="research.html" data-feature="research">Research</a><a href="learn.html" data-feature="learning">Learn</a><a href="data-sources.html">Data Sources</a><a href="dashboard.html">Dashboard</a></nav></header>
+<main data-feature="markets">
+<div class="eyebrow">Live crypto market snapshot</div>
+<h1>Follow the <span style="color:var(--flow-up)">market flow.</span></h1>
+<p>Compare market breadth, high-volume movers and recent candle structure. This is descriptive market data, not a trading signal.</p>
+<div class="metrics">
+ <div class="panel metric"><small>Tracked pairs</small><strong id="tracked">—</strong><small>Liquid USDT pairs</small></div>
+ <div class="panel metric"><small>Advancing</small><strong id="advancing" class="up">—</strong><small>Positive 24h change</small></div>
+ <div class="panel metric"><small>Declining</small><strong id="declining" class="down">—</strong><small>Negative 24h change</small></div>
+ <div class="panel metric"><small>Market breadth</small><strong id="breadth">—</strong><small>Advancers / tracked pairs</small></div>
+ <div class="panel metric"><small>Tracked quote turnover</small><strong id="total-turnover">—</strong><small>24h · USDT pairs shown</small></div>
+ <div class="panel metric"><small>Tracked trades</small><strong id="total-trades">—</strong><small>24h · USDT pairs shown</small></div>
+</div>
+<div class="panel">
+ <div class="toolbar"><label for="filter">Filter pairs</label><input id="filter" maxlength="20" placeholder="BTC, ETH, SOL…" autocomplete="off"><label for="sort">Sort</label><select id="sort"><option value="volume">Highest quote volume</option><option value="base">Highest base volume</option><option value="trades">Most trades</option><option value="change">Largest move</option><option value="symbol">Symbol A–Z</option></select><button class="primary" id="refresh">Refresh now</button><span class="status" id="updated" role="status" aria-live="polite">Connecting to public market data…</span></div>
+</div>
+<div class="layout">
+ <section class="panel"><h2><span class="tz-icon" data-icon="activity" aria-hidden="true"></span>Market breadth river</h2><p>Relative movement across the highest-volume tracked pairs over the latest 24 hours.</p><div id="river" class="status">Loading market snapshot…</div></section>
+ <aside class="panel"><h2><span class="tz-icon" data-icon="trending" aria-hidden="true"></span>Largest movers</h2><div class="layout" style="grid-template-columns:1fr 1fr;gap:12px"><div><h3 class="up">Leading</h3><div id="leaders" class="status">Loading…</div></div><div><h3 class="down">Lagging</h3><div id="laggards" class="status">Loading…</div></div></div></aside>
+</div>
+<section class="panel"><h2><span class="tz-icon" data-icon="layers" aria-hidden="true"></span>Tracked pairs</h2><div class="scroll"><table><thead><tr><th>Pair</th><th>Last price</th><th>24h change</th><th>Base volume</th><th>Quote volume</th><th>Trades (24h)</th></tr></thead><tbody id="pairs"><tr><td colspan="6">Waiting for market data…</td></tr></tbody></table></div></section>
+<section class="panel" id="detail-panel"><div class="toolbar"><div><h2 id="detail-title"><span class="tz-icon" data-icon="candles" aria-hidden="true"></span><span id="detail-title-text">Price structure</span></h2><p id="detail-subtitle">Select a pair to inspect its recent candles.</p></div><a id="detail-chart-link" data-feature="markets" href="markets.html?symbol=BINANCE%3ABTCUSDT#chart">Open advanced chart ↗</a><button id="save-detail-watchlist">☆ Save to Watchlist</button><span id="detail-watchlist-status" class="status" aria-live="polite"></span><label for="timeframe">Timeframe</label><select id="timeframe"><option value="15m">15 minutes</option><option value="1h" selected>1 hour</option><option value="4h">4 hours</option><option value="1d">1 day</option></select></div><svg id="price-chart" viewBox="0 0 900 280" role="img" aria-label="Selected pair candlestick and volume chart"></svg><div id="detail-status" class="status" aria-live="polite">Choose a pair above.</div></section>
+<p class="status">Source: Binance public market-data API. Quotes and candles may be delayed, incomplete or unavailable. <a href="data-sources.html">Data coverage and definitions ↗</a> Market Flow does not identify institutional orders, provide buy/sell recommendations or execute trades. Data display and redistribution remain subject to provider terms.</p>
+<footer>TradZyra · Financial Technology &amp; Education · Educational and informational use only.</footer>
+</main>
+<script>
+(()=>{
+'use strict';
+const API='https://data-api.binance.vision/api/v3/';
+const $=id=>document.getElementById(id);
+const stable=/^(USDC|FDUSD|TUSD|USDP|DAI|EUR|USD1|RLUSD|USDE|XUSD|BFUSD)USDT$/;
+let pairs=[],selected='BTCUSDT',refreshing=false,detailToken=0;
+const fmt=(v,d=2)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:d});
+const pct=v=>(Number(v)>0?'+':'')+fmt(v,2)+'%';
+const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
+async function getJSON(url){const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('Market data request failed ('+r.status+').');return r.json()}
+function drawRiver(){
+ const root=$('river');root.replaceChildren();
+ if(!pairs.length){root.textContent='No market data available.';return}
+ const sample=pairs.slice().sort((a,b)=>b.quoteVolume-a.quoteVolume).slice(0,24).sort((a,b)=>a.priceChangePercent-b.priceChangePercent);
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 900 240');svg.setAttribute('role','img');svg.setAttribute('aria-label','24 hour percentage changes of high-volume cryptocurrency pairs');svg.style.width='100%';svg.style.height='auto';
+ const lo=Math.min(0,...sample.map(x=>x.priceChangePercent)),hi=Math.max(0,...sample.map(x=>x.priceChangePercent)),span=hi-lo||1;
+ const y=v=>210-(v-lo)/span*180;
+ const ns='http://www.w3.org/2000/svg';
+ const zero=document.createElementNS(ns,'line');zero.setAttribute('x1','0');zero.setAttribute('x2','900');zero.setAttribute('y1',y(0));zero.setAttribute('y2',y(0));zero.setAttribute('stroke','#91a0b5');zero.setAttribute('stroke-dasharray','4 6');svg.append(zero);
+ sample.forEach((p,i)=>{const x=12+i*(876/Math.max(1,sample.length-1)),line=document.createElementNS(ns,'line');line.setAttribute('x1',x);line.setAttribute('x2',x);line.setAttribute('y1',y(0));line.setAttribute('y2',y(p.priceChangePercent));line.setAttribute('stroke',p.priceChangePercent>=0?'#39d6a2':'#ff647c');line.setAttribute('stroke-width','8');line.setAttribute('stroke-linecap','round');const title=document.createElementNS(ns,'title');title.textContent=p.symbol+' '+pct(p.priceChangePercent);line.append(title);svg.append(line)});
+ root.append(svg);
+ const legend=el('p','status','Each bar represents a high-volume pair; green is positive and red is negative over 24 hours.');root.append(legend);
+}
+function moverButton(p){
+ const b=el('button','mover');b.type='button';b.dataset.pair=p.symbol;
+ const left=el('span','',p.symbol);const sub=el('span','', 'Vol '+fmt(p.quoteVolume/1e6,1)+'M quote');
+ const right=el('strong',p.priceChangePercent>=0?'up':'down',pct(p.priceChangePercent));
+ b.append(left,right);b.append(sub);return b;
+}
+function draw(){
+ $('tracked').textContent=pairs.length;
+ const up=pairs.filter(p=>p.priceChangePercent>0).length,down=pairs.filter(p=>p.priceChangePercent<0).length;
+ const totalTurnover=pairs.reduce((sum,p)=>sum+p.quoteVolume,0),totalTrades=pairs.reduce((sum,p)=>sum+p.tradeCount,0);
+ $('advancing').textContent=up;$('declining').textContent=down;$('breadth').textContent=pairs.length?Math.round(up/pairs.length*100)+'%':'—';
+ $('total-turnover').textContent=fmt(totalTurnover/1e9,2)+'B USDT';$('total-trades').textContent=fmt(totalTrades,0);
+ drawRiver();
+ const ranked=pairs.slice().sort((a,b)=>b.priceChangePercent-a.priceChangePercent);
+ $('leaders').replaceChildren(...ranked.slice(0,5).map(moverButton));
+ $('laggards').replaceChildren(...ranked.slice(-5).reverse().map(moverButton));
+ const query=$('filter').value.trim().toUpperCase(),mode=$('sort').value;
+ const visible=pairs.filter(p=>p.symbol.includes(query));
+ visible.sort(mode==='change'?(a,b)=>b.priceChangePercent-a.priceChangePercent:mode==='symbol'?(a,b)=>a.symbol.localeCompare(b.symbol):mode==='base'?(a,b)=>b.baseVolume-a.baseVolume:mode==='trades'?(a,b)=>b.tradeCount-a.tradeCount:(a,b)=>b.quoteVolume-a.quoteVolume);
+ const body=$('pairs');body.replaceChildren();
+ if(!visible.length){const tr=el('tr'),td=el('td','status','No pairs match this filter.');td.colSpan=6;tr.append(td);body.append(tr)}
+ visible.slice(0,100).forEach(p=>{const tr=el('tr');const btn=el('button','',p.symbol);btn.type='button';btn.dataset.pair=p.symbol;const first=el('td');first.append(btn);tr.append(first,el('td','',fmt(p.lastPrice,p.lastPrice<1?8:4)),el('td',p.priceChangePercent>=0?'up':'down',pct(p.priceChangePercent)),el('td','',fmt(p.baseVolume,2)),el('td','',fmt(p.quoteVolume,2)+' USDT'),el('td','',fmt(p.tradeCount,0)));body.append(tr)});
+}
+async function loadPairs(){
+ if(refreshing)return;refreshing=true;$('updated').textContent='Refreshing…';
+ try{
+  const data=await getJSON(API+'ticker/24hr');
+  pairs=data.filter(p=>/^[A-Z0-9]{5,20}$/.test(p.symbol)&&p.symbol.endsWith('USDT')&&!stable.test(p.symbol)&&Number(p.lastPrice)>0&&Number(p.quoteVolume)>0&&Number.isFinite(Number(p.priceChangePercent)))
+   .map(p=>({symbol:p.symbol,lastPrice:Number(p.lastPrice),priceChangePercent:Number(p.priceChangePercent),baseVolume:Number(p.volume),quoteVolume:Number(p.quoteVolume),tradeCount:Number(p.count),highPrice:Number(p.highPrice),lowPrice:Number(p.lowPrice)}))
+   .sort((a,b)=>b.quoteVolume-a.quoteVolume).slice(0,60);
+  draw();$('updated').textContent='Updated '+new Date().toLocaleTimeString()+' · '+pairs.length+' pairs';
+  const selectedMissing=!pairs.some(p=>p.symbol===selected);if(selectedMissing&&pairs.length){selected=pairs[0].symbol;loadDetail(selected)}else if(!$('detail-status').dataset.loaded)loadDetail(selected);
+ }catch(e){$('updated').textContent=e.message||'Market data unavailable. Retry shortly.'}
+ finally{refreshing=false}
+}
+async function loadDetail(symbol){
+ if(!/^[A-Z0-9]{5,20}$/.test(symbol)||!symbol.endsWith('USDT'))return;
+ const token=++detailToken;selected=symbol;$('price-chart').replaceChildren();$('detail-chart-link').href='markets.html?symbol='+encodeURIComponent('BINANCE:'+symbol)+'#chart';$('detail-title-text').textContent=symbol+' · Price structure';$('detail-subtitle').textContent='Recent completed '+$('timeframe').value+' candles from Binance · aligned volume bars below.';
+ $('detail-status').textContent='Loading candles…';$('detail-status').dataset.loaded='';
+ try{
+  const interval=$('timeframe').value,k=await getJSON(API+'klines?symbol='+encodeURIComponent(symbol)+'&interval='+interval+'&limit=80');
+  if(token!==detailToken)return;
+  const bars=k.slice(0,-1).map(row=>({t:+row[0],o:+row[1],h:+row[2],l:+row[3],c:+row[4],v:+row[5]})).filter(x=>[x.t,x.o,x.h,x.l,x.c,x.v].every(Number.isFinite));
+  if(!bars.length)throw new Error('No completed candles returned.');
+  const svg=$('price-chart');svg.replaceChildren();const ns='http://www.w3.org/2000/svg',lo=Math.min(...bars.map(x=>x.l)),hi=Math.max(...bars.map(x=>x.h)),span=hi-lo||1;
+  const y=v=>248-(v-lo)/span*220;
+  for(let i=0;i<=4;i++){const gy=20+i*55,line=document.createElementNS(ns,'line');line.setAttribute('x1','36');line.setAttribute('x2','875');line.setAttribute('y1',gy);line.setAttribute('y2',gy);line.setAttribute('stroke','#243247');svg.append(line)}
+  const maxVolume=Math.max(...bars.map(b=>b.v))||1;bars.forEach((b,i)=>{const x=42+i*(820/Math.max(1,bars.length-1)),color=b.c>=b.o?'#39d6a2':'#ff647c',volume=document.createElementNS(ns,'rect');volume.setAttribute('x',x-3.5);volume.setAttribute('width','7');volume.setAttribute('y',276-(b.v/maxVolume)*24);volume.setAttribute('height',Math.max(1,(b.v/maxVolume)*24));volume.setAttribute('fill',color);volume.setAttribute('opacity','.38');svg.append(volume);const wick=document.createElementNS(ns,'line');wick.setAttribute('x1',x);wick.setAttribute('x2',x);wick.setAttribute('y1',y(b.h));wick.setAttribute('y2',y(b.l));wick.setAttribute('stroke',color);wick.setAttribute('stroke-width','1.5');svg.append(wick);const rect=document.createElementNS(ns,'rect');rect.setAttribute('x',x-3.5);rect.setAttribute('width','7');rect.setAttribute('y',y(Math.max(b.o,b.c)));rect.setAttribute('height',Math.max(1,Math.abs(y(b.o)-y(b.c))));rect.setAttribute('fill',color);svg.append(rect)});
+  const last=bars.at(-1),label=el('span','', 'Latest completed close: '+fmt(last.c,last.c<1?8:4)+' · '+new Date(bars[0].t).toLocaleString()+' → '+new Date(last.t).toLocaleString()+' · '+bars.length+' completed candles');
+  $('detail-status').replaceChildren(label);$('detail-status').dataset.loaded='yes';
+ }catch(e){if(token!==detailToken)return;$('detail-status').textContent=e.message||'Could not load candle history.'}
+}
+async function saveSelectedToWatchlist(){
+ const button=$('save-detail-watchlist');button.disabled=true;
+ try{
+  const db=window.tradzyraSupabase;if(!db)throw new Error('Sign-in service is unavailable.');
+  const {data:{session},error}=await db.auth.getSession();if(error||!session)throw new Error('Sign in to save symbols to your personal watchlist.');
+  const {error:saveError}=await db.from('tz_watchlists').upsert({user_id:session.user.id,symbol:selected,label:selected},{onConflict:'user_id,symbol'});
+  if(!saveError){$('detail-watchlist-status').textContent=selected+' saved to your cloud watchlist.';return}
+  const key='tz_watchlist_fallback_'+session.user.id;let rows=[];try{rows=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+  if(!Array.isArray(rows))rows=[];const existing=rows.findIndex(row=>row.symbol===selected);
+  if(existing>=0)rows[existing]={...rows[existing],label:selected};else rows.unshift({symbol:selected,label:selected,created_at:new Date().toISOString()});
+  localStorage.setItem(key,JSON.stringify(rows));$('detail-watchlist-status').textContent=selected+' saved in this browser. Apply the database migration to sync across devices.';
+ }catch(error){$('detail-watchlist-status').textContent=error.message||'Could not save to watchlist.'}
+ finally{button.disabled=false}
+}
+$('save-detail-watchlist').addEventListener('click',saveSelectedToWatchlist);
+$('pairs').addEventListener('click',e=>{const b=e.target.closest('[data-pair]');if(b)loadDetail(b.dataset.pair)});
+$('leaders').addEventListener('click',e=>{const b=e.target.closest('[data-pair]');if(b)loadDetail(b.dataset.pair)});
+$('laggards').addEventListener('click',e=>{const b=e.target.closest('[data-pair]');if(b)loadDetail(b.dataset.pair)});
+$('filter').addEventListener('input',draw);$('sort').addEventListener('change',draw);$('refresh').addEventListener('click',loadPairs);$('timeframe').addEventListener('change',()=>loadDetail(selected));
+loadPairs();setInterval(loadPairs,30000);
+})();
+</script>
+<script defer src="session-shell.js?v=1"></script>
+</body></html>

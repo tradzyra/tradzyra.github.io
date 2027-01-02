@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d16"><meta name="description" content="TradZyra market terminal with live crypto quotes, bid and ask depth, recent trades and market statistics."><title>Market Terminal — TradZyra</title>
+<link rel="canonical" href="https://tradzyra.pages.dev/market-terminal.html"><link rel="stylesheet" href="theme.css"><script defer src="icons.js"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="supabase-config.js"></script><script defer src="platform-settings.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#080d16;--panel:#101927;--line:#243247;--txt:#edf3fb;--muted:#91a0b5;--up:#39d6a2;--down:#ff647c;--blue:#62c8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.55 Inter,system-ui,sans-serif}header{position:sticky;top:0;z-index:5;background:#0b1320ed;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}nav,.wrap{width:min(1280px,94%);margin:auto}nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:13px 0}nav a{color:var(--txt);text-decoration:none;border:1px solid var(--line);background:var(--panel);padding:7px 10px;border-radius:8px;font-size:12px}.brand{font-size:20px;font-weight:800;margin-right:auto;border:0;background:none}.brand span{color:var(--up)}main{width:min(1280px,94%);margin:28px auto 70px}.eyebrow{color:var(--up);font-size:11px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}h1{font-size:clamp(30px,4vw,46px);margin:6px 0;line-height:1.1}h2{font-size:18px;margin:0 0 12px}p,.muted,small{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0;box-shadow:0 12px 32px #0003}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}.toolbar select,.toolbar input,button,.toolbar a{background:#0b1421;color:var(--txt);border:1px solid var(--line);padding:9px 12px;border-radius:8px;font:inherit}.toolbar input{width:min(220px,100%);min-width:160px}.toolbar input::placeholder{color:#718198}.toolbar button{cursor:pointer}.toolbar a{color:var(--txt);border:1px solid var(--line);padding:9px 12px;border-radius:8px;text-decoration:none}.toolbar button.primary{background:var(--up);color:#06150f;border-color:var(--up);font-weight:750}.status{font-size:12px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:14px 0}.stat{padding:13px}.stat small{display:block;font-size:11px}.stat strong{font-size:20px;font-variant-numeric:tabular-nums;display:block;margin-top:4px;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.bookgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.up{color:var(--up)}.down{color:var(--down)}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);font-size:12px}th:first-child,td:first-child{text-align:left}.scroll{overflow:auto}.depth-row{position:relative}.depth-row .bar{position:absolute;right:0;top:2px;bottom:2px;opacity:.13;pointer-events:none}.depth-row.ask .bar{background:var(--down)}.depth-row.bid .bar{background:var(--up)}.depth-row td{position:relative;z-index:1}.spread{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px;background:#0b1421;border-radius:9px;margin:10px 0;font-size:12px}.imbalance{height:9px;background:#263247;border-radius:99px;overflow:hidden;display:flex;margin:9px 0}.imbalance .buy{background:var(--up)}.imbalance .sell{background:var(--down)}.note{border-left:3px solid var(--blue);padding:10px 13px;background:#62c8ff0c;border-radius:6px;font-size:12px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button[aria-pressed=true]{border-color:var(--up);color:var(--up)}footer{border-top:1px solid var(--line);margin-top:30px;padding:22px 0;font-size:12px;color:var(--muted)}@media(max-width:950px){.stats{grid-template-columns:repeat(3,1fr)}}@media(max-width:720px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.panel{padding:12px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.chart-panel{margin:14px 0}.chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}.chart-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.chart-controls select,.chart-controls button{background:#0b1421;color:var(--txt);border:1px solid var(--line);padding:8px 10px;border-radius:8px;font:inherit}.chart-controls button{cursor:pointer}.chart-controls button[aria-pressed=true]{border-color:var(--up);color:var(--up);background:#39d6a210}.chart-legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:9px 0;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}.chart-legend b{color:var(--txt);font-weight:650}.price-chart-svg{display:block;width:100%;height:auto;min-height:240px;background:linear-gradient(180deg,#0b1421 0%,#0b1421 72%,#0a121e 72%,#0a121e 100%);border:1px solid var(--line);border-radius:10px}.chart-status{min-height:20px;padding-top:8px}.panel h2{display:flex;align-items:center;gap:8px}.toolbar a,.toolbar button{display:inline-flex;align-items:center;gap:7px}@media(max-width:520px){.chart-controls{width:100%}.chart-controls select{flex:1;min-width:125px}.chart-legend{gap:8px 12px}.price-chart-svg{min-height:190px}}
+</style></head><body class="tz-visual">
+<header><nav><a class="brand" href="dashboard.html">Trad<span>Zyra</span></a><a href="markets.html" data-feature="markets">Markets</a><a href="fno.html" data-feature="derivatives">F&amp;O</a><a href="market-flow.html" data-feature="markets">Market Flow</a><a href="market-terminal.html" aria-current="page" data-feature="markets">Market Terminal</a><a href="watchlist.html" data-feature="watchlist">Watchlist</a><a href="portfolio.html" data-feature="paper_trading">Portfolio</a><a href="research.html" data-feature="research">Research</a><a href="learn.html" data-feature="learning">Learn</a><a href="data-sources.html">Data Sources</a><a href="dashboard.html">Dashboard</a></nav></header>
+<main data-feature="markets"><div class="eyebrow">Market microstructure workspace</div><h1>Market <span style="color:var(--up)">Terminal.</span></h1><p>Live quote snapshot, order book, bid/ask quantities and recent trade flow. Select a supported crypto pair to inspect the exchange's public order book.</p>
+<div class="toolbar"><label for="pair">Instrument</label><select id="pair"><option>BTCUSDT</option><option>ETHUSDT</option><option>BNBUSDT</option><option>SOLUSDT</option><option>XRPUSDT</option><option>ADAUSDT</option><option>DOGEUSDT</option><option>LINKUSDT</option><option>AVAXUSDT</option><option>TRXUSDT</option></select><input id="pair-search" type="text" maxlength="20" inputmode="text" autocomplete="off" placeholder="Add USDT pair e.g. LTCUSDT" aria-label="Add Binance USDT spot pair"><button type="button" id="load-pair">Load pair</button><span id="pair-search-status" class="status" role="status" aria-live="polite"></span><a id="open-chart" data-feature="markets" href="markets.html?symbol=BINANCE%3ABTCUSDT#chart">Open advanced chart ↗</a><button id="save-watchlist">☆ Save to Watchlist</button><span id="watchlist-save-status" class="status" aria-live="polite"></span><button id="refresh" class="primary">Refresh</button><span id="connection" class="status" role="status" aria-live="polite">Connecting to exchange…</span></div>
+<div class="stats">
+<div class="panel stat"><small>Last traded price</small><strong id="last">—</strong></div><div class="panel stat"><small>24h change</small><strong id="change">—</strong></div><div class="panel stat"><small>24h high</small><strong id="high">—</strong></div><div class="panel stat"><small>24h low</small><strong id="low">—</strong></div><div class="panel stat"><small>24h base volume</small><strong id="basevol">—</strong></div><div class="panel stat"><small>24h quote volume</small><strong id="quotevol">—</strong></div>
+</div>
+<section class="panel chart-panel"><div class="chart-head"><div><h2><span class="tz-icon" data-icon="candles" aria-hidden="true"></span>Price chart · Candlesticks &amp; volume</h2><p class="muted">Historical OHLC candles with the active candle updating from Binance's live kline stream, plus aligned base-volume bars.</p></div><div class="chart-controls"><label for="chart-timeframe">Interval</label><select id="chart-timeframe"><option value="5m">5 minutes</option><option value="15m">15 minutes</option><option value="1h" selected>1 hour</option><option value="4h">4 hours</option><option value="1d">1 day</option></select><button type="button" data-chart-mode="candle" aria-pressed="true">Candles</button><button type="button" data-chart-mode="line" aria-pressed="false">Line</button></div></div><div class="chart-legend" id="candle-readout">O <b>—</b> H <b>—</b> L <b>—</b> C <b>—</b> Volume <b>—</b></div><svg id="price-candles" class="price-chart-svg" viewBox="0 0 1000 360" role="img" aria-label="Binance candlestick chart with volume bars"></svg><div class="status chart-status" id="candle-status" role="status" aria-live="polite">Loading completed candles…</div></section>
+<section class="panel"><h2><span class="tz-icon" data-icon="layers" aria-hidden="true"></span>Cumulative depth profile</h2><p class="muted">Cumulative visible bid and ask quantity across the displayed depth levels. The profile covers the top 20 levels on each side.</p><svg id="depth-chart" viewBox="0 0 700 180" role="img" aria-label="Cumulative bid and ask liquidity depth profile" style="width:100%;height:auto;max-height:220px"></svg></section>
+<div class="grid">
+<section class="panel"><h2><span class="tz-icon" data-icon="book" aria-hidden="true"></span>Market depth · 20 levels</h2><p class="muted">Displayed quantities are resting limit orders currently visible in the public Binance order book snapshot.</p><div class="spread"><span>Best bid <b id="bestbid" class="up">—</b> · Qty <b id="bestbidqty">—</b></span><span>Spread <b id="spread">—</b></span><span>Best ask <b id="bestask" class="down">—</b> · Qty <b id="bestaskqty">—</b></span></div><div class="bookgrid"><div><h3 class="up">Buyers · Bids</h3><div class="scroll"><table><thead><tr><th>Price</th><th>Quantity</th><th>Total</th></tr></thead><tbody id="bids"><tr><td colspan="3">Loading…</td></tr></tbody></table></div></div><div><h3 class="down">Sellers · Asks</h3><div class="scroll"><table><thead><tr><th>Price</th><th>Quantity</th><th>Total</th></tr></thead><tbody id="asks"><tr><td colspan="3">Loading…</td></tr></tbody></table></div></div></div><div class="spread"><span>Bid-side quantity <b id="bidqty" class="up">—</b></span><span>Ask-side quantity <b id="askqty" class="down">—</b></span><span>Bid notional <b id="bidnotional" class="up">—</b></span><span>Ask notional <b id="asknotional" class="down">—</b></span><span>Quantity imbalance <b id="imbalance">—</b></span></div><div class="imbalance"><div id="buybar" class="buy" style="width:50%"></div><div id="sellbar" class="sell" style="width:50%"></div></div><p class="status">Cumulative quantity is the sum of displayed levels only, not the entire exchange book. Depth can change or cancel before execution.</p></section>
+<section class="panel"><h2><span class="tz-icon" data-icon="activity" aria-hidden="true"></span>Recent trades · Time &amp; sales</h2><p class="muted">Exchange-reported recent executions. “Buyer initiated” and “Seller initiated” are inferred from the exchange maker flag, not participant identities.</p><p class="status">Tape totals below are calculated from the 25 most recent executions shown, not the full session.</p><div class="spread"><span>Buyer-initiated qty <b id="tape-buy-qty" class="up">—</b></span><span>Seller-initiated qty <b id="tape-sell-qty" class="down">—</b></span><span>Buyer / seller trade count <b id="tape-count">—</b></span></div><div class="spread"><span>Buyer-initiated quote value <b id="tape-buy-value" class="up">—</b></span><span>Seller-initiated quote value <b id="tape-sell-value" class="down">—</b></span></div><div class="scroll"><table><thead><tr><th>Time</th><th>Aggressor</th><th>Price</th><th>Quantity</th><th>Quote value</th><th>Trade ID</th></tr></thead><tbody id="trades"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></section>
+</div>
+<div class="panel" style="margin-top:14px"><h2><span class="tz-icon" data-icon="chart" aria-hidden="true"></span>Instrument statistics</h2><div class="grid"><div><table><tbody id="stats-left"></tbody></table></div><div><table><tbody id="stats-right"></tbody></table></div></div><p class="status" id="timestamp">Waiting for first update.</p></div>
+<div class="note"><b>Coverage and data integrity:</b> This terminal currently provides live public order-book and trade data for supported Binance crypto pairs. <a href="data-sources.html">Read data definitions and coverage ↗</a> Indian equities, NSE/BSE F&amp;O, commodities and currencies need an authorised market-data vendor or broker API for genuine exchange depth, delivery statistics and quote fields. Those values are not fabricated or substituted with crypto data. TradZyra is an educational/research platform; this page does not place orders.</div>
+<footer>TradZyra · Market data supplied by Binance public endpoints. Data availability, rate limits and redistribution are subject to provider terms. No order execution or investment recommendation.</footer></main>
+<script>
+(()=>{'use strict';
+const API='https://data-api.binance.vision/api/v3/',$=id=>document.getElementById(id);
+let pair='BTCUSDT',socket=null,reconnectTimer=null,reconnectDelay=1000,manualClose=false,snapshotToken=0,candleBars=[],candleRequestToken=0,candleMode='candle';const tapeTrades=new Map();
+const n=(v,d=2)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:d}),price=v=>{const x=Number(v);return n(x,x<0.01?8:x<1?6:2)},qty=v=>n(v,5),usd=v=>n(v,2)+' USDT';
+async function get(path){const r=await fetch(API+path,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Exchange response '+r.status);return r.json()}
+function set(id,value,cls){const e=$(id);e.textContent=value;if(cls)e.className=cls}
+function renderDepthChart(bids,asks){
+ const svg=$('depth-chart');svg.replaceChildren();const ns='http://www.w3.org/2000/svg';
+ const label=(value,x,y,color)=>{const node=document.createElementNS(ns,'text');node.setAttribute('x',x);node.setAttribute('y',y);node.setAttribute('fill',color);node.setAttribute('font-size','12');node.setAttribute('font-weight','700');node.textContent=value;svg.append(node)};
+ if(!bids.length&&!asks.length){label('Waiting for order-book depth',245,92,'#91a0b5');return}
+ let bidTotal=0,askTotal=0;
+ const bidCum=bids.map(level=>({qty:bidTotal+=Number(level[1])})),askCum=asks.map(level=>({qty:askTotal+=Number(level[1])}));
+ const max=Math.max(bidTotal,askTotal,1),y=value=>150-(value/max)*112;
+ const bidPoints=bidCum.map((v,i)=>({x:340-(i+1)*300/Math.max(1,bidCum.length),y:y(v.qty)}));
+ const askPoints=askCum.map((v,i)=>({x:360+(i+1)*300/Math.max(1,askCum.length),y:y(v.qty)}));
+ const draw=(points,start,end,color,reverse)=>{if(!points.length)return;const ordered=reverse?points.slice().reverse():points,d='M '+start+' 150 L '+ordered.map(p=>p.x+' '+p.y).join(' L ')+' L '+end+' 150 Z',node=document.createElementNS(ns,'path');node.setAttribute('d',d);node.setAttribute('fill',color);node.setAttribute('fill-opacity','.18');node.setAttribute('stroke',color);node.setAttribute('stroke-width','2');svg.append(node)};
+ draw(bidPoints,40,340,'#39d6a2',true);draw(askPoints,360,660,'#ff647c',false);
+ const baseline=document.createElementNS(ns,'line');baseline.setAttribute('x1','30');baseline.setAttribute('x2','670');baseline.setAttribute('y1','150');baseline.setAttribute('y2','150');baseline.setAttribute('stroke','#40516a');svg.append(baseline);
+ const mid=document.createElementNS(ns,'line');mid.setAttribute('x1','350');mid.setAttribute('x2','350');mid.setAttribute('y1','25');mid.setAttribute('y2','155');mid.setAttribute('stroke','#91a0b5');mid.setAttribute('stroke-dasharray','4 5');svg.append(mid);
+ label('BIDS · '+qty(bidTotal),42,18,'#39d6a2');label('ASKS · '+qty(askTotal),555,18,'#ff647c');if(bids[0])label('Best bid '+price(bids[0][0]),235,174,'#39d6a2');if(asks[0])label('Best ask '+price(asks[0][0]),385,174,'#ff647c');
+}
+function renderDepth(b,a){renderDepthChart(b,a);
+ rows('bids',b,'bid');rows('asks',a,'ask');
+ const bq=b.reduce((s,x)=>s+Number(x[1]),0),aq=a.reduce((s,x)=>s+Number(x[1]),0),bn=b.reduce((s,x)=>s+Number(x[0])*Number(x[1]),0),an=a.reduce((s,x)=>s+Number(x[0])*Number(x[1]),0),sum=bq+aq,ratio=sum?bq/sum:0;
+ set('bestbid',b[0]?price(b[0][0]):'—');set('bestask',a[0]?price(a[0][0]):'—');set('bestbidqty',b[0]?qty(b[0][1]):'—');set('bestaskqty',a[0]?qty(a[0][1]):'—');
+ set('spread',b[0]&&a[0]?price(Number(a[0][0])-Number(b[0][0]))+' ('+n((Number(a[0][0])-Number(b[0][0]))/Number(a[0][0])*100,4)+'%)':'—');
+ set('bidqty',qty(bq));set('askqty',qty(aq));set('bidnotional',usd(bn));set('asknotional',usd(an));set('imbalance',n(ratio*100,1)+'% bid-side');
+ $('buybar').style.width=(ratio*100)+'%';$('sellbar').style.width=((1-ratio)*100)+'%';
+}
+function rows(target,items,type){
+ const root=$(target);root.replaceChildren();let cumulative=0;const max=items.reduce((m,x)=>Math.max(m,Number(x[1])),0)||1;
+ items.forEach(([p,q])=>{cumulative+=Number(q);const tr=document.createElement('tr');tr.className='depth-row '+type;const bar=document.createElement('span');bar.className='bar';bar.style.width=(Number(q)/max*100)+'%';const a=document.createElement('td'),b=document.createElement('td'),c=document.createElement('td');a.textContent=price(p);a.className=type==='bid'?'up':'down';b.textContent=qty(q);c.textContent=qty(cumulative);a.append(bar);tr.append(a,b,c);root.append(tr)});
+}
+function renderQuote(q){
+ const last=Number(q.lastPrice??q.c),change=Number(q.priceChangePercent??q.P),high=q.highPrice??q.h,low=q.lowPrice??q.l,base=q.volume??q.v,quote=q.quoteVolume??q.q;
+ set('last',price(last));set('change',n(change,2)+'%',change>=0?'up':'down');set('high',price(high));set('low',price(low));set('basevol',qty(base));set('quotevol',usd(quote));
+ const left=[['Open',price(q.openPrice??q.o)],['Previous close',price(q.prevClosePrice??q.x)],['Absolute change',price(q.priceChange??q.p)],['24h VWAP',price(q.weightedAvgPrice??q.w)],['First trade ID',q.firstId??q.F],['Last trade ID',q.lastId??q.L]];
+ const right=[['Trade count',n(q.count??q.n,0)],['Best bid (ticker)',price(q.bidPrice??q.b)],['Best bid quantity',qty(q.bidQty??q.B)],['Best ask (ticker)',price(q.askPrice??q.a)],['Best ask quantity',qty(q.askQty??q.A)],['Price high/low range',price(low)+' — '+price(high)]];
+ for(const [id,data] of [['stats-left',left],['stats-right',right]]){const root=$(id);root.replaceChildren();data.forEach(([k,v])=>{const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');a.textContent=k;b.textContent=v;tr.append(a,b);root.append(tr)})}
+ const sourceTime=Number(q.closeTime??q.C??q.E),sourceStamp=Number.isFinite(sourceTime)&&sourceTime>0?new Date(sourceTime).toLocaleTimeString():'not supplied';set('timestamp','Exchange event: '+sourceStamp+' · Received locally: '+new Date().toLocaleTimeString()+' · 24-hour rolling statistics');
+}
+function renderTapeTotals(){
+ let buyQty=0,sellQty=0,buyValue=0,sellValue=0,buyCount=0,sellCount=0;
+ for(const trade of tapeTrades.values()){if(trade.buyerMaker){sellQty+=trade.qty;sellValue+=trade.value;sellCount++}else{buyQty+=trade.qty;buyValue+=trade.value;buyCount++}}
+ set('tape-buy-qty',qty(buyQty));set('tape-sell-qty',qty(sellQty));set('tape-count',buyCount+' / '+sellCount);set('tape-buy-value',usd(buyValue));set('tape-sell-value',usd(sellValue));
+}
+function addTrade(t){
+ const root=$('trades'),id=String(t.id??t.t??((t.time??t.T)+'-'+(t.price??t.p)+'-'+(t.qty??t.q)));
+ if(tapeTrades.has(id))return;
+ const buyerMaker=Boolean(t.isBuyerMaker??t.m),tradePrice=Number(t.price??t.p),tradeQty=Number(t.qty??t.q),time=Number(t.time??t.T),value=tradePrice*tradeQty;
+ tapeTrades.set(id,{buyerMaker,qty:tradeQty,value});
+ while(tapeTrades.size>25)tapeTrades.delete(tapeTrades.keys().next().value);
+ const vals=[new Date(time).toLocaleTimeString(),buyerMaker?'Seller initiated':'Buyer initiated',price(tradePrice),qty(tradeQty),usd(value),id];
+ const tr=document.createElement('tr');vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===1)td.className=buyerMaker?'down':'up';tr.append(td)});
+ tr.dataset.tradeId=id;root.prepend(tr);while(root.children.length>25)root.lastChild.remove();renderTapeTotals();
+}
+function syncChartLink(){$('open-chart').href='markets.html?symbol='+encodeURIComponent('BINANCE:'+pair)+'#chart'}
+function resetInstrumentView(){
+ renderDepth([],[]);
+ for(const id of ['last','change','high','low','basevol','quotevol'])set(id,'—');
+ $('stats-left').replaceChildren();$('stats-right').replaceChildren();$('trades').replaceChildren();
+ tapeTrades.clear();renderTapeTotals();set('timestamp','Waiting for '+pair+' market data.');
+}
+async function refreshSnapshot(){
+ const token=++snapshotToken,requestedPair=pair;set('connection','Refreshing '+requestedPair+' snapshot…');
+ try{const [d,q,t]=await Promise.all([get('depth?symbol='+requestedPair+'&limit=20'),get('ticker/24hr?symbol='+requestedPair),get('trades?symbol='+requestedPair+'&limit=25')]);
+ if(token!==snapshotToken||requestedPair!==pair)return;
+ renderDepth(d.bids||[],d.asks||[]);renderQuote(q);const root=$('trades');root.replaceChildren();tapeTrades.clear();renderTapeTotals();t.forEach(addTrade);
+ set('connection',socket&&socket.readyState===WebSocket.OPEN?'Live stream connected · snapshot refreshed':'Snapshot loaded · connecting live stream');
+ }catch(e){if(token===snapshotToken)set('connection','Data update issue: '+e.message)}
+}
+function disconnect(){
+ manualClose=true;if(reconnectTimer)clearTimeout(reconnectTimer);reconnectTimer=null;
+ if(socket){socket.onclose=null;socket.onerror=null;socket.close();socket=null}
+}
+function connect(){
+ disconnect();manualClose=false;
+ const s=pair.toLowerCase(),streams=[s+'@depth20@100ms',s+'@trade',s+'@bookTicker',s+'@ticker',s+'@kline_'+$('chart-timeframe').value];
+ try{socket=new WebSocket('wss://stream.binance.com:443/stream?streams='+streams.join('/'))}
+ catch(e){scheduleReconnect();return}
+ socket.onopen=()=>{reconnectDelay=1000;set('connection','Live exchange stream connected · '+pair)};
+ socket.onmessage=event=>{
+  try{const packet=JSON.parse(event.data),d=packet.data||packet,stream=packet.stream||'';
+   if((stream&&!stream.startsWith(pair.toLowerCase()+'@'))||(d.s&&d.s!==pair))return;
+   if(stream.includes('@depth20')&&d.bids&&d.asks)renderDepth(d.bids,d.asks);
+   else if(stream.includes('@kline_')&&d.k){
+    const k=d.k,bar={t:Number(k.t),o:Number(k.o),h:Number(k.h),l:Number(k.l),c:Number(k.c),v:Number(k.v),closed:Boolean(k.x)};
+    if([bar.t,bar.o,bar.h,bar.l,bar.c,bar.v].every(Number.isFinite)){
+     if(candleBars.length&&candleBars[candleBars.length-1].t===bar.t)candleBars[candleBars.length-1]=bar;else candleBars.push(bar);
+     if(candleBars.length>121)candleBars.shift();
+     renderCandles();set('candle-status',candleBars.filter(item=>item.closed).length+' completed candles'+(bar.closed?' · latest candle closed':' + live candle updating')+' · Binance kline stream');
+    }
+   }
+   else if(stream.includes('@trade')||d.e==='trade')addTrade({price:d.p,qty:d.q,time:d.T,id:d.t,m:d.m});
+   else if(stream.includes('@ticker')||d.e==='24hrTicker')renderQuote(d);
+   else if(stream.includes('@bookTicker')){
+    set('bestbid',price(d.b));set('bestask',price(d.a));set('bestbidqty',qty(d.B));set('bestaskqty',qty(d.A));set('spread',price(Number(d.a)-Number(d.b))+' ('+n((Number(d.a)-Number(d.b))/Number(d.a)*100,4)+'%)');
+   }
+  }catch(_){}
+ };
+ socket.onerror=()=>{set('connection','Stream interrupted · reconnecting…')};
+ socket.onclose=()=>{if(!manualClose){set('connection','Stream disconnected · reconnecting…');scheduleReconnect()}};
+}
+function scheduleReconnect(){if(manualClose||reconnectTimer)return;reconnectTimer=setTimeout(()=>{reconnectTimer=null;connect()},reconnectDelay);reconnectDelay=Math.min(reconnectDelay*2,30000)}
+
+const svgNS='http://www.w3.org/2000/svg';
+function svgEl(tag,attrs={},textValue){const node=document.createElementNS(svgNS,tag);for(const [key,value] of Object.entries(attrs))node.setAttribute(key,String(value));if(textValue!==undefined)node.textContent=String(textValue);return node}
+function showCandleReadout(bar){$('candle-readout').innerHTML='O <b>'+price(bar.o)+'</b> H <b>'+price(bar.h)+'</b> L <b>'+price(bar.l)+'</b> C <b class="'+(bar.c>=bar.o?'up':'down')+'">'+price(bar.c)+'</b> Volume <b>'+qty(bar.v)+'</b> · '+new Date(bar.t).toLocaleString()}
+function renderCandles(){
+ const svg=$('price-candles');svg.replaceChildren();const bars=candleBars;
+ if(!bars.length){svg.append(svgEl('text',{x:500,y:180,'text-anchor':'middle',fill:'#91a0b5','font-size':14},'No candle history available'));return}
+ const W=1000,left=88,right=22,top=22,priceBottom=250,volTop=278,volBottom=330,plotW=W-left-right;
+ const min=Math.min(...bars.map(b=>b.l)),max=Math.max(...bars.map(b=>b.h)),raw=max-min||Math.max(max*.005,1),lo=min-raw*.045,hi=max+raw*.045,span=hi-lo||1;
+ const y=value=>priceBottom-(value-lo)/span*(priceBottom-top),step=plotW/bars.length,candleW=Math.max(2,Math.min(8,step*.62)),maxVol=Math.max(...bars.map(b=>b.v))||1;
+ for(let i=0;i<=4;i++){const value=hi-(hi-lo)*i/4,gy=y(value);svg.append(svgEl('line',{x1:left,y1:gy,x2:W-right,y2:gy,stroke:'#243247','stroke-width':1}));svg.append(svgEl('text',{x:left-10,y:gy+4,'text-anchor':'end',fill:'#91a0b5','font-size':11},price(value)))}
+ const last=bars[bars.length-1],lastY=y(last.c);svg.append(svgEl('line',{x1:left,y1:lastY,x2:W-right,y2:lastY,stroke:last.c>=last.o?'#39d6a2':'#ff647c','stroke-dasharray':'4 5','stroke-opacity':'.8'}));
+ const points=[];
+ bars.forEach((b,i)=>{const x=left+(i+.5)*step,up=b.c>=b.o,color=up?'#39d6a2':'#ff647c',topBody=y(Math.max(b.o,b.c)),bodyH=Math.max(1,Math.abs(y(b.o)-y(b.c))),volumeH=Math.max(1,b.v/maxVol*(volBottom-volTop));
+  svg.append(svgEl('rect',{x:x-candleW/2,y:volBottom-volumeH,width:candleW,height:volumeH,fill:color,opacity:.38,'data-candle-index':i}));
+  if(candleMode==='candle'){const group=svgEl('g',{tabindex:0,'data-candle-index':i});group.append(svgEl('title',{},new Date(b.t).toLocaleString()+' · O '+price(b.o)+' · H '+price(b.h)+' · L '+price(b.l)+' · C '+price(b.c)+' · Base volume '+qty(b.v)));group.append(svgEl('line',{x1:x,y1:y(b.h),x2:x,y2:y(b.l),stroke:color,'stroke-width':1.5}));group.append(svgEl('rect',{x:x-candleW/2,y:topBody,width:candleW,height:bodyH,fill:color,rx:.6}));svg.append(group)}
+  points.push(x+','+y(b.c));
+ });
+ if(candleMode==='line'){svg.append(svgEl('polyline',{points:points.join(' '),fill:'none',stroke:'#62c8ff','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}));bars.forEach((b,i)=>{if(i===bars.length-1||i===0){const x=left+(i+.5)*step;svg.append(svgEl('circle',{cx:x,cy:y(b.c),r:3.5,fill:'#62c8ff'}))}})}
+ for(let i=0;i<5;i++){const idx=Math.round(i*(bars.length-1)/4),b=bars[idx],x=left+(idx+.5)*step;svg.append(svgEl('text',{x,y:350,'text-anchor':i===0?'start':i===4?'end':'middle',fill:'#91a0b5','font-size':11},new Date(b.t).toLocaleString([], {month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit'})))}
+ svg.append(svgEl('text',{x:left,y:volTop-7,fill:'#91a0b5','font-size':10},'VOLUME'));
+ showCandleReadout(last);
+}
+async function loadCandles(){
+ const token=++candleRequestToken,requestedPair=pair,interval=$('chart-timeframe').value;
+ candleBars=[];renderCandles();$('candle-readout').textContent='O — H — L — C — Volume —';
+ $('candle-status').textContent='Loading '+requestedPair+' '+interval+' candle history…';
+ try{
+  const data=await get('klines?symbol='+encodeURIComponent(requestedPair)+'&interval='+encodeURIComponent(interval)+'&limit=121');
+  if(token!==candleRequestToken||requestedPair!==pair)return;
+  candleBars=data.map(row=>({t:Number(row[0]),o:Number(row[1]),h:Number(row[2]),l:Number(row[3]),c:Number(row[4]),v:Number(row[5]),closed:Number(row[6])<Date.now()})).filter(b=>[b.t,b.o,b.h,b.l,b.c,b.v].every(Number.isFinite));
+  if(!candleBars.length)throw new Error('No completed candles were returned for this interval.');
+  renderCandles();const first=candleBars[0],last=candleBars.at(-1);
+  $('candle-status').textContent=candleBars.filter(bar=>bar.closed).length+' completed candles'+(last.closed?' · latest candle closed':' + live candle updating')+' · '+new Date(first.t).toLocaleString()+' to '+new Date(last.t).toLocaleString()+' · Binance public market data';
+ }catch(error){if(token!==candleRequestToken)return;$('candle-status').textContent=error.message||'Candle history unavailable.'}
+}
+
+async function saveWatchlistSymbol(symbol){
+ const button=$('save-watchlist');button.disabled=true;
+ try{
+  const db=window.tradzyraSupabase;if(!db){set('watchlist-save-status','Sign-in service is unavailable.');return}
+  const {data:{session},error}=await db.auth.getSession();if(error||!session){set('watchlist-save-status','Sign in to save symbols to your personal watchlist.');return}
+  const {error:saveError}=await db.from('tz_watchlists').upsert({user_id:session.user.id,symbol,label:symbol},{onConflict:'user_id,symbol'});
+  if(!saveError){set('watchlist-save-status',symbol+' saved to your cloud watchlist.');return}
+  const key='tz_watchlist_fallback_'+session.user.id;let rows=[];try{rows=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+  if(!Array.isArray(rows))rows=[];const existing=rows.findIndex(row=>row.symbol===symbol);
+  if(existing>=0)rows[existing]={...rows[existing],label:symbol};else rows.unshift({symbol,label:symbol,created_at:new Date().toISOString()});
+  localStorage.setItem(key,JSON.stringify(rows));set('watchlist-save-status',symbol+' saved in this browser. Apply the database migration to sync across devices.');
+ }catch(error){set('watchlist-save-status','Could not save to watchlist: '+(error.message||'Try again.'))}
+ finally{button.disabled=false}
+}
+async function addUsdtPair(){
+ const input=$('pair-search'),button=$('load-pair'),candidate=input.value.trim().toUpperCase();
+ if(!/^[A-Z0-9]{5,20}$/.test(candidate)){set('pair-search-status','Enter a valid pair symbol such as LTCUSDT.');return}
+ button.disabled=true;set('pair-search-status','Checking Binance Spot instrument…');
+ try{
+  const info=await get('exchangeInfo?symbol='+encodeURIComponent(candidate));
+  const instrument=info.symbols?.find(item=>item.symbol===candidate);
+  if(!instrument||instrument.status!=='TRADING'||instrument.quoteAsset!=='USDT'||instrument.isSpotTradingAllowed===false)throw new Error('Pair not found, not trading, or not a USDT Spot market.');
+  const select=$('pair');
+  if(!Array.from(select.options).some(option=>option.value===candidate)){
+   const option=document.createElement('option');option.value=candidate;option.textContent=candidate+' · Binance Spot';select.add(option);
+  }
+  select.value=candidate;select.dispatchEvent(new Event('change'));input.value='';set('pair-search-status',candidate+' added from Binance Spot exchange information.');
+ }catch(error){set('pair-search-status',error.message||'Could not validate this pair.')}
+ finally{button.disabled=false}
+}
+$('load-pair').addEventListener('click',addUsdtPair);
+$('pair-search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();addUsdtPair()}});
+$('save-watchlist').addEventListener('click',()=>saveWatchlistSymbol(pair));
+$('chart-timeframe').addEventListener('change',()=>{loadCandles();connect()});
+$('price-candles').addEventListener('pointerover',event=>{const point=event.target.closest('[data-candle-index]');if(point){const bar=candleBars[Number(point.getAttribute('data-candle-index'))];if(bar)showCandleReadout(bar)}});
+$('price-candles').addEventListener('pointerleave',()=>{if(candleBars.length)showCandleReadout(candleBars[candleBars.length-1])});
+$('price-candles').addEventListener('focusin',event=>{const point=event.target.closest('[data-candle-index]');if(point){const bar=candleBars[Number(point.getAttribute('data-candle-index'))];if(bar)showCandleReadout(bar)}});
+$('price-candles').addEventListener('focusout',event=>{if(!event.relatedTarget||!$('price-candles').contains(event.relatedTarget)){if(candleBars.length)showCandleReadout(candleBars[candleBars.length-1])}});
+
+document.querySelectorAll('[data-chart-mode]').forEach(button=>button.addEventListener('click',()=>{candleMode=button.dataset.chartMode;document.querySelectorAll('[data-chart-mode]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));renderCandles()}));
+$('pair').addEventListener('change',()=>{pair=$('pair').value;syncChartLink();disconnect();resetInstrumentView();refreshSnapshot().finally(connect);loadCandles()});
+$('refresh').addEventListener('click',()=>{disconnect();refreshSnapshot().finally(connect);loadCandles()});
+async function initialiseTerminal(){
+ let requestedPair=new URLSearchParams(location.search).get('pair')?.toUpperCase();
+ if(requestedPair?.startsWith('BINANCE:'))requestedPair=requestedPair.slice(8);
+ if(requestedPair&&/^[A-Z0-9]{5,20}$/.test(requestedPair)){
+  const select=$('pair');
+  if(!Array.from(select.options).some(option=>option.value===requestedPair)){
+   try{
+    set('connection','Validating requested Binance Spot pair…');
+    const info=await get('exchangeInfo?symbol='+encodeURIComponent(requestedPair)),instrument=info.symbols?.find(item=>item.symbol===requestedPair);
+    if(instrument&&instrument.status==='TRADING'&&instrument.quoteAsset==='USDT'&&instrument.isSpotTradingAllowed!==false){
+     const option=document.createElement('option');option.value=requestedPair;option.textContent=requestedPair+' · Binance Spot';select.add(option);
+    }
+   }catch(error){console.warn('TradZyra requested pair validation failed',error)}
+  }
+  if(Array.from(select.options).some(option=>option.value===requestedPair))select.value=requestedPair;
+ }
+ pair=$('pair').value;syncChartLink();refreshSnapshot().finally(connect);loadCandles();
+}
+initialiseTerminal();setInterval(()=>{if(!document.hidden)loadCandles()},60000);
+})();
+</script><script defer src="session-shell.js?v=1"></script>
+</body></html>

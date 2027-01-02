@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d16">
+<title>F&O Studio — TradZyra</title>
+<meta name="description" content="Indian index futures charts, live option-chain integration, option Greeks and derivatives risk tools.">
+<link rel="stylesheet" href="theme.css"><script defer src="icons.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#080d16;--panel:#101927;--panel2:#0b1421;--line:#243247;--txt:#edf3fb;--muted:#91a0b5;--green:#39d6a2;--red:#ff647c;--blue:#62c8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.55 Inter,system-ui,sans-serif}.wrap{width:min(1320px,94%);margin:0 auto 65px}header{border-bottom:1px solid var(--line);background:#0b1320ed;position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)}nav{width:min(1320px,94%);margin:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:11px 0}.brand{font-size:21px;font-weight:850;margin-right:auto;color:var(--txt)}.brand span{color:var(--green)}nav a:not(.brand){font-size:12px;padding:7px 9px;border:1px solid transparent;border-radius:8px;color:var(--muted)}nav a.active,nav a:hover{color:var(--txt);border-color:var(--line);background:#152235}.hero{padding:26px 0 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}.eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:800;color:var(--green);text-transform:uppercase}h1{font-size:clamp(27px,4vw,38px);letter-spacing:-1px;margin:5px 0}.muted{color:var(--muted)}.hero p{margin:0;color:var(--muted)}.hero-actions{display:flex;gap:8px;flex-wrap:wrap}.btn,button,select,input{font:inherit;border-radius:8px}.btn,button{display:inline-flex;justify-content:center;align-items:center;gap:7px;padding:9px 12px;border:1px solid var(--line);color:var(--txt);background:#142235;text-decoration:none;cursor:pointer}.btn.primary,button.primary{background:var(--green);border-color:var(--green);color:#06150f;font-weight:750}.btn:hover,button:hover{border-color:var(--green)}button:disabled{opacity:.5;cursor:not-allowed}.badge{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:5px 9px;color:var(--muted)}.badge.live{color:var(--green);border-color:#39d6a255}.badge.warn{color:#e9bb69;border-color:#e9bb6955}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin:13px 0}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}.panel h2{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 5px}.panel h3{font-size:13px;margin:0 0 8px;color:var(--muted)}.row{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.field{display:grid;gap:5px;min-width:135px}.field label{font-size:11px;color:var(--muted)}input,select{background:#0b1421;color:var(--txt);border:1px solid var(--line);padding:9px 10px;min-width:0;width:100%}.field.flex{flex:1}.futures-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.future-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px;text-align:left;cursor:pointer;min-width:0}.future-card.active{border-color:var(--green);background:#10251f}.future-card strong{display:block;font-size:13px}.future-card span{font-size:11px;color:var(--muted)}.future-card small{display:block;margin-top:5px;color:var(--blue);font-size:10px}.chart-controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.chart-controls select{width:auto;min-width:112px}.chart-host{height:520px;min-height:360px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden}.chart-host canvas{max-width:100%}.chart-status{font-size:11px;color:var(--muted);padding-top:8px}.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);gap:13px}.grid2>.panel{margin:0}.quote-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.quote-cell{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px}.quote-cell small{display:block;font-size:10px;color:var(--muted)}.quote-cell strong{display:block;margin-top:3px;font-size:15px;font-variant-numeric:tabular-nums}.status{padding:11px;background:#0b1421;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:12px;white-space:pre-wrap}.status.good{color:var(--green)}.status.bad{color:var(--red)}.table-wrap{overflow:auto;max-height:500px;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:11px}th,td{text-align:right;padding:9px 10px;border-bottom:1px solid #202d40;font-variant-numeric:tabular-nums}th{position:sticky;top:0;background:#152235;color:var(--muted);font-weight:650}th:first-child,td:first-child{text-align:left}.call{color:var(--green)}.put{color:var(--red)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.metric{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px}.metric small{display:block;color:var(--muted);font-size:10px}.metric strong{font-size:17px;font-variant-numeric:tabular-nums}.footnote{font-size:11px;color:var(--muted);line-height:1.6}.split{display:grid;grid-template-columns:1fr 1fr;gap:13px}.split .panel{margin:0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.form-status{font-size:12px;min-height:18px;color:var(--muted);margin-top:9px}.up{color:var(--green)}.down{color:var(--red)}.chart-expand{font-size:12px;color:var(--green);background:transparent;border:1px solid var(--line);padding:6px 10px}.chart-host.is-expanded{position:fixed;inset:12px;z-index:1000;height:auto;min-height:0;border:1px solid var(--green);box-shadow:0 0 0 100vmax #000d}.chart-host.is-expanded:after{content:"";position:fixed;inset:0;z-index:-1;background:#000d}.section-title{display:flex;align-items:center;gap:8px;font-size:18px;margin:18px 0 10px}
+@media(max-width:900px){.futures-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.chart-host{height:450px}.split{grid-template-columns:1fr}}
+@media(max-width:550px){nav{gap:4px}nav a:not(.brand){padding:6px 7px;font-size:11px}.futures-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-host{height:390px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.quote-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:12px}.hero-actions{width:100%}.hero-actions .btn{flex:1}}
+</style>
+</head>
+<body class="tz-visual">
+<header><nav>
+<a class="brand" href="dashboard.html">Trad<span>Zyra</span></a>
+<a href="markets.html" data-feature="markets">Markets</a>
+<a href="markets.html#chart" data-feature="markets">Charts</a>
+<a href="fno.html" class="active" aria-current="page" data-feature="derivatives">F&amp;O</a>
+<a href="market-flow.html" data-feature="markets">Flow</a>
+<a href="market-terminal.html" data-feature="markets">Terminal</a>
+<a href="watchlist.html" data-feature="watchlist">Watchlist</a>
+<a href="research.html" data-feature="research">Research</a>
+<a href="dashboard.html">Dashboard</a>
+</nav></header>
+<main class="wrap">
+<section class="hero">
+ <div><div class="eyebrow">Derivatives workspace</div><h1>Futures &amp; Options Studio</h1><p>Index futures charts, option-chain streaming, Greeks and contract risk tools in one place.</p></div>
+ <div class="hero-actions"><a class="btn primary" href="markets.html#multi-leg-options">Open strategy builder ↗</a><a class="btn" href="markets.html#chart">All charts ↗</a></div>
+</section>
+<div class="row" style="margin:8px 0 14px"><span class="badge live">Native TradZyra chart · feed required</span><span class="badge warn" id="feed-badge">NFO option feed · checking</span><span class="badge">No order execution</span></div>
+<section class="panel">
+ <div class="panel-head"><div><h2><span class="tz-icon" data-icon="candles" aria-hidden="true"></span>Index futures</h2><p class="muted">TradZyra chart interface. Native NIFTY/BANKNIFTY futures candles will activate when an authorised NSE/BSE derivatives feed is configured.</p></div><div class="chart-controls"><label class="field" style="min-width:150px"><span>Instrument</span><select id="future-select"><option value="NSE:NIFTY1!">NIFTY futures</option><option value="NSE:BANKNIFTY1!">BANKNIFTY futures</option><option value="NSE:FINNIFTY1!">FINNIFTY futures</option><option value="NSE:MIDCPNIFTY1!">MIDCPNIFTY futures</option><option value="BSE:BSX1!">SENSEX futures</option></select></label><label class="field" style="min-width:105px"><span>Interval</span><select id="future-interval"><option value="1">1m</option><option value="5" selected>5m</option><option value="15">15m</option><option value="60">1h</option><option value="D">1D</option><option value="W">1W</option></select></label></div></div>
+ <div class="futures-grid" id="future-cards">
+  <button class="future-card active" data-symbol="NSE:NIFTY1!"><strong>NIFTY</strong><span>Index futures</span><small>NSE:NIFTY1!</small></button>
+  <button class="future-card" data-symbol="NSE:BANKNIFTY1!"><strong>BANKNIFTY</strong><span>Index futures</span><small>NSE:BANKNIFTY1!</small></button>
+  <button class="future-card" data-symbol="NSE:FINNIFTY1!"><strong>FINNIFTY</strong><span>Index futures</span><small>NSE:FINNIFTY1!</small></button>
+  <button class="future-card" data-symbol="NSE:MIDCPNIFTY1!"><strong>MIDCPNIFTY</strong><span>Index futures</span><small>NSE:MIDCPNIFTY1!</small></button>
+  <button class="future-card" data-symbol="BSE:BSX1!"><strong>SENSEX</strong><span>Index futures</span><small>BSE:BSX1!</small></button>
+ </div>
+ <div id="future-chart" class="chart-host" style="margin-top:12px"></div>
+ <div class="row" style="justify-content:space-between;margin-top:8px"><span id="future-chart-status" class="chart-status">Opening futures chart inside TradZyra…</span><button type="button" class="chart-expand" id="toggle-chart-size" aria-pressed="false">Expand chart</button></div>
+</section>
+<div class="section-title"><span class="tz-icon" data-icon="activity" aria-hidden="true"></span>Option chain &amp; market structure</div>
+<section class="grid2">
+ <div class="panel">
+  <div class="panel-head"><div><h2>Live NFO option chain</h2><p class="muted">NSE index options · feed remains disabled until multi-user website display rights and required exchange simulation approval are configured.</p></div><span class="badge warn" id="chain-status-badge">Not connected</span></div>
+  <div class="row">
+   <label class="field"><span>Underlying</span><select id="chain-product"><option value="NIFTY">NIFTY</option><option value="BANKNIFTY">BANKNIFTY</option><option value="FINNIFTY">FINNIFTY</option><option value="MIDCPNIFTY">MIDCPNIFTY</option></select></label>
+   <label class="field"><span>Expiry date</span><input id="chain-expiry" type="date"></label>
+   <label class="field"><span>Centre strike</span><input id="chain-strike" type="number" min="1" step="any" placeholder="Underlying / ATM"></label>
+   <label class="field"><span>Strikes each side</span><select id="chain-depth"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+  </div>
+  <div class="actions"><button class="primary" id="connect-chain">Connect live chain</button><button id="disconnect-chain" disabled>Disconnect</button><button id="refresh-quotes">Refresh futures quotes</button></div>
+  <p id="chain-status" class="form-status" role="status" aria-live="polite">Checking configured authorised feed…</p>
+  <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Instrument</th><th>Last</th><th>Bid</th><th>Ask</th><th>OI</th><th>OI Δ</th><th>Volume</th><th>Exchange time</th></tr></thead><tbody id="chain-rows"><tr><td colspan="8" class="muted">No live chain connected.</td></tr></tbody></table></div>
+  <p class="footnote" style="margin-top:10px">The stream displays vendor-supplied instrument, LTP, bid/ask, OI, OI change, volume and timestamps. It does not infer participant identities. A current expiry date and valid centre strike are required.</p>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><div><h2>Futures market snapshot</h2><p class="muted">Authenticated REST snapshots from the configured NFO feed.</p></div><span class="badge" id="quote-status-badge">Awaiting feed</span></div>
+  <div class="table-wrap"><table><thead><tr><th>Contract</th><th>LTP</th><th>Bid</th><th>Ask</th><th>Prev close</th><th>Time</th></tr></thead><tbody id="futures-quotes"><tr><td colspan="6" class="muted">Connect a licensed NFO data feed to load exchange quotes.</td></tr></tbody></table></div>
+  <p class="footnote" style="margin-top:10px">Native chart rendering is built into TradZyra. Futures candles and quotes stay unavailable until server-side feed credentials and display entitlements are configured.</p>
+  <div class="status" style="margin-top:10px"><strong>Feed setup:</strong> Global Datafeeds REST endpoint + access key and WebSocket URL are stored as Cloudflare Pages secrets, never in browser JavaScript.</div>
+ </div>
+</section>
+<div class="section-title"><span class="tz-icon" data-icon="chart" aria-hidden="true"></span>Option analytics</div>
+<section class="split">
+ <div class="panel">
+  <div class="panel-head"><div><h2>Black–Scholes Greeks calculator</h2><p class="muted">Theoretical European option value from your inputs.</p></div><span class="badge">Modelled · not a quote</span></div>
+  <div class="row">
+   <label class="field"><span>Option type</span><select id="bs-type"><option value="call">Call</option><option value="put">Put</option></select></label>
+   <label class="field"><span>Spot / futures reference</span><input id="bs-spot" type="number" min="0.01" step="any" value="26000"></label>
+   <label class="field"><span>Strike</span><input id="bs-strike" type="number" min="0.01" step="any" value="26000"></label>
+  </div>
+  <div class="row" style="margin-top:10px">
+   <label class="field"><span>Implied volatility (%)</span><input id="bs-iv" type="number" min="0.01" max="500" step="0.1" value="15"></label>
+   <label class="field"><span>Risk-free rate (%)</span><input id="bs-rate" type="number" min="0" max="50" step="0.01" value="6.5"></label>
+   <label class="field"><span>Days to expiry</span><input id="bs-days" type="number" min="1" max="3650" step="1" value="7"></label>
+  </div>
+  <div class="actions"><button id="calculate-greeks" class="primary">Calculate fair value &amp; Greeks</button></div>
+  <div class="metrics" id="greek-results"><div class="metric"><small>Model value</small><strong>—</strong></div><div class="metric"><small>Delta</small><strong>—</strong></div><div class="metric"><small>Gamma</small><strong>—</strong></div><div class="metric"><small>Theta / day</small><strong>—</strong></div><div class="metric"><small>Vega / 1 IV pt</small><strong>—</strong></div><div class="metric"><small>Intrinsic value</small><strong>—</strong></div><div class="metric"><small>Time value</small><strong>—</strong></div><div class="metric"><small>Break-even</small><strong>—</strong></div></div>
+  <p class="footnote" style="margin-top:10px">European Black–Scholes approximation; assumes constant volatility and continuously compounded risk-free rate, excludes dividends, volatility skew, jumps, bid/ask spread, taxes and exchange contract details. The output is a model estimate, not market LTP.</p>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><div><h2>Futures P&amp;L &amp; notional</h2><p class="muted">Position sensitivity using actual lot size entered from contract master.</p></div></div>
+  <div class="row">
+   <label class="field"><span>Position</span><select id="fut-position"><option value="long">Long</option><option value="short">Short</option></select></label>
+   <label class="field"><span>Entry price</span><input id="fut-entry" type="number" min="0.01" step="any" value="26000"></label>
+   <label class="field"><span>Mark / exit</span><input id="fut-mark" type="number" min="0.01" step="any" value="26100"></label>
+  </div>
+  <div class="row" style="margin-top:10px">
+   <label class="field"><span>Contracts</span><input id="fut-contracts" type="number" min="1" step="1" value="1"></label>
+   <label class="field"><span>Lot size (verify current contract)</span><input id="fut-lot" type="number" min="1" step="1" value="65"></label>
+  </div>
+  <div class="actions"><button id="calculate-futures" class="primary">Calculate P&amp;L</button></div>
+  <div class="metrics" id="fut-results"><div class="metric"><small>Gross P&amp;L</small><strong>—</strong></div><div class="metric"><small>Contract quantity</small><strong>—</strong></div><div class="metric"><small>Notional</small><strong>—</strong></div><div class="metric"><small>Move (%)</small><strong>—</strong></div></div>
+  <p class="footnote" style="margin-top:10px">P&amp;L excludes brokerage, taxes, exchange charges, margin funding, slippage and market impact. Check the current lot size and contract specifications before using this calculator.</p>
+ </div>
+</section>
+<section class="panel">
+ <div class="panel-head"><div><h2><span class="tz-icon" data-icon="layers" aria-hidden="true"></span>Multi-leg option strategy builder</h2><p class="muted">Use the existing payoff engine to model spreads, straddles, strangles and custom legs.</p></div><a class="btn primary" href="markets.html#multi-leg-options">Open full strategy builder ↗</a></div>
+ <div class="futures-grid"><div class="quote-cell"><strong>Bull Call Spread</strong><small>Debit spread · defined risk</small></div><div class="quote-cell"><strong>Bear Put Spread</strong><small>Debit spread · defined risk</small></div><div class="quote-cell"><strong>Long Straddle</strong><small>Long volatility</small></div><div class="quote-cell"><strong>Long Strangle</strong><small>Out-of-the-money volatility</small></div><div class="quote-cell"><strong>Custom Legs</strong><small>Up to four legs</small></div></div>
+</section>
+<p class="footnote">TradZyra is an educational research workspace. It does not execute orders, provide trade signals or recommend a position. Real-time exchange-chain display is enabled only with a correctly licensed vendor feed.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="platform-settings.js"></script><script src="native-chart.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),symbols={
+ 'NSE:NIFTY1!':'NIFTY','NSE:BANKNIFTY1!':'BANKNIFTY','NSE:FINNIFTY1!':'FINNIFTY','NSE:MIDCPNIFTY1!':'MIDCPNIFTY','BSE:BSX1!':'SENSEX'
+};
+let chartScript=null,chartRequest=0,chartTimeout=null,chainSocket=null,quoteRefreshTimer=null,session=null;
+const fmt=(value,dp=2)=>Number(value).toLocaleString('en-IN',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+function renderChart(){
+ const symbol=$('future-select').value,intervalMap={'1':'1m','5':'5m','15':'15m','60':'1h','D':'1d','W':'1w'},host=$('future-chart'),status=$('future-chart-status');
+ window.TradZyraNativeChart?.mount(host,{symbol,interval:intervalMap[$('future-interval').value]||'5m'});
+ status.textContent='TradZyra native chart engine · awaiting authorised NSE/BSE derivatives feed. No third-party chart is loaded.';
+ document.querySelectorAll('[data-symbol]').forEach(button=>button.classList.toggle('active',button.dataset.symbol===symbol));
+}
+$('future-select').addEventListener('change',renderChart);$('future-interval').addEventListener('change',renderChart);
+$('future-cards').addEventListener('click',event=>{const button=event.target.closest('[data-symbol]');if(!button)return;$('future-select').value=button.dataset.symbol;renderChart()});
+const chartExpandButton=$('toggle-chart-size');chartExpandButton.addEventListener('click',()=>{const expanded=$('future-chart').classList.toggle('is-expanded');chartExpandButton.textContent=expanded?'Close expanded chart':'Expand chart';chartExpandButton.setAttribute('aria-pressed',String(expanded));});
+function erfNormalCDF(x){const sign=x<0?-1:1,z=Math.abs(x)/Math.SQRT2,t=1/(1+0.3275911*z),a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429;const erf=1-(((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-z*z);return 0.5*(1+sign*erf)}
+const normalPDF=x=>Math.exp(-.5*x*x)/Math.sqrt(2*Math.PI);
+function calculateGreeks(){
+ const S=Number($('bs-spot').value),K=Number($('bs-strike').value),sigma=Number($('bs-iv').value)/100,r=Number($('bs-rate').value)/100,days=Number($('bs-days').value),type=$('bs-type').value;
+ if(!(S>0&&K>0&&sigma>0&&days>0&&r>=0&&[S,K,sigma,r,days].every(Number.isFinite))){$('greek-results').textContent='Enter positive spot, strike, IV and days, plus a valid risk-free rate.';return}
+ const T=days/365,root=Math.sqrt(T),d1=(Math.log(S/K)+(r+.5*sigma*sigma)*T)/(sigma*root),d2=d1-sigma*root,disc=Math.exp(-r*T),nd1=erfNormalCDF(d1),nd2=erfNormalCDF(d2),pdf=normalPDF(d1),intrinsic=type==='call'?Math.max(S-K,0):Math.max(K-S,0);
+ const price=type==='call'?S*nd1-K*disc*nd2:K*disc*erfNormalCDF(-d2)-S*erfNormalCDF(-d1);
+ const delta=type==='call'?nd1:nd1-1,gamma=pdf/(S*sigma*root),theta=type==='call'?(-S*pdf*sigma/(2*root)-r*K*disc*nd2):(-S*pdf*sigma/(2*root)+r*K*disc*erfNormalCDF(-d2)),vega=S*pdf*root*.01,breakeven=type==='call'?K+price:K-price,timeValue=Math.max(0,price-intrinsic);
+ const results=[['Model value',fmt(price)],['Delta',fmt(delta,4)],['Gamma',fmt(gamma,6)],['Theta / day',fmt(theta/365,4)],['Vega / 1 IV pt',fmt(vega,4)],['Intrinsic value',fmt(intrinsic)],['Time value',fmt(timeValue)],['Break-even',fmt(breakeven)]];
+ $('greek-results').replaceChildren(...results.map(([label,value])=>{const div=document.createElement('div');div.className='metric';const small=document.createElement('small'),strong=document.createElement('strong');small.textContent=label;strong.textContent=value;div.append(small,strong);return div}));
+}
+$('calculate-greeks').addEventListener('click',calculateGreeks);['bs-type','bs-spot','bs-strike','bs-iv','bs-rate','bs-days'].forEach(id=>$(id).addEventListener('change',calculateGreeks));
+function calculateFutures(){
+ const entry=Number($('fut-entry').value),mark=Number($('fut-mark').value),contracts=Number($('fut-contracts').value),lot=Number($('fut-lot').value),direction=$('fut-position').value==='long'?1:-1;
+ if(!(entry>0&&mark>0&&contracts>0&&lot>0&&[entry,mark,contracts,lot].every(Number.isFinite))){$('fut-results').textContent='Enter valid entry, mark, contract count and lot size.';return}
+ const quantity=contracts*lot,pnl=(mark-entry)*quantity*direction,notional=mark*quantity,move=(mark-entry)/entry*100*direction;
+ const fields=[['Gross P&amp;L',fmt(pnl)+' ₹'],['Contract quantity',fmt(quantity,0)],['Notional',fmt(notional)+' ₹'],['Move (%)',fmt(move,3)+'%']];
+ $('fut-results').replaceChildren(...fields.map(([label,value])=>{const div=document.createElement('div');div.className='metric';const small=document.createElement('small'),strong=document.createElement('strong');small.textContent=label.replace('&amp;','&');strong.textContent=value;strong.className=label.startsWith('Gross')?(pnl>=0?'up':'down'):'';div.append(small,strong);return div}));
+}
+$('calculate-futures').addEventListener('click',calculateFutures);['fut-position','fut-entry','fut-mark','fut-contracts','fut-lot'].forEach(id=>$(id).addEventListener('change',calculateFutures));
+async function getSession(){
+ const db=window.tradzyraSupabase;if(!db)return null;const {data,error}=await db.auth.getSession();if(error)throw error;return data.session||null;
+}
+async function loadFuturesQuotes(){
+ $('quote-status-badge').textContent='Checking feed…';$('futures-quotes').replaceChildren();
+ try{
+  const statusResponse=await fetch('/api/fno-feed-status',{headers:{Accept:'application/json'},cache:'no-store'});
+  const feed=await statusResponse.json();
+  if(!statusResponse.ok||!feed.futuresQuotes){
+   $('quote-status-badge').textContent='Feed not enabled';
+   const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent=feed.message||'The licensed NFO futures feed is not configured.';tr.append(td);$('futures-quotes').append(tr);return;
+  }
+  const current=await getSession();if(!current){$('quote-status-badge').textContent='Sign in required';const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='Sign in to request the authorised NFO market-data snapshot.';tr.append(td);$('futures-quotes').append(tr);return}
+  const response=await fetch('/api/fno-quotes',{headers:{Authorization:'Bearer '+current.access_token,Accept:'application/json'},cache:'no-store'});
+  const payload=await response.json();
+  if(!response.ok){$('quote-status-badge').textContent='Unavailable';const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent=payload.message||'Futures quotes unavailable.';tr.append(td);$('futures-quotes').append(tr);return}
+  const rows=Array.isArray(payload.quotes)?payload.quotes:[];
+  $('quote-status-badge').textContent='NFO · '+rows.length+' contracts';
+  for(const q of rows){const tr=document.createElement('tr'),fields=[q.symbol,q.last,q.bid,q.ask,q.close,q.timestamp?new Date(Number(q.timestamp)*1000).toLocaleTimeString():'—'];fields.forEach((value,i)=>{const td=document.createElement('td');td.textContent=i===0?String(value??'—'):i===5?String(value):Number.isFinite(Number(value))?fmt(value):'—';tr.append(td)});$('futures-quotes').append(tr)}
+  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='The authorised provider returned no current NFO futures quotes.';tr.append(td);$('futures-quotes').append(tr)}
+ }catch(error){$('quote-status-badge').textContent='Unavailable';const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent=error.message||'Feed request failed.';tr.append(td);$('futures-quotes').append(tr)}
+}
+async function connectChain(){
+ if(chainSocket)chainSocket.close();
+ const status=$('chain-status');status.textContent='Preparing a secure one-time feed ticket…';
+ try{
+  session=await getSession();if(!session)throw Error('Sign in first. The market-data connection is account-restricted.');
+  const product=$('chain-product').value,expiry=$('chain-expiry').value,strike=Number($('chain-strike').value),depth=Number($('chain-depth').value);
+  if(!expiry||!(strike>0&&Number.isFinite(strike)))throw Error('Select an expiry and enter the centre strike.');
+  const [year,month,day]=expiry.split('-'),months=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],gdfExpiry=day+months[Number(month)-1]+year;
+  const response=await fetch('/api/fno-ticket',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({product,expiry:gdfExpiry,strike,depth})});
+  const ticket=await response.json();if(!response.ok)throw Error(ticket.message||'Secure feed ticket could not be created.');
+  const scheme=location.protocol==='https:'?'wss:':'ws:',url=new URL('/api/fno-stream',location.href);url.protocol=scheme;url.searchParams.set('ticket',ticket.ticket);url.searchParams.set('product',product);url.searchParams.set('expiry',gdfExpiry);url.searchParams.set('strike',String(strike));url.searchParams.set('depth',String(depth));
+  chainSocket=new WebSocket(url.toString());$('connect-chain').disabled=true;$('disconnect-chain').disabled=false;$('chain-status-badge').textContent='Connecting…';
+  chainSocket.addEventListener('open',()=>{status.textContent='Connected to TradZyra secure gateway. Authenticating with the configured data vendor…'});
+  chainSocket.addEventListener('message',event=>{let message;try{message=JSON.parse(event.data)}catch{return}
+   if(message.type==='status'){status.textContent=message.message||'Feed status';if(message.ok){$('chain-status-badge').textContent='Live stream';$('chain-status-badge').className='badge live'}else{$('chain-status-badge').textContent='Feed error';$('chain-status-badge').className='badge warn'}return}
+   const data=message.data||message;const rows=Array.isArray(data)?data:Array.isArray(data.Data)?data.Data:Array.isArray(data.Values)?data.Values:[data];rows.forEach(row=>renderChainRow(row));
+  });
+  chainSocket.addEventListener('error',()=>{status.textContent='WebSocket connection error. Check the vendor URL, entitlement and Cloudflare secrets.'});
+  chainSocket.addEventListener('close',event=>{status.textContent=event.reason||'Option-chain stream closed.';$('connect-chain').disabled=false;$('disconnect-chain').disabled=true;$('chain-status-badge').textContent='Disconnected';$('chain-status-badge').className='badge warn'});
+ }catch(error){status.textContent=error.message||'Could not connect option chain.';$('chain-status-badge').textContent='Not connected';$('connect-chain').disabled=false}
+}
+function renderChainRow(row){
+ const symbol=row.InstrumentIdentifier||row.instrumentIdentifier||row.Symbol||row.symbol||'—';
+ if(symbol==='—')return;
+ let tr=[...$('chain-rows').querySelectorAll('tr')].find(item=>item.dataset.symbol===symbol);
+ if(!tr){tr=document.createElement('tr');tr.dataset.symbol=symbol;$('chain-rows').append(tr)}
+ const values=[symbol,row.LastTradePrice??row.lastTradePrice,row.BuyPrice??row.buyPrice,row.SellPrice??row.sellPrice,row.OpenInterest??row.openInterest,row.OpenInterestChange??row.openInterestChange,row.TotalQtyTraded??row.totalQtyTraded,row.LastTradeTime??row.lastTradeTime];
+ tr.replaceChildren(...values.map((value,index)=>{const td=document.createElement('td');td.textContent=value===undefined||value===null?'—':index===7&&Number.isFinite(Number(value))?new Date(Number(value)*1000).toLocaleTimeString():index>0&&index<7&&Number.isFinite(Number(value))?fmt(value,index===4||index===5||index===6?0:2):String(value);return td}));
+}
+$('connect-chain').addEventListener('click',connectChain);$('disconnect-chain').addEventListener('click',()=>{if(chainSocket)chainSocket.close(1000,'Disconnected by user')});
+async function checkFeed(){
+ try{
+  const response=await fetch('/api/fno-feed-status',{headers:{Accept:'application/json'},cache:'no-store'});
+  const payload=await response.json();
+  if(!response.ok)throw Error(payload.message||'Feed status unavailable.');
+  if(payload.futuresQuotes&&payload.optionChain){
+   $('feed-badge').textContent='NFO feed ready';$('feed-badge').className='badge live';
+   $('chain-status').textContent='Authorised NFO feeds configured. Sign in, choose an expiry and centre strike, then connect the option-chain stream.';
+  }else if(payload.futuresQuotes){
+   $('feed-badge').textContent='Futures feed ready';$('feed-badge').className='badge live';
+   $('chain-status').textContent='Futures quotes are configured. The option-chain WebSocket still needs its approved secure endpoint and stream secret.';
+  }else if(payload.optionChain){
+   $('feed-badge').textContent='Option chain ready';$('feed-badge').className='badge live';
+   $('chain-status').textContent='Option-chain stream is configured. REST futures quote access still needs its endpoint and API key.';
+  }else{
+   $('feed-badge').textContent='NFO feed not enabled';$('feed-badge').className='badge warn';
+   $('chain-status').textContent=payload.message||'Vendor credentials, multi-user web-display rights and the required exchange simulation approval must be configured first.';
+  }
+ }catch(error){
+  $('feed-badge').textContent='NFO feed unavailable';$('feed-badge').className='badge warn';
+  $('chain-status').textContent=error.message||'Could not check the NFO feed configuration.';
+ }
+}
+$('refresh-quotes').addEventListener('click',loadFuturesQuotes);
+renderChart();calculateGreeks();calculateFutures();checkFeed();loadFuturesQuotes();quoteRefreshTimer=setInterval(()=>{if(!document.hidden)loadFuturesQuotes()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&chainSocket)chainSocket.close(1000,'Page hidden')});
+window.addEventListener('beforeunload',()=>{if(chainSocket)chainSocket.close(1000,'Page closed')});
+})();
+</script>
+<script defer src="session-shell.js?v=1"></script>
+</body></html>

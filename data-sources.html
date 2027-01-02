@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d16">
+<meta name="description" content="Understand TradZyra market-data sources, coverage, freshness and order-flow definitions.">
+<title>Market Data & Sources — TradZyra</title>
+<link rel="canonical" href="https://tradzyra.pages.dev/data-sources.html"><link rel="stylesheet" href="theme.css">
+<style>
+:root{color-scheme:dark;--bg:#080d16;--panel:#101927;--line:#243247;--text:#edf3fb;--muted:#91a0b5;--green:#39d6a2;--blue:#62c8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 Inter,system-ui,sans-serif}.wrap{width:min(1000px,92%);margin:32px auto 70px}a{color:var(--green);text-decoration:none}header{border-bottom:1px solid var(--line);background:#0b1320}nav{width:min(1000px,92%);margin:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 0}.brand{font-size:21px;font-weight:800;margin-right:auto;color:var(--text)}.brand span{color:var(--green)}nav a:not(.brand){padding:6px 10px;border:1px solid var(--line);border-radius:8px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.muted,small{color:var(--muted)}h1{font-size:clamp(30px,5vw,44px);line-height:1.15;margin:8px 0}h2{font-size:20px;margin:0 0 10px}table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:11px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}td:first-child{font-weight:700}.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 9px;font-size:12px;color:var(--muted)}.note{border-left:3px solid var(--blue);background:#62c8ff0c;padding:12px 15px;border-radius:7px}.list{padding-left:20px}.list li{margin:7px 0}@media(max-width:650px){table{display:block;overflow:auto;white-space:normal}td,th{min-width:150px}}
+</style>
+</head>
+<body>
+<header><nav><a class="brand" href="dashboard.html">Trad<span>Zyra</span></a><a href="markets.html">Markets</a><a href="fno.html">F&amp;O</a><a href="market-flow.html">Market Flow</a><a href="market-terminal.html">Terminal</a><a href="research.html">Research</a><a href="learn.html">Learning</a></nav></header>
+<main class="wrap">
+<p class="tag">DATA TRANSPARENCY</p><h1>Market data, sources & definitions</h1>
+<p class="muted">TradZyra combines public crypto market feeds with third-party market widgets. Coverage, freshness and available fields depend on the source and its exchange permissions.</p>
+<section class="panel"><h2>Current coverage</h2><div style="overflow:auto"><table><thead><tr><th>Market</th><th>Current source</th><th>Available here</th><th>Important limits</th></tr></thead><tbody>
+<tr><td>Crypto spot</td><td>Binance public REST and WebSocket</td><td>Markets watch covers 25 selected Binance USDT Spot pairs with last/bid/ask prices and quantities, 24-hour high/low/change, base and quote volume and trade count. Market Flow tracks the 60 highest-turnover eligible USDT pairs. Market Terminal validates active USDT Spot symbols dynamically and adds historical/live candles, recent executions and visible top-20 depth.</td><td>Dashboard snapshot uses its own tracked Binance pair set; Market Terminal can load active USDT Spot symbols. Public market data only; no account balances or order execution.</td></tr>
+<tr><td>Global equities and indices</td><td>TradingView embedded widgets</td><td>Charts, screeners and market overview where the provider supports the instrument.</td><td>Real-time/delayed status, exchange coverage and usage rights vary by symbol and provider plan.</td></tr>
+<tr><td>Commodities and FX</td><td>TradingView embedded widgets</td><td>Supported chart symbols and market widgets.</td><td>TradZyra does not currently operate its own raw commodity or FX depth feed.</td></tr>
+<tr><td>NSE/BSE equities and F&amp;O</td><td>TradingView futures chart embeds; optional server-side Global Datafeeds NFO REST/WebSocket adapter (disabled by default)</td><td>Continuous index-futures charts and the F&amp;O workspace. NFO quote/option-chain tables activate only after licensed vendor credentials plus explicit display and exchange approvals.</td><td>No live option chain is presented until the complete approval gate is enabled. Exchange depth, OI and trade statistics require venue-specific entitlements.</td></tr>
+</tbody></table></div></section>
+<section class="panel"><h2>Futures &amp; Options Studio</h2>
+<p><a href="fno.html">Open the dedicated F&amp;O Studio ↗</a> for NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY and SENSEX continuous-futures chart widgets, a server-side NFO option-chain connector, Black–Scholes Greeks and futures P&amp;L tools.</p>
+<p class="muted">The TradingView continuous-futures charts are third-party embeds; live/delayed status is determined by TradingView and the relevant exchange entitlement. The Global Datafeeds REST/WebSocket integration is implemented but remains disabled until credentials, written multi-user web-display/redistribution rights and the required exchange approval for simulation use are configured. A normal single-subscriber API key is not sufficient.</p></section>
+<section class="panel"><h2>How to read Market Terminal</h2><ul class="list">
+<li><b>Bid / buyer side:</b> visible resting buy limit orders, shown by price and quantity. These are not a list of named buyers.</li>
+<li><b>Ask / seller side:</b> visible resting sell limit orders, shown by price and quantity. These are not a list of named sellers.</li>
+<li><b>20-level depth:</b> the top 20 displayed price levels on each side, not the entire exchange order book. Orders can be changed or cancelled before execution.</li>
+<li><b>Quantity imbalance:</b> bid-side quantity divided by total displayed bid and ask quantity. It is a snapshot statistic, not a prediction.</li>
+<li><b>Displayed notional:</b> sum of visible price multiplied by quantity for the displayed levels.</li>
+<li><b>Buyer-/seller-initiated tape:</b> inferred from Binance maker flags. The current summary covers only the 25 most recent executions and does not identify individual traders or represent full-session buy/sell volume.</li>
+<li><b>24-hour volume:</b> rolling base-asset quantity and quote-asset turnover reported by Binance. Quote turnover for the listed pairs is denominated in USDT.</li>
+</ul></section>
+<section class="panel"><h2>Freshness and reliability</h2><ul class="list">
+<li>Terminal connection status distinguishes the public live stream from a REST snapshot. The quote panel displays exchange event time separately from local receipt time where supplied.</li>
+<li>Market Flow tracks the 60 highest-quote-turnover eligible USDT pairs from its Binance snapshot, calculates breadth/turnover/trade counts across that tracked set, refreshes periodically and uses completed candles for its detail chart; the in-progress candle is excluded.</li>
+<li>Market Terminal loads historical OHLC candles for 5-minute, 15-minute, 1-hour, 4-hour and 1-day intervals, then updates the active candle from Binance’s kline WebSocket stream. It displays base-asset volume; line mode is an alternate view of the same candle closes.</li>
+<li>Third-party widgets may display delayed data. Check the provider’s own exchange and delay labels before relying on a value.</li>
+<li>If a field is not supplied by the source, TradZyra leaves it unavailable instead of inventing or borrowing a value from another venue.</li>
+</ul></section>
+<div class="note"><b>Licensing:</b> Market-data display, storage, non-display use and redistribution may require separate exchange or vendor entitlements. TradZyra is educational and informational; it does not execute real-money orders or provide personalised investment recommendations.</div>
+<p class="muted">For the engineering coverage matrix and future licensed-feed integration requirements, see the project’s MARKET_DATA.md documentation.</p>
+</main><script defer src="session-shell.js?v=1"></script>
+</body></html>

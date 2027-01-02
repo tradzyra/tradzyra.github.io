@@ -2,10 +2,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080d16">
   <title>TradZyra — Think Markets. Trade Smarter.</title>
+<link rel="canonical" href="https://tradzyra.pages.dev/">
   <meta name="description" content="TradZyra is your destination for market insights, financial education and smarter trading decisions.">
 
   <style>
@@ -46,9 +48,12 @@
     .nav { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
     .logo { font-size: 25px; font-weight: 800; letter-spacing: -1px; }
     .logo span { color: var(--accent); }
-    .nav-links { display: flex; gap: 30px; color: var(--muted); font-size: 14px; }
+    .nav-links { display: flex; gap: 22px; color: var(--muted); font-size: 14px; }
+    .nav-links a { display:inline-flex;align-items:center;gap:6px;white-space:nowrap; }
+    .nav-links .tz-icon { width:15px;height:15px;color:var(--accent); }
     .nav-links a:hover { color: var(--accent); }
     .nav-actions { display: flex; gap: 12px; align-items: center; }
+    .menu-toggle { display:none; }
 
     .btn {
       padding: 10px 19px;
@@ -99,7 +104,7 @@
     .market-status { font-size: 11px; color: var(--muted); margin-top: 14px; }
 
     .feature-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
-    .feature-icon { font-size: 25px; margin-bottom: 15px; }
+    .feature-icon { display:grid;place-items:center;width:42px;height:42px;margin-bottom:15px;border:1px solid rgba(98,200,255,.17);border-radius:12px;background:linear-gradient(145deg,rgba(98,200,255,.10),rgba(57,214,162,.07));color:#83d9e8; } .feature-icon svg { display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; }
     .feature-card h3 { font-size: 18px; margin-bottom: 9px; }
     .feature-card p { font-size: 14px; color: var(--muted); }
 
@@ -118,6 +123,10 @@
 
     @media(max-width: 800px) {
       .nav-links { display: none; }
+      .menu-toggle { display:inline-flex; align-items:center; justify-content:center; }
+      .nav-links.open { display:flex; position:absolute; top:66px; left:5%; right:5%; flex-direction:column; align-items:stretch; gap:0; padding:10px 14px; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:0 18px 40px #0008; z-index:30; }
+      .nav-links.open a { padding:10px 4px; border-bottom:1px solid var(--border); }
+      .nav-links.open a:last-child { border-bottom:0; }
       .market-grid { grid-template-columns: repeat(2,1fr); }
       .feature-grid { grid-template-columns: 1fr 1fr; }
       .hero { padding: 75px 0 55px; }
@@ -127,11 +136,15 @@
       .section-heading { align-items: start; flex-direction: column; }
       .cta { padding: 35px 20px; }
       .cta h2 { font-size: 27px; }
-      .nav-actions .btn { padding: 8px 11px; }
+      .nav { gap: 8px; }
+      .logo { font-size: 21px; }
+      .menu-toggle { padding: 8px 9px; }
+      .nav-actions { gap: 6px; }
+      .nav-actions .btn { padding: 8px 9px; font-size: 12px; }
       h1 { letter-spacing: -2px; }
     }
   </style><link rel="stylesheet" href="theme.css">
-</head>
+<script defer src="icons.js"></script></head>
 
 <body class="tz-visual">
 
@@ -139,14 +152,17 @@
   <div class="container nav">
     <a class="logo" href="#">Trad<span>Zyra</span></a>
 
-    <nav class="nav-links">
-      <a href="markets.html" data-feature="markets">Markets</a>
-      <a href="markets.html" data-feature="markets">Platform</a>
-      <a href="learn.html" data-feature="learning">Learning</a>
-      <a href="#about">About</a>
+    <nav class="nav-links" id="primary-nav">
+      <a href="markets.html" data-feature="markets"><span class="tz-icon" data-icon="chart" aria-hidden="true"></span>Markets</a>
+      <a href="markets.html?symbol=NSE%3ANIFTY#chart" data-feature="markets"><span class="tz-icon" data-icon="candles" aria-hidden="true"></span>Charts</a>
+      <a href="market-terminal.html" data-feature="markets">Market Terminal</a>
+      <a href="fno.html" data-feature="derivatives"><span class="tz-icon" data-icon="calculator" aria-hidden="true"></span>F&amp;O</a>
+      <a href="research.html" data-feature="research"><span class="tz-icon" data-icon="scan" aria-hidden="true"></span>Research</a>
+      <a href="watchlist.html" data-feature="watchlist"><span class="tz-icon" data-icon="star" aria-hidden="true"></span>Watchlist</a>
     </nav>
 
-    <div class="nav-actions">
+    <button class="menu-toggle btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+    <div class="nav-actions" id="account-actions">
       <a class="btn" href="login.html">Log in</a>
       <button class="btn btn-primary" onclick="startGoogleLogin()">Get started</button>
     </div>
@@ -165,8 +181,8 @@
           with TradZyra.
         </p>
         <div class="hero-buttons">
-          <a class="btn btn-primary" href="markets.html" data-feature="markets">Open Markets Workspace ↗</a>
-          <a class="btn" href="learn.html" data-feature="learning">Start learning</a>
+          <a class="btn btn-primary" href="markets.html?symbol=BINANCE%3ABTCUSDT#chart" data-feature="markets">Open Charts ↗</a>
+          <a class="btn" href="fno.html" data-feature="derivatives">F&amp;O Studio ↗</a>
         </div>
         <div class="hero-note">A smarter approach to market research and financial learning.</div>
       </div>
@@ -188,25 +204,25 @@
           <small>Indian Equities</small>
           <h3>NIFTY 50</h3>
           <div class="price">Open chart workspace ↗</div>
-          <div class="market-status">TradingView chart symbol: NSE:NIFTY</div>
+          <div class="market-status">TradZyra chart symbol: NSE:NIFTY</div>
         </a>
         <a class="market-card" data-feature="markets" href="markets.html?symbol=BSE%3ASENSEX#chart">
           <small>Indian Equities</small>
           <h3>SENSEX</h3>
           <div class="price">Open chart workspace ↗</div>
-          <div class="market-status">TradingView chart symbol: BSE:SENSEX</div>
+          <div class="market-status">TradZyra chart symbol: BSE:SENSEX</div>
         </a>
         <a class="market-card" data-feature="markets" href="markets.html?symbol=TVC%3AGOLD#chart">
           <small>Commodities</small>
           <h3>GOLD</h3>
           <div class="price">Open chart workspace ↗</div>
-          <div class="market-status">TradingView chart symbol: TVC:GOLD</div>
+          <div class="market-status">TradZyra chart symbol: TVC:GOLD</div>
         </a>
         <a class="market-card" data-feature="markets" href="markets.html?symbol=BINANCE%3ABTCUSDT#chart">
           <small>Digital Assets</small>
           <h3>BITCOIN</h3>
           <div class="price">Open chart workspace ↗</div>
-          <div class="market-status">TradingView chart symbol: BINANCE:BTCUSDT</div>
+          <div class="market-status">TradZyra chart symbol: BINANCE:BTCUSDT</div>
         </a>
       </div>
     </div>
@@ -223,32 +239,72 @@
 
       <div class="feature-grid">
         <a class="feature-card" href="research.html" data-feature="research">
-          <div class="feature-icon">📊</div>
+          <div class="feature-icon tz-icon" data-icon="chart" aria-hidden="true"></div>
           <h3>Market Intelligence</h3>
           <p>Explore market information, company insights and financial trends in one place.</p>
         </a>
         <a class="feature-card" href="markets.html#chart" data-feature="markets">
-          <div class="feature-icon">📈</div>
+          <div class="feature-icon tz-icon" data-icon="candles" aria-hidden="true"></div>
           <h3>Charts & Strategies</h3>
           <p>Study price movements, technical indicators and trading strategies.</p>
         </a>
         <a class="feature-card" href="markets.html#practice" data-feature="paper_trading">
-          <div class="feature-icon">🧪</div>
+          <div class="feature-icon tz-icon" data-icon="layers" aria-hidden="true"></div>
           <h3>Paper Trading</h3>
           <p>Practice market decisions in a simulated environment without real money.</p>
         </a>
         <a class="feature-card" id="learning" href="learn.html" data-feature="learning">
-          <div class="feature-icon">🎓</div>
+          <div class="feature-icon tz-icon" data-icon="book" aria-hidden="true"></div>
           <h3>Financial Learning</h3>
           <p>Build your understanding of investing, trading and financial markets.</p>
-        </div>
+        </a>
         <a class="feature-card" href="research.html" data-feature="research">
-          <div class="feature-icon">🔎</div>
+          <div class="feature-icon tz-icon" data-icon="scan" aria-hidden="true"></div>
           <h3>Research Workspace</h3>
           <p>Explore company fundamentals, financial data and market context.</p>
         </a>
+        <a class="feature-card" href="market-terminal.html" data-feature="markets">
+          <div class="feature-icon tz-icon" data-icon="book" aria-hidden="true"></div>
+          <h3>Market Terminal</h3>
+          <p>Inspect live quotes, visible order-book depth, bid and ask quantities and recent executions for supported crypto pairs.</p>
+        </a>
+        <a class="feature-card" href="market-flow.html" data-feature="markets">
+          <div class="feature-icon tz-icon" data-icon="activity" aria-hidden="true"></div>
+          <h3>Market Flow</h3>
+          <p>Track market breadth, high-volume movers and recent price structure.</p>
+        </a>
+        <a class="feature-card" href="watchlist.html" data-feature="watchlist">
+          <div class="feature-icon tz-icon" data-icon="star" aria-hidden="true"></div>
+          <h3>Personal Watchlists</h3>
+          <p>Save and organise instruments you want to follow.</p>
+        </a>
+        <a class="feature-card" href="portfolio.html" data-feature="paper_trading">
+          <div class="feature-icon tz-icon" data-icon="wallet" aria-hidden="true"></div>
+          <h3>Paper Portfolio</h3>
+          <p>Review simulated holdings and practice-account performance.</p>
+        </a>
+        <a class="feature-card" href="markets.html#lab" data-feature="markets">
+          <div class="feature-icon tz-icon" data-icon="trending" aria-hidden="true"></div>
+          <h3>Strategy Lab</h3>
+          <p>Backtest simple historical rules and compare results with a benchmark.</p>
+        </a>
+        <a class="feature-card" href="fno.html" data-feature="derivatives">
+          <div class="feature-icon tz-icon" data-icon="calculator" aria-hidden="true"></div>
+          <h3>F&amp;O Studio</h3>
+          <p>Open index futures charts, connect an authorised NFO option chain, calculate Greeks and model contract risk.</p>
+        </a>
+        <a class="feature-card" href="research.html#ai-research" data-feature="ai_research">
+          <div class="feature-icon tz-icon" data-icon="trending" aria-hidden="true"></div>
+          <h3>AI Research Assistant</h3>
+          <p>Ask research questions and review linked sources when configured.</p>
+        </a>
+        <a class="feature-card" href="account.html">
+          <div class="feature-icon tz-icon" data-icon="shield" aria-hidden="true"></div>
+          <h3>Account & Privacy</h3>
+          <p>Manage your session, consent preferences and available data exports.</p>
+        </a>
         <a class="feature-card" href="markets.html#overview" data-feature="markets">
-          <div class="feature-icon">🌍</div>
+          <div class="feature-icon tz-icon" data-icon="globe" aria-hidden="true"></div>
           <h3>Global Coverage</h3>
           <p>A platform designed to bring multiple financial markets together.</p>
         </a>
@@ -272,7 +328,7 @@
   <div class="container footer-content">
     <div><strong>TradZyra</strong> — Financial Technology & Education</div>
     <div>© 2026 TradZyra. All rights reserved.</div>
-    <div><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · For educational purposes only. Not investment advice.</div>
+    <div><a href="data-sources.html">Market data</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · For educational purposes only. Not investment advice.</div>
   </div>
 </footer>
 
@@ -282,6 +338,25 @@
 <script src="auth.js"></script>
 
 <script>
+  const menuToggle = document.getElementById("menu-toggle");
+  const primaryNav = document.getElementById("primary-nav");
+  function closeMobileMenu() {
+    if (!menuToggle || !primaryNav) return;
+    primaryNav.classList.remove("open");
+    menuToggle.setAttribute("aria-expanded", "false");
+  }
+  menuToggle?.addEventListener("click", () => {
+    const open = menuToggle.getAttribute("aria-expanded") !== "true";
+    primaryNav?.classList.toggle("open", open);
+    menuToggle.setAttribute("aria-expanded", String(open));
+  });
+  primaryNav?.addEventListener("click", event => {
+    if (event.target.closest("a")) closeMobileMenu();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeMobileMenu();
+  });
+
   function startGoogleLogin() {
     if (typeof window.tradzyraSignInWithGoogle === "function") {
       window.tradzyraSignInWithGoogle();
@@ -290,6 +365,58 @@
       console.error("TradZyra Google authentication function is unavailable.");
     }
   }
+
+  // Keep the public landing page account-aware: returning users should never
+  // be shown a misleading Log in / Get started state.
+  const accountActions = document.getElementById("account-actions");
+  function renderAccountActions(session) {
+    if (!accountActions) return;
+    accountActions.replaceChildren();
+    if (session?.user) {
+      const dashboardLink = document.createElement("a");
+      dashboardLink.className = "btn btn-primary";
+      dashboardLink.href = "dashboard.html";
+      dashboardLink.textContent = "Open Workspace";
+      accountActions.append(dashboardLink);
+      const accountLink = document.createElement("a");
+      accountLink.className = "btn";
+      accountLink.href = "account.html";
+      accountLink.textContent = "Account";
+      accountActions.append(accountLink);
+      const logoutButton = document.createElement("button");
+      logoutButton.type = "button";
+      logoutButton.className = "btn";
+      logoutButton.textContent = "Log out";
+      logoutButton.addEventListener("click", async () => {
+        logoutButton.disabled = true;
+        logoutButton.textContent = "Logging out…";
+        const { error } = await window.tradzyraSupabase.auth.signOut();
+        if (error) {
+          logoutButton.disabled = false;
+          logoutButton.textContent = "Log out";
+          alert("Unable to log out. Please try again.");
+          console.error("TradZyra sign-out failed:", error);
+        }
+      });
+      accountActions.append(logoutButton);
+      return;
+    }
+    const loginLink = document.createElement("a");
+    loginLink.className = "btn";
+    loginLink.href = "login.html";
+    loginLink.textContent = "Log in";
+    const startButton = document.createElement("button");
+    startButton.type = "button";
+    startButton.className = "btn btn-primary";
+    startButton.textContent = "Get started";
+    startButton.addEventListener("click", startGoogleLogin);
+    accountActions.append(loginLink, startButton);
+  }
+  window.tradzyraSupabase?.auth.onAuthStateChange((event, session) => {
+    if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "SIGNED_OUT") {
+      renderAccountActions(session);
+    }
+  });
 </script>
 <script src="track.js"></script>
 </body>
